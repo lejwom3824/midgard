@@ -124,7 +124,7 @@ function ch1Husk(){const k=makeEnemy('husk');k.traits=[];k.hp=k.maxHp;k.noAct=1;
 Object.assign(ACT,{
   '몰아세우기':{k:'atk',d:[A(90,120)],cost:1,desc:'적중 시 대상에게 소각 15',fx:async hit=>{if(!hit)return;const E=S.C.E,n=15+(E._assistOn?10:0);a2Give('burn',n);clog(`몰아세우기: 소각 ${n}${E._assistOn?' (보조 +10)':''}`,'e')}},
   '꿰기':{k:'atk',d:[A(130,180)],cost:2},
-  '자루 치기':{k:'atk',d:[A(60,90)],cost:0,desc:'남은 거리 30% 이하일 때만 · 방어 위력 7~11',ready:E=>distOf(E)<=.3,fx:async()=>{const E=S.C.E,v=Math.floor(ri(7,11)*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block')}},
+  '자루 치기':{k:'atk',d:[A(60,90)],cost:0,desc:'남은 거리 30% 이하일 때만 · 방어 위력 7~11',ready:E=>distOf(E)<=.3,fx:async()=>{const E=S.C.E,v=Math.floor(ri(3,5)*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block')}},
   '백색불의 아름다움':{k:'sup',neg:1,cost:1,desc:'데미지 없음 · 대상에게 소각 5 · 자신에게 힘 3',fx:async()=>{const E=S.C.E;a2Give('burn',5);E.strF=(E.strF||0)+3;fxAt('enemy','힘 3','info');clog(`${E.name}: 힘 3`,'e')}},
   '번제-밀어넣기':{k:'atk',d:[A(200,260)],cost:3,ult:1,desc:'궁극기 · 대상 소각 60 이상일 때 · 대상 소각만큼 위력 추가 · 적중 시 대상 소각 전부 없앰',
     pre(E){E.actFlat=(S.C.pBurn||0)},fx:async hit=>{const C=S.C;if(hit&&C.pBurn){C.pBurn=0;fxAt('player','소각 소멸','info');clog('번제-밀어넣기: 대상의 소각을 전부 없앰','e')}}},
