@@ -120,7 +120,7 @@ shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=s
 /* ---------- 갱신도(GL)와 레벨 ---------- */
 const GL_GRADE={start:1,common:1,rare:2.5,adv:5,hero:10,ult:10,legend:25};
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
-  r.glUse=r.glUse||{};const n=r.glUse[id]||0;if(n>=10)return;r.glUse[id]=n+1;
+  r.glUse=r.glUse||{};const n=r.glUse[id]||0;if(n>=10)return;if(d.rar==='mastery'&&(r.lvl||1)>=45)return;/* Lv45 이후 숙련도 갱신도 없음 */r.glUse[id]=n+1;
   let g=d.rar==='mastery'?40/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||1);if(d.rar==='mastery'&&n+1===10)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;

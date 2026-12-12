@@ -1,7 +1,7 @@
 "use strict";
 /* ===== V2.43.97.32 무기 · 둔기 · 창 사건 (웹게임 문서: 다음에 적용할 변경안 → 확정)
    무기 9종(검·창·망치 × 조잡한·가공된·멋들어진) + 노르드교 무기, 무기 보관함과 바꿔 들기, 1장 상점 무기 칸
-   둔기 거리 규칙: 가까움 = 남은 거리 50% 이하 · 가까울 때만 공격 · 멀 때 쓰면 공격 위력만큼 방어도 · 가까울 때 내 체력바에 놓으면 방어도
+   둔기 거리 규칙: 가까움 = 남은 거리 50% 이하 · 가까울 때만 공격 · 멀 때 쓰거나 가까울 때 내 체력바에 놓으면 공격 위력의 절반만큼 방어도
    둔기 카드, 둔기 숙련도(자세 4 · 합성 4 · 패시브 4), 창 사건 */
 
 /* 둔기 카드 정의는 02-cards.js (카드 목록 순서대로) */
@@ -39,7 +39,7 @@ function crackOn(E,n,why){const C=S.C;if(!E||!alive(E))return;E.crack=Math.min(3
 /* 카드를 내기 직전: 방어도 쓰기인지 정하고 대상 상태를 기억 */
 function hamBefore(c,U){const C=S.C,d=CARDS[c.id];C.curHam=!!(d&&d.hammer&&d.type==='atk');C.hamBlk=C.curHam&&hamMode(c)==='block';C.hamSelf=false;C.hamBlk0=!!(C.E&&C.E.block>0);C.hamFr0=!!(C.E&&eFracOn(C.E));C.shBroke=0;
   if(U&&c.id==='hm_throw'){C.throwT=C.throwT&&C.throwT.t===C.turn?{t:C.turn,n:C.throwT.n+1}:{t:C.turn,n:1}}
-  if(C.hamBlk)clog(`${d.name}: ${C.E&&!hamClose(C.E)?'멀어서':'내 체력바에 놓아'} 공격 위력만큼 방어도`)}
+  if(C.hamBlk)clog(`${d.name}: ${C.E&&!hamClose(C.E)?'멀어서':'내 체력바에 놓아'} 공격 위력의 절반만큼 방어도`)}
 /* 공격 주사위가 적중할 때마다 (카드 공격) */
 function hamHit(E){const C=S.C;C.hdT=C.hdT&&C.hdT.t===C.turn?{t:C.turn,n:C.hdT.n+1}:{t:C.turn,n:1};if(!C.curHam||C.hamBlk)return;
   if(pasOn('rot')&&(C.rot||0)<5){C.rot=(C.rot||0)+1;clog(`회전률: 회전 ${C.rot}`)}

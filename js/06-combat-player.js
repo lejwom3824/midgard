@@ -149,7 +149,7 @@ async function playCardRaw(uid,o={}){
   if((d.maxFn&&d.maxFn(C))||ctx.slot==='atk'){dice=dice.map(x=>x.t==='atk'?{...x,a:x.b}:x);clog(`${d.name}: 최댓값 고정`)}
   const nul=nulled(c);if(nul){C.nullCount=(C.nullCount||0)+1;clog('기록: 무효로 정의된 카드 — 주사위 값 0','e')}
   if(c.id==='c_whirl'){const n=await pickToss(3,'잿빛 회오리');const x=dice[0];for(let i=0;i<n;i++)dice.push({...x,lb:'재사용'})}
-  if(C.hamBlk)dice=dice.map(x=>x.t==='atk'?{...x,t:'def',lb:'방어 주사위'}:x);
+  if(C.hamBlk)dice=dice.map(x=>x.t==='atk'?{...x,t:'def',a:Math.round(x.a/2),b:Math.round(x.b/2),lb:'방어 주사위'}:x);/* 새 기획서: 둔기 방어 위력 = 둔기 공격 위력 ÷ 2 */
   let hadAtk=false,hitAny=false,gained=0;C.cardDmg=0;C.cardHit=0;
   if(U&&!nul&&!o.reuse&&CUT_ART[c.id])await fusionCut(c.id);
   if(U&&!nul)spBefore(c.id);
