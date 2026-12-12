@@ -13,13 +13,9 @@ function makeEnemy(key){
   const gearHp=d.gear?Math.round(d.gear.reduce((n,g)=>n+g.hp,0)*(d.gearX?d.gearX():1)):0;
   const E={key,name:d.names?pick(d.names):d.name,sub:d.sub||'',tier:d.tier,lv,maxHp,hp:0,atk:d.st?ri(d.st.atk[0],d.st.atk[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),def:d.st?ri(d.st.def[0],d.st.def[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),acc:d.acc,eva:d.eva,nord:!!d.nord,block:0,evaB:0,weak:0,vuln:0,el:0,burn:0,traits:[],
     frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',steam:0,heat:0,cool:0,crack:0,food:0};
-  /* 새 기획서: 1장 적 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘, 위력 = 카드 위력 × 힘 */
-  {const m=typeof MID1!=='undefined'&&MID1[key];if(m){E.lv=Array.isArray(m.lv)?ri(m.lv[0],m.lv[1]):m.lv;E.atk=E.def=STR(E.lv);E.maxHp=Math.round((Array.isArray(m.hp)?ri(m.hp[0],m.hp[1]):m.hp)*STR(E.lv));E.acc=m.acc;E.eva=m.eva}}
-  const nT=d.tier==='normal'?ri(0,1):d.tier==='elite'?ri(1,2):0;
-  const names=Object.keys(TRAITS);
-  while(E.traits.length<nT){const t=pick(names);if(E.traits.includes(t))continue;
-    if(TRAIT_CONFLICT.some(p=>p.includes(t)&&p.some(q=>q!==t&&E.traits.includes(q))))continue;E.traits.push(t)}
-  E.traits.forEach(t=>TRAITS[t].ap&&TRAITS[t].ap(E));
+  /* 새 기획서: 1장 적 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘², 위력 = 카드 위력 × 힘 */
+  {const m=typeof MID1!=='undefined'&&MID1[key];if(m){E.lv=Array.isArray(m.lv)?ri(m.lv[0],m.lv[1]):m.lv;E.atk=E.def=STR(E.lv);E.maxHp=Math.round((Array.isArray(m.hp)?ri(m.hp[0],m.hp[1]):m.hp)*STR(E.lv)**2);/* 체력 = 기본 체력 × 힘² */E.acc=m.acc;E.eva=m.eva}}
+  /* 새 기획서: 적 특성 없음 */
   if(d.fieldHold){E.acc=100;E.eva=0}
   if(key==='priest'&&S.run&&S.run.flags&&S.run.flags.priestAtk)E.atk+=S.run.flags.priestAtk;
   if(key==='mech'&&S.run&&S.run.flags&&S.run.flags.actF&&S.run.flags.actF.mechAtk)E.atk+=S.run.flags.actF.mechAtk;

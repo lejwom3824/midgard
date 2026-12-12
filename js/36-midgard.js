@@ -1,21 +1,21 @@
 "use strict";
 /* ================= 새 기획서 1장 (midgard V1.0.0.0) =================
-   - 적: 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘, 위력 = 카드 위력 × 힘 (힘 = 3^((Lv−1)/34))
-   - 카드: 공격 위력 = 40 × (코스트 + 0.5) × 0.8~1.2, 방어 위력 = 공격 ÷ 2. 효과가 붙은 카드는 이전 게임의 같은 코스트 기본 카드 대비 비율을 그대로 둠
+   - 적: 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘², 위력 = 카드 위력 × 힘 (힘 = 3^((Lv−1)/34))
+   - 카드: 공격 위력 = 40 × (코스트 + 0.5) × 0.8~1.2, 방어 위력 = 공격 ÷ 2. 공격·방어만 하는 카드는 기준, 효과가 붙으면 × 0.8, 손해가 붙으면 × 1.2, 여러 번 치면 합이 기준
    - 갱신도(GL): 카드 사용마다 쌓이고 Lv×20+30 마다 레벨업
    - 난이도: 기본 체력과 재능만 정함
    - 1장까지만: 1장 보스 뒤에는 1장 끝 화면 */
 
 /* ---------- 1장 적 ---------- */
 const MID1={
-  priest:{lv:[1,5],hp:[320,400],acc:50,eva:50},
-  cultist:{lv:[7,15],hp:[340,420],acc:55,eva:55},
-  inquisitor:{lv:25,hp:[540,640],acc:100,eva:0},
-  einherjar:{lv:25,hp:[270,320],acc:100,eva:0},
-  husk:{lv:25,hp:26,acc:100,eva:0},
-  nordJudge:{lv:35,hp:[640,750],acc:60,eva:40},
-  burner:{lv:45,hp:[220,260],acc:60,eva:-10},
-  bishop:{lv:45,hp:201,acc:50,eva:25},
+  priest:{lv:[1,5],hp:[300,375],acc:50,eva:50},
+  cultist:{lv:[7,15],hp:[246,304],acc:55,eva:55},
+  inquisitor:{lv:25,hp:[249,295],acc:100,eva:0},
+  einherjar:{lv:25,hp:[125,148],acc:100,eva:0},
+  husk:{lv:25,hp:12,acc:100,eva:0},
+  nordJudge:{lv:35,hp:[213,250],acc:60,eva:40},
+  burner:{lv:45,hp:[53,63],acc:60,eva:-10},
+  bishop:{lv:45,hp:49,acc:50,eva:25},
 };
 if(ENEMY.einherjar)ENEMY.einherjar.fieldHold=1;
 if(ENEMY.husk)ENEMY.husk.fieldHold=1;
@@ -29,7 +29,7 @@ const midRng=(t,c)=>{const p=t==='def'?midPW(c)/2:midPW(c);return[Math.round(p*.
 (function scaleAll(){
   const done=new WeakSet();
   const scaleDice=(d,c)=>{for(const x of d||[]){if(!x||done.has(x)||(x.t!=='atk'&&x.t!=='def'))continue;done.add(x);const k=midK(x.t,c);x.a=Math.round(x.a*k);x.b=Math.round(x.b*k)}};
-  const scaleText=(t,c)=>t.replace(/(공격|방어) (\d+)(?:~(\d+))?/g,(m,kind,a,b)=>{const k=midK(kind==='공격'?'atk':'def',c);return(kind==='공격'?'위력 ':'방어 위력 ')+Math.round(+a*k)+(b!=null?'~'+Math.round(+b*k):'')});
+  const scaleText=(t,c)=>t.replace(/(공격|방어) (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,kind,a,b)=>{const k=midK(kind==='공격'?'atk':'def',c);return(kind==='공격'?'위력 ':'방어 위력 ')+Math.round(+a*k)+(b!=null?'~'+Math.round(+b*k):'')});
   for(const[id,d] of Object.entries(CARDS)){scaleDice(d.d,d.cost);const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get,c=d.cost;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return scaleText(g.call(this),c)}})}else if(typeof d.text==='string')d.text=scaleText(d.text,d.cost)}
   for(const[k,a] of Object.entries(ACT)){if(typeof a.cost!=='number')continue;scaleDice(a.d,a.cost);if(typeof a.desc==='string')a.desc=scaleText(a.desc,a.cost)}
   /* 효과 없는 기본 카드는 공식 범위 그대로 */
@@ -125,7 +125,7 @@ function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
-  if(r.lvl>l0){const add=Math.round(r.base1*(STR(r.lvl)-STR(l0)));r.maxHp+=add;r.hp+=add;
+  if(r.lvl>l0){const add=Math.round(r.base1*(STR(r.lvl)**2-STR(l0)**2));/* 체력 = 기본 체력 × 힘² */r.maxHp+=add;r.hp+=add;
     try{toast(`레벨 ${r.lvl}`,`힘 ${STR(r.lvl).toFixed(2)} · 최대 체력 +${add}`)}catch(e){}
     try{if(S.C)clog(`레벨 ${l0} → ${r.lvl} · 힘 ${STR(r.lvl).toFixed(2)} · 최대 체력 +${add}, 체력 +${add}`,'h')}catch(e){}}
   save()}
@@ -146,4 +146,38 @@ skipToA2=function(){try{closeModal()}catch(e){}toast('1장','지금은 1장까�
     const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sc(g.call(this))}})}else if(typeof d.text==='string')d.text=sc(d.text)}
   const plain={h_hit:1,h_strike:2};
   for(const[id,c] of Object.entries(plain)){const d=CARDS[id];if(!d)continue;const p=midPW(c)*1.3,a=Math.round(p*.8),b=Math.round(p*1.2);d.d=[{t:'atk',a,b}];d.text=d.text.replace(/위력 \d+~\d+/,'위력 '+a+'~'+b)}
+})();
+
+/* ---------- 카드 위력 = 기준에 맞춤 ----------
+   기준 = 40 × (불씨 + 0.5), 둔기 × 1.3, 범위 ×0.8~1.2, 방어 = 공격 ÷ 2
+   공격·방어만 하는 카드 ×1, 효과가 붙으면 ×0.8, 손해(명중 감소 · 자신에게 취약·증기·냉매 · 사용 조건)가 붙으면 ×1.2, 둘 다면 ×1
+   여러 번 치는 카드와 공격+방어 카드는 합이 기준, 카드 안의 비율은 그대로. 고정값 카드는 고정값 그대로 */
+(function cardBase(){
+  const NUM='(\\d+)(?:~(\\d+))?(?![\\d.]|배)';
+  const PW=new RegExp('(방어 )?위력 '+NUM,'g');
+  const LOSS=/^(?:명중(?:률)? -|사용 후 자신에게)|혼자 쓰면 명중 -|자신에게 (?:취약|증기|냉매)|때 사용|중일 때만|에게만|포만감 \d 이상/;
+  const TAG=/^(?:둔기|검|창|검 ?· ?창|둔기 · 망치질|해석|방어)$/;
+  for(const[id,d] of Object.entries(CARDS)){
+    if(!d||!Array.isArray(d.d))continue;const dice=d.d.filter(x=>x&&(x.t==='atk'||x.t==='def')&&(x.a>0||x.b>0));if(!dice.length)continue;
+    const c=typeof d.cost==='number'?Math.max(0,d.cost):1,pw=midPW(c)*(d.hammer?1.3:1);
+    const ds=Object.getOwnPropertyDescriptor(d,'text'),raw=ds&&ds.get?ds.get.call(d):String(d.text||'');
+    const body=raw.replace(/^(?:유일|궁극)[^\n]*\n?/,'');
+    const segs=body.replace(new RegExp('(?:방어 )?위력 '+NUM+'(?: ?× ?\\d+)?','g'),'').split(/\n| \/ |, /).map(x=>x.replace(/^[ ·]+|[ ·,]+$/g,'').trim()).filter(x=>x&&!TAG.test(x));
+    let loss=(d.acc<0)||!!d.selfVuln,eff=!!d.vuln||!!d.draw;
+    for(const x of segs){if(LOSS.test(x))loss=true;else eff=true}
+    const f=1+(loss?.2:0)-(eff?.2:0);
+    const v=dice.reduce((s,x)=>s+(x.a+x.b)/2/(x.t==='def'?pw/2:pw),0);if(!(v>0))continue;const k=f/v;
+    const map=new Map();
+    for(const x of dice){const m=(x.a+x.b)/2*k;let a,b;if(x.a===x.b){a=b=Math.round(m)}else{a=Math.round(m*.8);b=Math.round(m*1.2)}
+      map.set(x.t+':'+x.a+':'+x.b,[a,b]);x.a=a;x.b=b}
+    const sub=t=>t.replace(PW,(m0,isDef,a0,b0)=>{const hit=map.get((isDef?'def':'atk')+':'+a0+':'+(b0!=null?b0:a0));if(!hit)return m0;return(isDef||'')+'위력 '+hit[0]+(b0!=null?'~'+hit[1]:'')});
+    if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sub(g.call(this))}})}else d.text=sub(String(d.text||''))}
+})();
+/* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
+(function cardShowStr(){
+  const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
+  const mul=t=>{const s=k();if(s===1)return t;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>(p||'')+'위력 '+Math.round(+a*s)+(b!=null?'~'+Math.round(+b*s):''))};
+  for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
+    const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(g.call(this))}})}
+    else{const base=String(d.text||'');Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(base)},set(v){Object.defineProperty(d,'text',{configurable:true,enumerable:true,writable:true,value:v})}})}}
 })();
