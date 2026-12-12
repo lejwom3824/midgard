@@ -2,17 +2,13 @@
 /* ================= combat setup ================= */
 function has(E,t){return E.traits.includes(t)}
 function makeEnemy(key){
-  const d=ENEMY[key];const lv=Array.isArray(d.lv)?ri(d.lv[0],d.lv[1]):d.lv;const HPR2={mech:[750,952],porter:[727,923],server:[840,1067],appr:[637,807],poor:[615,778]},HPF2={elder:1619,masterA:1619,masterB:1619,freezer:1619,carrier:1520,tuner:1619,fate:1619,warp:1520,vigil:1720,connector:2200,zoneChief:1794,observer:1794,clerk:4300};
-  if(!d.hpR&&HPR2[key])d.hpR=HPR2[key];
+  const d=ENEMY[key];const lv=Array.isArray(d.lv)?ri(d.lv[0],d.lv[1]):d.lv;
   /* 문서에 체력 범위가 따로 적힌 적은 그 범위를 레벨에 맞춰 나눔 (이단심문관 308~422) */
-  let maxHp=HPF2[key]||(d.hpR?Math.round(d.hpR[0]+(d.hpR[1]-d.hpR[0])*(lv-d.lv[0])/(d.lv[1]-d.lv[0])):hpAt(d.st?ri(d.st.hp[0],d.st.hp[1]):d.hp1,lv));
-  /* V3.0 2장 체력 (소유자 지시 12월 10일) — 확정 체력 공식 그대로: 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 10 × (L − 1)
-     공식은 안 건드리고 레벨(일반 40~59, 정예 60~80)과 적마다의 1레벨 체력만 올림. 옛 고정 체력표(HPR2·HPF2)는 2장 일반·정예에 안 씀 */
-  if(d.act2&&d.tier!=='boss')maxHp=hpAt(d.hp1,lv);
+  let maxHp=(d.hpR?Math.round(d.hpR[0]+(d.hpR[1]-d.hpR[0])*(lv-d.lv[0])/(d.lv[1]-d.lv[0])):hpAt(d.st?ri(d.st.hp[0],d.st.hp[1]):d.hp1,lv));
   /* 보스: 35레벨 몸(체력 공식) + 장비 체력 */
   const gearHp=d.gear?Math.round(d.gear.reduce((n,g)=>n+g.hp,0)*(d.gearX?d.gearX():1)):0;
   const E={key,name:d.names?pick(d.names):d.name,sub:d.sub||'',tier:d.tier,lv,maxHp,hp:0,atk:d.st?ri(d.st.atk[0],d.st.atk[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),def:d.st?ri(d.st.def[0],d.st.def[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),acc:d.acc,eva:d.eva,nord:!!d.nord,block:0,evaB:0,weak:0,vuln:0,el:0,burn:0,traits:[],
-    frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',steam:0,heat:0,cool:0,crack:0,food:0};
+    frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',crack:0};
   /* 새 기획서: 1장 적 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘², 위력 = 카드 위력 × 힘 */
   {const m=typeof MID1!=='undefined'&&MID1[key];if(m){E.lv=Array.isArray(m.lv)?ri(m.lv[0],m.lv[1]):m.lv;E.atk=E.def=STR(E.lv);E.maxHp=Math.round((Array.isArray(m.hp)?ri(m.hp[0],m.hp[1]):m.hp)*STR(E.lv)**2);/* 체력 = 기본 체력 × 힘² */E.acc=m.acc;E.eva=m.eva}}
   /* 새 기획서: 적 특성 없음 */
@@ -46,7 +42,7 @@ function startCombat(E0){try{ultReset()}catch(e){}
     evaMod:(r.next&&r.next.eva)||0,costMod:(r.next&&r.next.cost)||0,cost1:(r.next&&r.next.cost1)||0};
   if(C.E.tut){C.E.intent=null}
   for(const f of C.foes){if(f.apMax==null){f.apMax=f.boss?10:f.tier==='elite'?6:5}f.ap=f.apMax;f.early=false}
-  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,bws:r.at&&r.at.bfight?regWS(r.at.bfight):null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}C.noWs=C.rush===2&&r.rushWs?r.rushWs:null;
+  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}
   C.eqUsed={};C.wsUse={};
   S.C=C;S.screen='combat';viewFor('combat');
   
@@ -54,11 +50,10 @@ function startCombat(E0){try{ultReset()}catch(e){}
   $('#hand').innerHTML='';handEls.clear();
   showCombatUI();
   const E=C.E;
-  for(const f of C.foes)clog(f.key==='connector'?`전투 시작 · ${f.name} · ???`:`전투 시작 · ${f.name} Lv ${f.lv} · 체력 ${f.maxHp} · 힘 ${(+f.atk||1).toFixed(2)} · 명중 ${f.acc} · 회피 ${f.eva}`,'h');
-  if(C.noWs)toast('계약 파기 전투',`이 전투에서는 ${WS2[C.noWs].n} 카드를 쓸 수 없다`);
+  for(const f of C.foes)clog(`전투 시작 · ${f.name} Lv ${f.lv} · 체력 ${f.maxHp} · 힘 ${(+f.atk||1).toFixed(2)} · 명중 ${f.acc} · 회피 ${f.eva}`,'h');
   if(E.boss){say(BOSS_LINES.start)}
   if(r.next){const t=[];if(r.next.eva)t.push(`회피 ${r.next.eva}`);if(r.next.cost)t.push(`불씨 ${r.next.cost}`);if(r.next.cost1)t.push(`첫 턴 불씨 +${r.next.cost1}`);if(t.length){toast('사건의 여파',t.join(' · '));clog('사건의 여파: '+t.join(' · '))}}
-  a2CombatStart(C);if(typeof cnDeckSwap==='function')cnDeckSwap(C);/* 커넥터전: 덱을 작품별 기본 카드로 잠시 교체 (34-connector.js) */
+  a2CombatStart(C);
   for(const f of C.foes)if(f.boss)bossGuard(f);for(const f of C.foes)ch1Guard(f);
   for(const f of C.foes){C.E=f;chooseIntent()}C.E=C.foes[0];
   startPlayerTurn();sitCheck();

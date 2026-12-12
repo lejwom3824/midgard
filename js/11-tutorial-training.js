@@ -260,20 +260,15 @@ function trFxBtn(){let b=$('#trFxBtn');if(!(S.run&&S.run.train)){if(b)b.remove()
    키: c:카드 = 카드 연출 · w:무기 = 무기별 기본 공격 · u:이름 = 적 궁극기 */
 const TR_FX_CARD={f_shin:{pre:()=>shinSuck(120)},f_yeon:{n:6,pre:()=>{S.C.yeonFast={n:5,i:0,dt:100}}},sp_tri:{n:3},hf_inert:{n:4}};
 const TR_FX_WPN={sword:['slash','n_dagger',2],spear:['sp_butt','t_spear',3],hammer:['h_hit','t_hammer',2]};
-const TR_FX_WS=[['stein','스타인러'],['kriv','크리뷔스'],['ash','아쉬부티'],['remi','레미'],['krim','크리밀라']];
 const TR_FX_OLD=['명령 이행-처단','행동-처형 집행'];
 function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,ids)=>ids.filter(id=>CARDS[id]).map(id=>['c:'+id,`${p} · ${cardName(id)}`]);
   const own=E?[...new Set([...(E.fdeck||[]),...(E.hand||[]),...(E.fdisc||[])])].filter(n=>ACT[n]&&ACT[n].ult&&!TR_FX_OLD.includes(n)):[];
-  /* 2장 정예 궁극기 13개는 상대가 누구든 전부 나옴 (35-foe-ult.js) */
-  const fu=typeof FUX==='object'&&typeof FU_OWN==='object'?Object.keys(FUX):[];
-  const ws=TR_FX_WS.map(([w,n])=>{const id=Object.keys(CARDS).find(k=>CARDS[k].ws2===w&&CARDS[k].type==='atk'&&!CARDS[k].unplayable);return id?['c:'+id,`${n} · ${cardName(id)}`]:null}).filter(Boolean);
   return[['표식 · 제압',[['chime','표식 종소리 Ⅰ→Ⅴ'],['fin','보스 제압']]],
     ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')]]],
-    ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...fu.map(n=>['u:'+n,`${en(FU_OWN[n])} · ${n}`]),...own.filter(n=>!fu.includes(n)).map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
+    ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...own.map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
     ['검',[['w:sword','기본 공격'],...cd('합성',['f_ryeo','f_dae','f_shin','f_yeon']),['storm','몰아치는 격류']]],
     ['창',[['w:spear','기본 공격'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
     ['둔기',[['w:hammer','기본 공격'],...cd('자세',['hm_spin','hm_lift','hm_throw','hm_drop']),...cd('합성',['hf_spin','hf_big','hf_inert','hf_heavy'])]],
-    ['공방 카드',ws],
     ['타격',[['crit','치명타'],['miss','빗나감'],['knock','넉백'],['flee','도망']]]].filter(g=>g[1].length)}
 function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.hidden=false;const G=trFxList(),flat=G.flatMap(g=>g[1]);let i=0;
   m.innerHTML=`<div class="panel trfxp" style="width:min(900px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">연출 보기</div></div><button class="btn-ghost" id="trFxX">닫기</button></div>${G.map(([g,xs])=>`<div class="trfxh">${g}</div><div class="trfxg">${xs.map(x=>`<button class="cfb" data-fx="${i++}">${x[1]}</button>`).join('')}</div>`).join('')}</div>`;
@@ -412,7 +407,7 @@ function gameOver(){
   setTimeout(()=>{hideCombatUI();S.screen='over';renderTop();
     const sc=openScreen('',{dim:true});
     sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div class="psub">세계수 등반</div><div class="ptitle">${title}</div>
-      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.act===2?`2장 · ${r.floor||0}막`:`${r.floor} / ${ROWS}`}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
+      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.floor} / ${ROWS}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
       ${deathBtns()}</div>`;
     deathBind();},REDUCED?100:700);
 }
@@ -421,7 +416,7 @@ function showVictory(gold,lines,loot){
   const r=S.run,sc=openScreen('',{dim:true});lines=lines||[];
   sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 쓰러뜨렸다</div>
     <div class="lines" style="min-width:min(420px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()} · 보유 ${money(r.gold)}</b></div>`:''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}<div><span>처치</span><b>${r.kills}</b></div><div><span>남은 체력</span><b>${r.hp} / ${r.maxHp}</b></div><div><span>덱</span><b>${r.deck.length}장</b></div></div>
-    <div class="hint">2장 니다벨리르로 이어집니다.</div><button class="btn-main" id="goT">처음으로</button></div>`;
+    <button class="btn-main" id="goT">처음으로</button></div>`;
   $('#goT').onclick=()=>showTitle({menu:true});
 }
 

@@ -2,6 +2,7 @@
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 재의 미드가르드 새 기획서판은 V1.0.0.0부터 */
 const PATCH=[
+  ['V1.0.4.3','12/12','2장 니다벨리르를 지움: 2장 카드 · 적 · 지도 · 상점 · 장비 · 사건과 증기 · 냉매 · 전격 같은 2장 키워드가 빠짐 / 2장에 있던 저장은 1장 끝 화면으로 이어짐 / 개발자 모드의 2장 메뉴 · 게임 외 메뉴의 보관함 · 환경 설정의 시각적 정보 최소화를 뺌'],
   ['V1.0.3.3','12/12','카드 위력을 기준에 맞춤: 공격이나 방어만 하는 카드는 기준 그대로, 효과가 붙은 카드는 기준 × 0.8, 명중 감소 같은 손해가 붙은 카드는 기준 × 1.2, 여러 번 치는 카드는 합이 기준 / 카드 설명의 위력은 지금 힘을 곱한 값으로 표시 / 체력 = 기본 체력 × 힘², 1장 적은 기본 체력을 낮춰 지금 체력은 그대로 / 적에게 특성이 붙지 않음 / 미완성의 집착 · 초읽기 설명의 방어 2배 · 1.5배가 잘못 바뀌어 보이던 문제 고침'],
   ['V1.0.2.2','12/12','명중률: 레벨 차이 2당 1은 명중률에 한 번만 더하거나 뺌, 회피에는 넣지 않음 / 거리 명중 보정 +20 × (1 − 거리), 창은 +20 × 거리 / 같은 레벨에서 멀 때 50% · 가까울 때 70%'],
   ['V1.0.1.2','12/12','둔기 카드 위력 = 카드 위력 기준 × 1.3, 둔기 카드 전부 같은 비율로 맞춤 / 레벨 45 뒤에도 숙련도 카드로 갱신도가 계속 오름'],
@@ -26,10 +27,9 @@ function openEnvSettings(){
   m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
     <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
     <div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>
-    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sMinVis','시각적 정보 최소화',!!SET.minVis,'2장 지도 · 공방 기송관만 남기고 선을 숨김')}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
+    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
-  $('#sMinVis').onclick=()=>{SET.minVis=!SET.minVis;saveSet();applyMinVis();openEnvSettings()};
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('test');openEnvSettings()};

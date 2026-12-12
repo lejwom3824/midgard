@@ -74,7 +74,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     box.onclick=e=>{if(e.target.closest('button'))return;if(!done){at.shown=shown+1;save();draw(true)}};
     box.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();if(!done){at.shown=shown+1;save();draw(true)}}};
     const sk=$('#ev1Skip');if(sk)sk.onclick=e=>{e.stopPropagation();at.shown=total;save();draw(false)};
-    box.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();jmAct();ev1Pick(at,N.C[+b.dataset.c])});
+    box.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();ev1Pick(at,N.C[+b.dataset.c])});
     const en=box.querySelector('[data-end]');if(en)en.onclick=e=>{e.stopPropagation();r.at=null;save();showMap()};
     try{box.focus({preventScroll:true})}catch(e){}
   };

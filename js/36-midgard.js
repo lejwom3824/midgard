@@ -132,8 +132,6 @@ function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
 gainExp=function(){};
 
 /* ---------- 1장까지만 ---------- */
-a2Begin=function(){showA1End()};
-skipToA2=function(){try{closeModal()}catch(e){}toast('1장','지금은 1장까지 있습니다')};
 
 /* ---------- 둔기 카드 위력 = 카드 위력 기준 × 1.3 ----------
    이전 게임 둔기 기본 카드(때리기·치기) 위력이 새 기준 × 1.3이 되도록, 둔기 카드 전부 같은 비율로 맞춤 */

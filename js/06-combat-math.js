@@ -86,10 +86,7 @@ function pTraits(o={}){
   const C=S.C,E=C.E,t=[];
   if(C.pWeak>0)t.push({n:`허약 ${Math.min(10,C.pWeak)}`,v:+(-.1*Math.min(10,C.pWeak)).toFixed(2)});
   if(E.vuln>0&&true)t.push({n:`취약 ${Math.min(10,E.vuln)}`,v:+(.1*Math.min(10,E.vuln)).toFixed(2),r:1});
-  /* V3.0 증기는 합연산 (소유자 결정 12월 10일): 받는 쪽 괄호가 아니라 열기와 같은 괄호에 더함 */
-  if(E.steam)t.push({n:`증기 ${E.steam}`,v:+Math.min(2,.1*E.steam).toFixed(2)});
   if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:.5*E.crack,r:1});
-  if(C.heat>0)t.push({n:`열기 ${C.heat}`,v:2});
   if(E.pmk&&E.pmk.lv)t.push({n:`표식 ${E.pmk.lv}`,v:+(.1*E.pmk.lv).toFixed(2)});
   if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 데미지 감소',v:-.2});
   if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'데미지 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
@@ -102,23 +99,19 @@ function eTraits(){
   if(E.weak>0&&true)t.push({n:`허약 ${Math.min(10,E.weak)}`,v:+(-.1*Math.min(10,E.weak)).toFixed(2)});
   if(C.pVuln>0)t.push({n:`취약 ${Math.min(10,C.pVuln)}`,v:+(.1*Math.min(10,C.pVuln)).toFixed(2),r:1});
   if(C.showT===C.turn)t.push({n:'전시 개막',v:.5});
-  if(C.pSteam&&!gs('steamImm')&&stVulnX()>0)t.push({n:`증기 ${C.pSteam}${stVulnX()<1?' (절반)':''}`,v:+(Math.min(2,.1*C.pSteam)*stVulnX()).toFixed(2)});
-  if(C.pCrack)t.push({n:`깨짐 ${C.pCrack}단계`,v:.5*C.pCrack,r:1});
-  if(thrV('thrDef'))t.push({n:'실 — 막',v:-thrV('thrDef')});ashTaken(t);
-  if(mpOn())t.push({n:'걸작',v:-.25});
   if(has(E,'용기')&&E.hp<=E.maxHp*.5)t.push({n:'용기',v:.2});
   if(has(E,'광기'))t.push({n:'광기',v:.2});
   if(has(E,'빈털터리'))t.push({n:'빈털터리',v:.1});
   return t;
 }
-function enemyAcc(){const E=S.C.E;if(holdF(E))return E.acc;if(E.key==='freezer'&&S.C.pFrozen)return 999;if(ACT[E.intent]&&ACT[E.intent].sure)return 999;return E.acc-(E.boss?E.human*5:0)-(E.frost?20:0)-(E.para?10:0)}
+function enemyAcc(){const E=S.C.E;if(holdF(E))return E.acc;if(ACT[E.intent]&&ACT[E.intent].sure)return 999;return E.acc-(E.boss?E.human*5:0)}
 /* 예상 피해 범위 (카드·의도 표시용) */
 function pPreview(c,d){
   const C=S.C,E=C.E,r=S.run,o=cardStrikeOpts(c);
   const[a,b]=pDieRange(d),sc=atkScale()*(o.scale||1);
-  const nul=nulled(c),ms=masterOn()?3:1,oo={...o,nul};
-  const lo=formula(Math.round(pAdj(a,oo,b)*sc*ms),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
-  const hi=formula(Math.round(pAdj(b,oo,b)*sc*ms),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
+  const oo={...o,nul:false};
+  const lo=formula(Math.round(pAdj(a,oo,b)*sc),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
+  const hi=formula(Math.round(pAdj(b,oo,b)*sc),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
   return{lo,hi,ch:CARDS[c.id].sure?100:pHit(E,CARDS[c.id].acc||0)};
 }
 function ePreview(d){

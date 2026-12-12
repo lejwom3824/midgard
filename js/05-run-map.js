@@ -18,8 +18,8 @@ function purgeDeleted(r){if(!r)return r;const okc=c=>c&&CARDS[c.id],LG={"g_lhood
   if(Array.isArray(r.bag))r.bag=r.bag.filter(k=>GEAR[k]);if(Array.isArray(r.equip))r.equip=r.equip.filter(k=>EQUIP[k]);
   for(const p of[r.pal,...Object.values(r.mates||{})])if(p&&typeof p==='object'){if(Array.isArray(p.gear))p.gear=p.gear.filter(k=>GEAR[k]);if(Array.isArray(p.cards))p.cards=p.cards.filter(okc);if(p.first&&!GEAR[p.first])p.first=null}
   if(r.shop){if(Array.isArray(r.shop.gear))r.shop.gear=r.shop.gear.filter(it=>it&&(GEAR[it.k]||EQUIP[it.k]));if(Array.isArray(r.shop.cards))r.shop.cards=r.shop.cards.filter(it=>it&&CARDS[it.id])}
-  if(r.m2&&Array.isArray(r.m2.nodes))for(const n of r.m2.nodes)if(n.shop){if(Array.isArray(n.shop.gear))n.shop.gear=n.shop.gear.filter(it=>it&&(GEAR[it.k]||EQUIP[it.k]));if(Array.isArray(n.shop.cards))n.shop.cards=n.shop.cards.filter(it=>it&&CARDS[it.id])}
-  if(r.jm&&Array.isArray(r.jm.list))r.jm.list=r.jm.list.filter(x=>!(x.k==='noBuy'&&x.t==='gear')&&x.k!=='gearLock');
+  /* 2장은 지움 — 2장에 있던 예전 저장은 1장 끝 화면으로 */
+  if(r.act===2){r.act=1;r.at={kind:'a1end'}}delete r.m2;delete r.jm;delete r.stock;
   return r}
 /* V2.37.78.22 헤비급: 카드 보관함 10장당 최대 체력 +5%, 최대 +25% — 지금 붙어 있는 몫(heavyB)을 뺀 값을 기준으로 다시 맞춤 */
 function heavySync(r){if(!r||r.mode!=='human')return;const n=pt('heavy')?Math.min(5,Math.floor((r.store||[]).length/10)):0,b0=r.heavyB||0,base=r.maxHp-b0,want=Math.round(base*.05*n),d=want-b0;if(!d)return;r.heavyB=want;r.maxHp=Math.max(1,r.maxHp+d);if(d>0)r.hp+=d;r.hp=Math.min(r.hp,r.maxHp)}
@@ -122,7 +122,7 @@ function genOpts(r,row){
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}
-function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
+function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   const VW=640,rowH=86,top=130,VH=top+ROWS*rowH+20;
@@ -178,7 +178,7 @@ function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(
 function enterNode(i){
   const r=S.run,M=r.map,t=M.opts[i];if(!t||tutLocked('node'))return;
   tutEvent('node');
-  stockTick();const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
+  const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);
   let at;
   if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
@@ -194,12 +194,9 @@ function enterNode(i){
   r.at=at;if(at.kind==='shop')genShop();
   save();transition(resumeAt);
 }
-/* V2.45: 2장 열림 — 예전에 1장 끝 화면(a1end)에 멈춘 저장은 세계수 아래로 이어짐 */
-const A2_KINDS=['fall','land','dir','a2first','a2rain','shop2','contract','inn','a1end'];
 function showA1End(){const r=S.run;if(r){r.at={kind:'a1end'};save()}S.screen='a1end';try{hideCombatUI()}catch(e){}renderTop();
   const sc=openScreen('',{full:true});sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px;margin:auto"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 넘어섰다</div>
-    <p style="opacity:.85;line-height:1.7">2장은 다음 업데이트를 기다려 주세요.</p>
-    <div class="choices" style="width:100%">${r&&r.map&&r.mode==='human'?'<button class="choice" id="a1Stage"><b>막 골라 이어하기</b><span>1장의 원하는 막으로 돌아가 다시 오른다 · 덱·체력·카드는 지금 그대로</span></button>':''}<button class="choice" id="a1Title"><b>타이틀로</b><span>저장 기록은 이 자리에 남는다</span></button></div></div>`;
+        <div class="choices" style="width:100%">${r&&r.map&&r.mode==='human'?'<button class="choice" id="a1Stage"><b>막 골라 이어하기</b><span>1장의 원하는 막으로 돌아가 다시 오른다 · 덱·체력·카드는 지금 그대로</span></button>':''}<button class="choice" id="a1Title"><b>타이틀로</b><span>저장 기록은 이 자리에 남는다</span></button></div></div>`;
   if($('#a1Stage'))$('#a1Stage').onclick=showStagePick;
   $('#a1Title').onclick=()=>{S.run=null;showTitle()}}
 /* V2.33.65.16: 막 골라 이어하기 — 1장을 끝낸 뒤 원하는 막으로 돌아가 다시 오름 (덱·체력·카드·실링은 그대로, 그 막부터 길을 새로 고름) */
@@ -213,20 +210,16 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
     M.path=M.path.slice(0,n-1);M.row=n-1;r.floor=n-1;M.shops=M.path.filter(p=>p.t==='shop').length;M.bossDone=false;M.opts=genOpts(r,n);
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
 function resumeAt(){
-  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return r.act===2?showMap():a2Begin();if(!at)return showMap();
+  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return showA1End();if(!at)return showMap();
   if(at.kind==='combat')return startCombat(JSON.parse(JSON.stringify(at.enemies||at.enemy)));
   if(at.kind==='shopAsk')return eventPanel('상점','','길가에 상점이 열려 있다.',[{b:'상점에 입장한다',s:'물건을 둘러본다',f:()=>{r.at={kind:'shop'};r.shop=null;genShop();save();transition(resumeAt)}},{b:'지나간다',s:'들르지 않고 다음 막으로',f:()=>{r.at=null;save();showMap()}}]);
-  if(at.kind==='inn')return showInn();
-  if(['a2first','a2rain'].includes(at.kind)){r.at=null;save();return showMap()}
-  if(['fall','land','dir'].includes(at.kind))return r.act===2&&r.m2?(r.at=null,save(),showMap()):a2Begin();
-  if(at.kind==='shop2')return showShop2();
-  if(at.kind==='contract')return showContract();
+  if(['fall','land','dir','a2first','a2rain'].includes(at.kind))return showA1End();/* 예전 저장 — 2장은 지움 */
+  if(['inn','shop2','contract','rush'].includes(at.kind)){r.at=null;save();return showMap()}
   if(at.kind==='mjol'||at.kind==='laev'){r.at=null;save();return showMap()}/* 예전 저장 — 삭제된 사건 */
-  if(at.kind==='rush')return startRush();
   if(at.kind==='rest')return showRest();
-  if(at.kind==='shop')return r.act===2?showShop2():showShop();
+  if(at.kind==='shop')return showShop();
   if(at.kind==='ev1')return showEv1(at);
-  if(at.kind==='event'){if(r.act===2){const n=m3NodeOf(at);if(n)n.cleared=true}return showEventKey(at.ev)}
+  if(at.kind==='event')return showEventKey(at.ev);
   if(at.kind==='reward')return showReward(at.gold,at.lines,at.loot);
   showMap();
 }

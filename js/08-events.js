@@ -1,6 +1,6 @@
 "use strict";
-/* ================= 사건 고르기 · 사건 결과 · 카드 정렬 — 2장 사건 글은 전부 지움 (소유자 12월 11일: 2장 사건은 쓴 적 없음) ================= */
-const curPlace=()=>S.run&&S.run.act===2?'nidavellir':'midgard';
+/* ================= 사건 고르기 · 사건 결과 · 카드 정렬 ================= */
+const curPlace=()=>'midgard';
 function pickEvent(reg){const r=S.run,all=Object.keys(GEV).filter(k=>GEV[k].place===curPlace()&&(!reg||!GEV[k].zone||GEV[k].zone==='C'||GEV[k].zone===reg));let left=all.filter(k=>!r.flags.events.includes(k));if(!left.length)left=all;return pick(left)}
 
 function hpFloor(){return 1}
@@ -24,19 +24,16 @@ function runFx(list,done,notes=[]){
       if(pool.length){const nk=pick(pool);r.traits[i]=nk;if(old==='hpUp'||old==='hpDown'||nk==='hpUp'||nk==='hpDown'){const m0=hpMulOf(r.traits.map(k=>k===nk?old:k)),m1=hpMulOf(r.traits);r.base1=r.base1/m0*m1;r.maxHp=Math.max(1,Math.round(r.maxHp/m0*m1));r.hp=clamp(r.hp,1,r.maxHp)}
         notes.push(`특성 「${PTRAIT[old].n}」 → 「${PTRAIT[nk].n}」`)}return next()}
     case'next':r.next=r.next||{};r.next[a]=(r.next[a]||0)+b;return next();
-    case'act':{const F=r.act===2?(r.flags.actF=r.flags.actF||{}):r.flags;F[a]=(F[a]||0)+b;return next()}
+    case'act':{const F=r.flags;F[a]=(F[a]||0)+b;return next()}
     case'rename':{return pickFromDeck('이름이 바뀔 카드를 고른다 (효과는 그대로)',c=>{const sc=openScreen('',{dim:true});
       sc.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="ptitle">아이의 이름</div><div class="psub">「${cardName(c.id,c)}」의 새 이름</div><input id="nmIn" maxlength="12" value="${pick(['이름 없는 것','정의된 것','창구의 이름','새로 불린 것'])}" style="font:inherit;font-size:22px;padding:10px;border-radius:8px;border:1px solid #ffffff40;background:#0d0e10;color:var(--bone)"><div class="choices"><button class="btn-main" id="nmOk">이 이름으로</button></div></div>`;
       $('#nmOk').onclick=()=>{const v=($('#nmIn').value||'').trim();if(v)c.nick=v;notes.push(`「${CARDS[c.id].name}」 → 「${c.nick||CARDS[c.id].name}」`);save();next()}},next)}
-    case'wsCard':{const id=pick(Object.keys(CARD_PRICE2));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
-    case'wsGear':{const k=pick(Object.keys(GEAR).filter(x=>GEAR[x].ws2===a));notes.push(`장비 「${GEAR[k].n}」`);return gainGear(k,next)}
-    case'rareCard':{const id=pick(S.run.act===2?Object.keys(CARD_PRICE2).filter(x=>CARDS[x].rar==='rare'):Object.keys(CARD_PRICE).filter(x=>CARDS[x]&&CARDS[x].rar==='rare'&&wpnOk(x)));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
+    case'rareCard':{const id=pick(Object.keys(CARD_PRICE).filter(x=>CARDS[x]&&CARDS[x].rar==='rare'&&wpnOk(x)));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
     case'loseArm':{ensureGear(r);const sl=r.gear.rh.map((k,i)=>k?i:-1).filter(i=>i>=0);if(!sl.length){notes.push('착용 중인 팔 장비가 없다');return next()}const i=pick(sl),old=takeOff(r,'rh',i);notes.push(`「${GEAR[old].n}」을(를) 건넸다`);return next()}
     case'sellFull':{ensureGear(r);const list=[...GSLOT_ORDER.flatMap(s=>r.gear[s].map((k,i)=>k?{k,s,i}:null).filter(Boolean)),...r.bag.map((k,j)=>({k,j}))];if(!list.length){notes.push('맡길 장비가 없다');return next()}
       const sc=openScreen('',{dim:true});sc.innerHTML=`<div class="panel" style="width:min(980px,100%)"><div class="ptitle">감정사</div><div class="psub">장비 1개를 원래 가격 100%로 판다</div><div class="eqgrid">${list.map((x,n)=>gearCardHTML(x.k,`<div class="eqact"><button class="plate-btn" data-sl="${n}">판다 · ${money(GEAR[x.k].p)}</button></div>`)).join('')}</div><button class="btn-ghost" id="slNo">그만둔다</button></div>`;
       sc.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.sl];if(x.s)takeOff(r,x.s,x.i);else r.bag.splice(r.bag.indexOf(x.k),1);r.gold+=GEAR[x.k].p;notes.push(`「${GEAR[x.k].n}」 +${money(GEAR[x.k].p)}`);save();next()});$('#slNo').onclick=next;return}
     case'fav':return next();/* 친호도 삭제 — 예전 저장의 사건용 */
-    case'wsCardOf':{const id=pick(WS2[a].cards.filter(x=>CARD_PRICE2[x]));addToDeck(id);notes.push(`「${CARDS[id].name}」 — 카드 보관함으로`);return next()}
     case'keep':{const r=S.run;r.keep=r.keep||[];if(!r.keep.includes(a))r.keep.push(a);notes.push(`「${(KEEP_ITEM[a]||{n:a}).n}」 획득`);return next()}
     case'cardN':{const id=Object.keys(CARDS).find(x=>CARDS[x].name===a);if(id){addToDeck(id);notes.push(`「${a}」 — 카드 보관함으로`)}return next()}
     case'maxPct':{r.maxHp=Math.max(1,r.maxHp+Math.round(r.maxHp*a/100));r.hp=clamp(r.hp,hpFloor(),r.maxHp);return next()}
@@ -50,10 +47,10 @@ function showEventKey(k){setTimeout(()=>sitTry('1-2'),600);
   const r=S.run;if(!GEV[k]){k=pickEvent();if(!k)return showMap();r.at={kind:'event',ev:k};save()}
   S.screen='event';renderTop();viewFor('map');const ev=GEV[k];ev._rr=0;
   const sc=openScreen('',{dim:true});
-  sc.innerHTML=`<div class="panel evpanel" style="width:min(800px,100%)"><div><div class="psub">사건 · ${PLACE[ev.place]}${ev.zone?` · ${ev.zone==='C'?'공통':zoneName(ev.zone)}`:''}</div><div class="ptitle">${ev.title}</div></div>
+  sc.innerHTML=`<div class="panel evpanel" style="width:min(800px,100%)"><div><div class="psub">사건 · ${PLACE[ev.place]}</div><div class="ptitle">${ev.title}</div></div>
     <div class="ptext">${ev.text}</div><div class="choices">${ev.choices.map((c,i)=>{const L=c.chk&&luck(c.chk),poor=c.cost&&r.gold<c.cost;
       return`<button class="choice" data-i="${i}" ${poor?'disabled':''}><b>${c.b}</b>${c.chk?`<i class="chk${L.auto?' auto':L.pct<35?' low':''}">${chkLabel(c.chk,L)}</i><span>성공: ${c.ok.s}<br>실패: ${c.ng.s}${poor?' — 실링이 모자라다':''}</span>`:`<span>${c.s}${poor?' — 실링이 모자라다':''}</span>`}</button>`}).join('')}</div></div>`;
-  sc.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const c=ev.choices[+b.dataset.i];r.flags.events.push(k);jmAct();
+  sc.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const c=ev.choices[+b.dataset.i];r.flags.events.push(k);
     if(!c.chk)return runFx(c.fx,showMap);rollLuck(ev,c)});
 }
 /* 운 주사위를 굴리는 화면 */
@@ -85,7 +82,7 @@ function eventPanel(title,sub,text,choices){
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel" style="width:min(760px,100%)"><div><div class="psub">${sub}</div><div class="ptitle">${title}</div></div>
     <div class="ptext">${text}</div><div class="choices">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><b>${c.b}</b><span>${c.s}</span></button>`).join('')}</div></div>`;
-  sc.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{jmAct();choices[+b.dataset.i].f()});
+  sc.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{choices[+b.dataset.i].f()});
 }
 function pickFromDeck(title,onPick,onBack,list){
   const r=S.run,sc=openScreen('',{dim:true});
@@ -99,7 +96,7 @@ function pickFromDeck(title,onPick,onBack,list){
 const RAR_ORDER={ult:-2,mastery:-1,start:1,common:2,adv:3,rare:4,hero:5,legend:6};
 /* V2.43.98.33 카드 정렬: 공격 → 방어 → 지원, 범용 → 검·창 → 창 → 둔기 → 노르드교 → 공방 → 숙련도·궁극기, 등급, 코스트, 이름 */
 const TYPE_ORDER={atk:0,def:1,skill:2,power:2};
-const famOf=id=>{const d=CARDS[id],w=(typeof CARD_WPN!=='undefined'&&CARD_WPN[id])||[];if(d.rar==='mastery'||d.rar==='ult')return 7;if(d.ws2)return 6;if(d.nord)return 5;if(d.hammer)return 4;if(d.spear||(w.length===1&&w[0]==='창'))return 3;if(d.sword||w.includes('검'))return 2;return 1};
+const famOf=id=>{const d=CARDS[id],w=(typeof CARD_WPN!=='undefined'&&CARD_WPN[id])||[];if(d.rar==='mastery'||d.rar==='ult')return 7;if(d.nord)return 5;if(d.hammer)return 4;if(d.spear||(w.length===1&&w[0]==='창'))return 3;if(d.sword||w.includes('검'))return 2;return 1};
 const cardName0=id=>typeof CARDS[id].name==='string'?CARDS[id].name:id;
 const deckSort=(a,b)=>{const A=CARDS[a.id],B=CARDS[b.id];return((TYPE_ORDER[A.type]??3)-(TYPE_ORDER[B.type]??3))||(famOf(a.id)-famOf(b.id))||((RAR_ORDER[A.rar]??9)-(RAR_ORDER[B.rar]??9))||((A.cost||0)-(B.cost||0))||cardName0(a.id).localeCompare(cardName0(b.id),'ko')};
 

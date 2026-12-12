@@ -11,16 +11,14 @@ CARDS.skew={name:'꿰기',cost:2,type:'atk',rar:'adv',d:[A(130,180)],text:'공�
 CARDS.weave2={name:'엮기',cost:1,type:'skill',rar:'rare',heal:25,draw:1,text:'체력 25 회복\n드로우 1\n패에 이름에 실이 든 카드가 없으면 코스트 0',flavor:''};
 Object.assign(CARD_PRICE,{shpush:80,skew:180,weave2:90});
 /* 2단 연계 — [이름, 앞 카드, 뒤 카드, 효과] (V3.0 재작성: 소유자 "이 카드 쓴 다음 이 카드 쓰면 강해지는구나" — 연계마다 이름과 그 카드에 맞는 효과)
-   효과: x 이 카드 피해 배율 · blk 방어도 · cool 대상 냉매 · food 먹기 · push 대상 남은 거리 + · free 남은 거리 안 줆 · keep 방어도 소모 없음 */
+   효과: x 이 카드 피해 배율 · blk 방어도 · push 대상 남은 거리 + · free 남은 거리 안 줆 · keep 방어도 소모 없음 */
 const LINK2=[
   ['방패째 밀기','shield','shpush',{keep:1},'방패 밀기가 방어도를 소모하지 않음']/* 원문. 나머지는 새 카드 목록이 정해진 뒤 기믹으로 다시 짬 (소유자 2026-12-10: 피해량만 올리는 연계 · 옛 카드 이름 재사용 반려) */].filter(x=>CARDS[x[1]]&&CARDS[x[2]]);
 /* 심화 연계 (3~5단) — 순서대로 내면 마지막 카드가 강해짐. 자유로울 지니만 원문 보상 */
 const LINK_DEEP=[
   {k:'jini',n:'자유로울 지니',s:['ms_slash','skew','stab','h_strike','weave2'],r:{free:1},t:'불씨 최대 10 · 드로우 최대 12 상한이 없어짐, 그 뒤 3턴마다 불씨 · 드로우 +2'}].filter(x=>x.s.every(id=>CARDS[id]));
 /* V3.7.19.12 (소유자 12월 11일) 카드에는 연계를 적지 않음 — 카드마다 따로 있는 연계는 여기 모으고, 발동했을 때만 알림 · 기록에 열림. [뒤 카드 이름, 앞 조건, 효과] */
-const LINK_CARD=[['김 서림','숨 참기 다음','방어도 1.5배'],['식은 쇠 두드리기','망치질 다음','버리지 않고 남은 거리도 줄지 않음'],['맞받아치는 김','맞은 다음','다음 망치질은 남은 거리가 줄지 않음'],
-  ['맞물린 손','냉매 찔러 넣기 다음','냉매 1 더, 남은 거리가 줄지 않음'],['빙판 미끄러지기','피한 다음','다음 창 카드 적중 시 냉매 +1'],['실을 따라간다','실로 묶기 다음','실 카드 1장 더'],
-  ['쏟아지는 해설','납치 다음','남은 거리가 줄지 않음'],['배식대 뒤로 숨기','피한 다음','다음 음식 카드 먹기 2배'],['시제품 기폭','연마기 다음','풍화 50%가 남음']];
+const LINK_CARD=[];
 function linkCard(n){try{if(LINK_CARD.some(x=>x[0]===n))linkOpen('c:'+n,n)}catch(e){}}
 const LINK_KEY='midgard-n1-links-v2';
 function linkSeen(){if(!S.lkSeen){try{S.lkSeen=JSON.parse(localStorage.getItem(LINK_KEY)||'{}')||{}}catch(e){S.lkSeen={}}}return S.lkSeen}
@@ -33,7 +31,7 @@ const linkGlow=c=>{const C=S.C;if(!C||C.over||C.phase!=='player')return'';return
 const linkShieldFree=()=>!!link2Of('shpush');
 /* 카드를 낼 때 — 남은 거리를 줄이지 않으면 true. 피해 배율은 L.x, 나머지 효과는 카드가 끝난 뒤 linkAfter */
 function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post={};
-  const add=(r,why)=>{if(r.x)L.x*=r.x;if(r.free)free=true;for(const k of['blk','cool','food','push','forge'])if(r[k])L.post[k]=(L.post[k]||0)+r[k]};
+  const add=(r,why)=>{if(r.x)L.x*=r.x;if(r.free)free=true;for(const k of['blk','push'])if(r[k])L.post[k]=(L.post[k]||0)+r[k]};
   const p=link2Of(id);if(p){add(p[3]);fxAt('player',p[0],'info');clog(`연계 「${p[0]}」: ${CARDS[p[1]].name} → ${d.name} — ${p[4]}`,'h');linkOpen('2:'+p[0],p[0])}
   for(const x of LINK_DEEP){if(L.done[x.k])continue;const st=L.step[x.k]||0;if(x.s[st]!==id)continue;L.step[x.k]=st+1;
     if(st+1<x.s.length){clog(`심화 연계 ${st+1} / ${x.s.length}`);continue}
@@ -42,9 +40,7 @@ function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post
   L.prev=id;L.pt=C.turn;return free}
 function linkAfter(){const C=S.C;if(!C||!C.lk||!C.lk.post)return;const L=C.lk,p=L.post;L.post=null;L.x=1;if(C.over)return;const E=C.E;
   if(p.blk&&!noBlk()){C.block+=p.blk;fxAt('player',`+${p.blk} 방어도`,'block')}
-  if(p.cool&&E&&alive(E))a2Hit('cool',p.cool);if(p.food)foodGain(null,p.food,true);
   if(p.push&&E&&alive(E)&&!E.noAct&&E.apMax>0){const a0=E.ap;E.ap=Math.min(E.apMax,E.ap+p.push);if(E.ap>a0){clog(`${E.name}: 남은 거리 +${E.ap-a0}`);knockFx(E,E.ap-a0)}}
-  if(p.forge&&C.heat>0&&!C.forge){C.forge=1;clog('심화 연계: 단조가 꺼지지 않았다')}
   renderCombat()}
 /* 턴 시작 — 자유로울 지니 */
 function linkTurn(){const C=S.C;if(!C||!C.lk)return;const L=C.lk;

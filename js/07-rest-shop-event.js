@@ -4,7 +4,7 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='rest';renderTop();viewFor('rest');
   /* 휴식 (웹게임 문서): 최대 체력의 25% 회복 */
   const r=S.run;
-  const mul=(pt('healDown')?.75:1)*(eqW('re_b')?1.25:1)*(1+(gs('restPct')+(eq('own_re')?10:0))/100);
+  const mul=(pt('healDown')?.75:1)*(1+gs('restPct')/100);
   const amt=Math.round(r.maxHp*TUNE.restHeal*mul);
   const sc=openScreen('',{dim:true});
   const fem=rnd()<.5;
@@ -139,7 +139,7 @@ const DIFF={easy:{n:'쉬움',v:-6},normal:{n:'보통',v:0},hard:{n:'어려움',v
 const LSTAT={atk:'힘 보정',def:'힘 보정',acc:null};
 function luck(chk){
   const r=S.run,P=pAcc()+30,Sv=chk.s==='atk'||chk.s==='def'?Math.round(40*STR(r.lvl||1)):0;
-  const T=36-P/5+DIFF[chk.d].v,M=Math.min(18,1+Math.floor(Sv/10))+(eqW('as_a')?2:0),need=Math.ceil(T);
+  const T=36-P/5+DIFF[chk.d].v,M=Math.min(18,1+Math.floor(Sv/10)),need=Math.ceil(T);
   const auto=T<=M,pct=auto?100:need>36?0:Math.round((36-Math.max(need,M)+1)/(36-M+1)*100);
   return{P,Sv,T,M,need,auto,pct};
 }

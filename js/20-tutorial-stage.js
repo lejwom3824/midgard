@@ -82,8 +82,7 @@ function openTutMenu(){const m=$('#modal');m.hidden=false;const D=tbLDone();
   const row=(c,n)=>`<button class="tlrow${D[c]?' done':''}" data-tl="${c}"><i>${c}</i><b>${n}</b><em>${D[c]?'완료':''}</em></button>`;
   m.innerHTML=`<div class="panel tlpanel" style="width:min(760px,100%)"><div class="maphead"><div><div class="psub">게임 외</div><div class="ptitle">튜토리얼</div></div><button class="btn-ghost" id="tlX">닫기</button></div>
     <div class="tlgrp"><div class="tlh">0 · 기초</div>${TB_STAGES.map(([c,n])=>row(c,n)).join('')}</div>
-    <div class="tlgrp"><div class="tlh">1 · 미드가르드</div>${SIT_LIST.map(([c,n])=>row(c,n)).join('')}</div>
-    <div class="tlgrp"><div class="tlh">2 · 니다벨리르</div><div class="hint" style="text-align:left">2장이 열리면 채워진다</div></div></div>`;
+    <div class="tlgrp"><div class="tlh">1 · 미드가르드</div>${SIT_LIST.map(([c,n])=>row(c,n)).join('')}</div></div>`;
   $('#tlX').onclick=()=>{closeModal();openOutMenu()};
   m.querySelectorAll('[data-tl]').forEach(b=>b.onclick=async()=>{const c=b.dataset.tl;if(c.startsWith('0-')){closeModal();endTitleScene();tbLesson(c)}else{await sitShow(c,{menu:true});openTutMenu()}})}
 /* 게임 외 — 튜토리얼 · 훈련장 · 보관함 */
@@ -92,13 +91,12 @@ function openOutMenu(){const m=$('#modal');m.hidden=false;
     <button class="choice" id="mTut"><b>튜토리얼</b><span>0 기초 · 1 미드가르드 — 골라서 진행</span></button>
     <button class="choice" id="mTrain"><b>훈련장</b><span>모든 카드를 써 볼 수 있다 · 봇 상태 조절 · 정예 처치 · 본 게임과 별개</span></button>
     <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
-    <button class="choice" id="mVault"><b>보관함</b><span>${memoSeen().length?`${memoSeen().length}장`:'아직 모은 것이 없다...'}</span></button>
     <button class="choice" id="mSlots"><b>저장 기록</b><span>세계선 ${slotCount()} / ${SLOT_MAX}</span></button>
     <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
     <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
-    <button class="choice" id="mDev"><b>개발자 모드</b><span>2장 건너뛰기 · 카드 넣기 · 적 고르기</span></button></div></div>`;
+    <button class="choice" id="mDev"><b>개발자 모드</b><span>체력 · 돈 · 불씨 · 적 체력</span></button></div></div>`;
   $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
-  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mVault').onclick=()=>{closeModal();openVault(openOutMenu)};$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
+  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
 /* 소리 출처 — 받아 쓴 효과음의 제목 · 만든 사람 · 라이선스 (CC BY 는 표기가 조건) */
 function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}

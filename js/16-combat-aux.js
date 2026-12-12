@@ -1,14 +1,14 @@
 "use strict";
 /* ================= 전투 보조 — 행동 위력, 예상 피해, 적 목록, 보상 뒤 진행 ================= */
-function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0;if(a.ham&&E.hamNext){E.actFlat=E.hamNext;E.hamNext=0;clog(`풀무질: 망치질 위력 +${E.actFlat}`,'e')}}
+function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0;}
 /* 공방렙 차이: 내 공격레벨 − 상대 방어레벨이 3 남을 때마다 공격 위력 +1 (낮아도 위력은 줄지 않음) — 적이 플레이어를 공격할 때도 같음 */
 /* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
 const gapP=()=>0;
-function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=masterOn()?hi:v;return Math.max(0,base+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)+trPow())}
-function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.heat||0)+(E.forge||0)*3+(E.strF||0)-(E.wkF||0)+gapP(E.atk,pDef()))*(E.done?3:1)*(C.fleeX||1)*(E.actX||1))}
+function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=v;return Math.max(0,base+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)+trPow())}
+function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.strF||0)-(E.wkF||0)+gapP(E.atk,pDef()))*(C.fleeX||1)*(E.actX||1))}
 /* 적이 여럿일 때 — 위쪽에 적 목록, 누르거나 카드를 끌어 놓으면 대상이 바뀜 */
 /* 여러 적 — 대상은 가운데 큰 그림(#enemy)이 그 자리로 가고, 나머지는 옆자리에 따로 섬 (V26) */
-function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||a2SVG(ENEMY[f.key].art))}
+function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||'')}
 /* 적 순서 — 쓰러진 적은 빠지고 뒤의 적이 한 칸씩 당겨짐 */
 const figFoes=()=>{const C=S.C;return foes().filter(f=>alive(f)||(C&&f===C.E))};
 function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.orient];if(o.ex0==null){o.ex0=o.ex;o.ew0=o.ew;o.eh0=o.eh}
@@ -41,7 +41,7 @@ function foeAt(x,y){const all=figFoes();if(all.length>1&&S.C){const inR=el=>{con
   const el=$('#foebar');if(!el||el.hidden)return null;for(const b of el.querySelectorAll('[data-foe]')){const rc=b.getBoundingClientRect();if(x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom){const f=all[+b.dataset.foe];return alive(f)?f:null}}return null}
 function afterReward(){const r=S.run,at=r.at||{};
   /* 1장 끝 (통합본 18-1): 제압된 사히테가 밀어 세계수 아래로 떨어짐 */
-  if(at.then==='fall')return cutScene('fall',()=>a2Begin());/* 대사 없는 컷 세 장 (탑 위 → 밀려 떨어짐 → 내려다보는 사람) */
+  if(at.then==='fall')return cutScene('fall',()=>showA1End());/* 대사 없는 컷 세 장 (탑 위 → 밀려 떨어짐 → 내려다보는 사람) */
   if(at.then==='rush'){r.at={kind:'rush',i:(at.rush||0)+1};save();return transition(resumeAt)}
   if(at.then==='ev1'&&at.ev1){r.at={kind:'ev1',ev:at.ev1.ev,node:at.ev1.node,shown:1};save();return transition(resumeAt)}
   showMap()}

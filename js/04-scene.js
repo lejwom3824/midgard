@@ -87,7 +87,6 @@ function drawBG(t){
   if(S.bg==='view')return drawView(g,t);
   if(S.bg==='tree')return drawTree(t);
   if(S.bg==='black'){g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);return}
-  if(S.bg==='nida')return drawNida(g,t);
   if(S.bg==='scene'&&drawScene(g,t))return;
   if(!staticBG)return;
   g.drawImage(staticBG,0,0);drawAsh(g,t);
@@ -259,7 +258,6 @@ function endIntro(){const I=VIEW.intro;if(!I)return;VIEW.intro=null;VIEW.key='ro
 const climbZ=(lo,hi)=>{const f=S.run?clamp((S.run.floor||0)/29,0,1):0;return lo+(hi-lo)*f};
 function viewFor(kind){
   if(kind==='title'){setBG('tree');return}
-  if(S.run&&S.run.act===2){S.bg='nida';if(REDUCED)drawBG(performance.now());return}
   setBG(S.run?'scene':'midgard');return;
   if(kind==='combat'){const E=S.C&&S.C.E,port=S.orient==='port',o=port?{region:860}:{lift:999};/* 가로: 그림 아랫단을 화면 아랫단에 맞춰 바닥선을 패 위로 올림 */
     if(E&&E.boss)return setView('inside',port?1.06:1.26,{from:port?1.14:1.34,dur:1600,...o});return setView('front',port?climbZ(1.02,1.24):climbZ(1.25,1.42),o)}
@@ -304,7 +302,6 @@ const PTRAIT={
   pierceDef:{n:'심장 노리기',t:'상대 방어레벨에 의한 피해 감소 무시',c:4},
   leech:{n:'광전사',t:'체력 50% 이하일 때 최종 피해량 +10%, 추가 피해 중 체력에 들어간 만큼 회복',c:2},
   vulnOn:{n:'취약 부여 효과',t:'공격 적중 시 대상에게 취약 1 부여',c:2},
-  elOn:{n:'전격 부여',t:'공격 적중 시 대상에게 전격 3 부여',c:4,hide:1},
   burnOn:{n:'소각 부여',t:'공격 적중 시 대상에게 소각 5 부여',c:3,hide:1},
   killHeal:{n:'섭취',t:'적 처치 시 체력 5% 회복',c:1},
   fresh:{n:'새로운 카드는 언제나 환영이야',t:'직전 카드와 다른 카드를 낼 때마다 공격 위력 +2, 최대 10중첩, 같은 카드를 내면 0',c:2},

@@ -16,10 +16,10 @@ function refFoe(){const C=S.C;if(!C)return null;const r=C.refFoe;if(r&&alive(r)&
 function atRef(fn){const C=S.C,prev=C.E,f=refFoe();if(f)C.E=f;try{return fn()}finally{C.E=prev}}
 const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst));
 /* 위력 — 내 버프·디버프와 기준 적의 조건을 모두 적용한 값 (공격레벨·적 방어 감소는 제외) */
-function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),ms=masterOn()?3:1,oo={...o,nul:nulled(c)};
+function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),ms=1,oo={...o,nul:false};
   const tt=pTraits(o),m=Math.max(0,tt.filter(t=>t.r).reduce((s,t)=>s*(1+t.v),1)+tt.filter(t=>!t.r).reduce((s,t)=>s+t.v,0))*(o.x||1)*trMul(),f=v=>Math.max(0,Math.round((Math.round(pAdj(v,oo,b)*sc*ms)+o.flat)*m));return[f(a),f(b)]}
 /* 카드 앞면 수치 — 전투 중 패에 있으면 적용된 값, 그 밖에는 기본 값 */
-function frontVals(id,inst){const live=liveCard(inst),dice=((live?cdef(inst):CARDS[id]).d)||[];if(!dice.length)return'';
+function frontVals(id,inst){const live=liveCard(inst),dice=(CARDS[id].d)||[];if(!dice.length)return'';
   const g=[];for(const x of dice){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
   return g.map(x=>{let lo=x.a,hi=x.b,cls='';
     if(live){if(x.t==='atk')[lo,hi]=atRef(()=>cardPower(inst,x));else if(x.t==='def'){const f=v=>Math.round(v*(pt('defUp')?1.25:1)*(pt('defDown')?.75:1));lo=f(x.a);hi=f(x.b)}
@@ -36,13 +36,9 @@ const CARD_COND=[
   [/노르드교에게/,(c,C,E)=>!!E.nord],
   [/대상의 현재 체력이 더 높으면/,(c,C,E,r)=>E.hp>r.hp],
   [/체력 25% 이하일 때/,(c,C,E,r)=>r.hp<=r.maxHp*.25],
-  [/열기가 있으면/,(c,C)=>(C.heat||0)>0],
-  [/대상이 냉동이면/,(c,C,E)=>!!(isFroz(E))],
   [/(\d+)턴째부터/,(c,C,E,r,m)=>C.turn>=+m[1]],
   [/세 번째 사용시/,(c,C)=>((C.useN&&C.useN[c.id])||0)===2],
-  [/작품-완성이나 작품-준비가 있으면/,(c,C)=>C.hand.some(x=>x.id==='art_wip'||x.id==='art_done')],
   [/작품-준비가 있으면/,(c,C)=>C.hand.some(x=>x.id==='art_wip')],
-  [/작품-완성이 있으면/,(c,C)=>C.hand.some(x=>x.id==='art_done')],
   [/^패에 있으면/,()=>true],
   [/적중 시|적중 실패 시|치명타 시|회피 성공 시|처치 시|이상이면/,()=>false]];
 function condOn(p,inst){const k=CARD_COND.find(([re])=>re.test(p));if(!k)return null;if(!liveCard(inst))return false;const m=p.match(k[0]);try{return!!atRef(()=>k[1](inst,S.C,S.C.E,S.run,m))}catch(e){return false}}
@@ -51,16 +47,15 @@ function condOn(p,inst){const k=CARD_COND.find(([re])=>re.test(p));if(!k)return 
 const WPN3=['검','창','둔기'],WPN_SVG={검:'<path d="M19.5 4.5l-11 11M19.5 4.5l-3.2.6-9 9 2.6 2.6 9-9zM5.2 13.2l5.6 5.6M7 17l-3 3"/>',창:'<path d="M4 20L15.5 8.5M15.5 8.5l1-4.5 3.5 3.5-4.5 1z"/>',둔기:'<path d="M4.5 19.5l8-8M10.5 5.5l8 8-3 3-8-8z"/>'};
 function cardWpns(id){const d=CARDS[id];if(d.hammer)return['둔기'];if(MS_IDS.has(id))return['검'];if(SP_IDS.has(id))return['창'];return CARD_WPN[id]||d.wpn||WPN3}
 function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!WPN3.includes(x));if(f.length===L[0].split(/\s*·\s*/).length)return t;if(f.length)L[0]=f.join(' · ');else L.shift();return L.join('\n')}
-function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id),ws=d.ws2&&typeof WS2!=='undefined'&&WS2[d.ws2]?WS2[d.ws2].n.replace(' 공방',''):'',g=typeof CARD_ROLE!=='undefined'&&CARD_ROLE[id];
-  return`<div class="bfoot"><div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div>${ws||g?`<div class="bws">${[ws,g].filter(Boolean).join(' · ')}</div>`:''}</div>`}
+function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id);
+  return`<div class="bfoot"><div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div></div>`}
 function cardLines(d,inst){
   return wpnStrip(d.text).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
     const t=p.replace(/공격 (\d+)~(\d+)/g,'위력 $1~$2').replace(/(\d+)~(\d+)/g,'<span class="rng">$1~$2</span>');
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
 function facesHTML(id,costBlock,inst,n=1){
   const d=CARDS[id],nm=cardName(id,inst)+(n>1?` ×${n}`:'');const long=false;
-  const rd=inst&&S.C&&S.screen==='combat'&&S.C.redef&&S.C.redef[inst.uid];
-  const txt=(rd?`<span class="modline">재정의${rd.dc?` · 불씨 ${rd.dc>0?'+1':'-1'}`:''}${rd.swap?' · 공격↔방어':''}</span><br>`:'')+(inst&&S.C&&S.C.nullKinds&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst)&&nulled(inst)?'<span class="modline">무효로 정의됨 — 주사위 값 0</span><br>':'')+kwDeco(cardLines(d,inst),d.kw);const dense=false;
+  const txt=kwDeco(cardLines(d,inst),d.kw);const dense=false;
   const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
   return`<div class="lift"><div class="inner">
     <div class="face front r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
@@ -119,16 +114,14 @@ function renderHand(){
     if(el._sig!==sig){el._sig=sig;el.innerHTML=html}
     else if(!fuse){const cb=el.querySelector('.cost');const tmp=document.createElement('div');tmp.innerHTML=costHTML(c);cb.replaceWith(tmp.firstChild);
       const dr=el.querySelector('.dicerow');if(dr)dr.innerHTML=diceRowHTML(c.id,c)}
-    el.classList.toggle('stack',n>1);el.classList.toggle('fused',!!fuse);el.dataset.n=n;el.classList.toggle('wk',!fuse&&cdef(c).type==='atk'&&(C.pWkF||0)>(C.pStr||0));
+    el.classList.toggle('stack',n>1);el.classList.toggle('fused',!!fuse);el.dataset.n=n;el.classList.toggle('wk',!fuse&&CARDS[c.id].type==='atk'&&(C.pWkF||0)>(C.pStr||0));
     const why=C.phase==='player'&&!C.over?(fuse?(fuseCanPlay(fuse)?null:'x'):canPlay(c)):'x';
     el.classList.toggle('cant',!!why&&C.phase==='player');
-    {const ty=(fuse?CARDS[fuse]:cdef(c)).type,gt=why?'':({atk:'atk',def:'def'}[ty]||'sup');if(gt){if(el.dataset.gl!==gt)el.dataset.gl=gt}else if(el.dataset.gl)delete el.dataset.gl;}
+    {const ty=(fuse?CARDS[fuse]:CARDS[c.id]).type,gt=why?'':({atk:'atk',def:'def'}[ty]||'sup');if(gt){if(el.dataset.gl!==gt)el.dataset.gl=gt}else if(el.dataset.gl)delete el.dataset.gl;}
     const marks=[];
     if(C.seal[c.uid])marks.push(`<span class="mark seal">봉인 ${C.seal[c.uid]}</span>`);
     if(C.brand.includes(c.uid))marks.push(`<span class="mark brand">낙인</span>`);
     if(c.temp)marks.push(`<span class="mark temp">복제</span>`);
-    {const cm=!fuse&&typeof cnHand==='function'?cnHand(c):null;if(cm&&cm.pen)marks.push('<span class="mark cnpen">빨간펜</span>');el.classList.toggle('cn-dim',!!(cm&&cm.dim));el.classList.toggle('cn-pen',!!(cm&&cm.pen))}
-    {const jm=!fuse&&jcMark(c);if(jm)marks.push(jm.m);el.classList.toggle('jc-warn',!!jm&&jm.cls==='jc-warn');el.classList.toggle('jc-lock',!!jm&&jm.cls==='jc-lock')}
     {const lg=fuse?'':linkGlow(c);el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
     {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0)}
     el.querySelector('.marks').innerHTML=marks.join('');
@@ -215,7 +208,7 @@ function bindCard(el,key){
 function hpPreview(c,n,f){
   document.querySelectorAll('.hppv,.hppvt').forEach(x=>x.remove());
   const C=S.C;if(!c||!C||!f||!alive(f)||S.screen!=='combat')return;
-  const d=cdef(c),dice=(d.d||[]).filter(x=>x.t==='atk');if(!dice.length)return;
+  const d=CARDS[c.id],dice=(d.d||[]).filter(x=>x.t==='atk');if(!dice.length)return;
   const prev=C.E;C.E=f;let lo=0,hi=0,ch=100;
   try{for(const x of dice){const v=pPreview(c,x);lo+=v.lo;hi+=v.hi;ch=v.ch}}catch(e){C.E=prev;return}
   const o=(()=>{try{return cardStrikeOpts(c)}catch(e){return{}}})();C.E=prev;
