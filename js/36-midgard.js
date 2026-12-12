@@ -120,7 +120,7 @@ shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=s
 /* ---------- 갱신도(GL)와 레벨 ---------- */
 const GL_GRADE={start:1,common:1,rare:2.5,adv:5,hero:10,ult:10,legend:25};
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
-  r.glUse=r.glUse||{};const n=r.glUse[id]||0;if(n>=10)return;if(d.rar==='mastery'&&(r.lvl||1)>=45)return;/* Lv45 이후 숙련도 갱신도 없음 */r.glUse[id]=n+1;
+  r.glUse=r.glUse||{};const n=r.glUse[id]||0;if(n>=10)return;r.glUse[id]=n+1;
   let g=d.rar==='mastery'?40/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||1);if(d.rar==='mastery'&&n+1===10)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
@@ -134,3 +134,16 @@ gainExp=function(){};
 /* ---------- 1장까지만 ---------- */
 a2Begin=function(){showA1End()};
 skipToA2=function(){try{closeModal()}catch(e){}toast('1장','지금은 1장까지 있습니다')};
+
+/* ---------- 둔기 카드 위력 = 카드 위력 기준 × 1.3 ----------
+   이전 게임 둔기 기본 카드(때리기·치기) 위력이 새 기준 × 1.3이 되도록, 둔기 카드 전부 같은 비율로 맞춤 */
+(function hammerPower(){
+  const OLD_HAM=c=>c<=0?95:130+85*(c-1);
+  const f=c=>{c=typeof c==='number'?c:1;return 1.3*MID_OLD_ATK(c)/OLD_HAM(c)};
+  for(const[id,d] of Object.entries(CARDS)){if(!d||!d.hammer||!Array.isArray(d.d))continue;const k=f(d.cost);
+    for(const x of d.d){if(!x||x.t!=='atk')continue;x.a=Math.round(x.a*k);x.b=Math.round(x.b*k)}
+    const sc=t=>t.replace(/(^|\n)위력 (\d+)(?:~(\d+))?/g,(m,p,a,b)=>p+'위력 '+Math.round(+a*k)+(b!=null?'~'+Math.round(+b*k):''));
+    const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sc(g.call(this))}})}else if(typeof d.text==='string')d.text=sc(d.text)}
+  const plain={h_hit:1,h_strike:2};
+  for(const[id,c] of Object.entries(plain)){const d=CARDS[id];if(!d)continue;const p=midPW(c)*1.3,a=Math.round(p*.8),b=Math.round(p*1.2);d.d=[{t:'atk',a,b}];d.text=d.text.replace(/위력 \d+~\d+/,'위력 '+a+'~'+b)}
+})();
