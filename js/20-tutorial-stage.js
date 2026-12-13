@@ -4,7 +4,7 @@
    할 행동은 표시로 알려 줌(누르기 · 끌어서 체력바에 놓기 + 손가락 움직임), 카드 뒤집기는 직접 누름, 내 공격 결과와 적의 카드마다 멈춤
    상황 튜토리얼(1-x): 상황 튜토리얼을 켠 판에서 처음 그 상황이 될 때 한 번씩 · 정예 소개는 튜토리얼 판에서만
    튜토리얼 목록: 게임 외 → 튜토리얼에서 골라 진행 · 세계수 등반은 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
-const TB_STAGES=[['0-1','카드 보기'],['0-2','공격하기'],['0-3','버프'],['0-4','적의 차례'],['0-5','방어와 턴 종료']];
+const TB_STAGES=[['0-1','카드 보기'],['0-2','공격하기'],['0-3','버프'],['0-4','적의 차례'],['0-5','방어와 턴 종료'],['0-6','보관함']];
 const SIT_LIST=[
   ['1-1','지도',['갈래 중 하나를 골라 다음 막으로 나아갑니다.','10막과 11막은 정예, 15막은 보스입니다.','12막부터 15막까지는 한 길입니다.']],
   ['1-2','모닥불·상점·사건',['모닥불 막에서는 앉아서 쉬면 최대 체력의 25%를 회복합니다.','상점 막에서는 실링으로 카드를 삽니다.','사건 막에서는 선택지를 골라 결과를 받습니다.']],
@@ -57,11 +57,11 @@ function tbSkip(){const T=S.tb;if(!T)return;S.tb=null;tbDraw();const C=S.C;if(C)
   setTutDone(true);S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
 function tbMenuBack(){S.tbMenu=false;S.tb=null;S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;S.busy=false;hideCombatUI();transition(()=>{showTitle({menu:true});endTitleScene();openTutMenu()})}
 /* 목록에서 고른 단계만 진행 */
-function tbLesson(code){const n=['0-1','0-2','0-3'].includes(code)?1:2,L=n===1?TB1:TB2,i0=L.findIndex(x=>x.stage===code);let i1=L.findIndex((x,j)=>j>i0&&x.stage);if(i1<0)i1=L.length;
-  const part=L.slice(i0,i1);S.hero0=S.hero;S.run=tbHero();S.tbMenu=code;S.tbDone=null;const r=S.run;r.hp=r.maxHp;S.tbN=n;const E=tbFoe(n);
+function tbLesson(code){const n=['0-1','0-2','0-3'].includes(code)?1:code==='0-6'?3:2,L=TB_LIST(n),i0=L.findIndex(x=>x.stage===code);let i1=L.findIndex((x,j)=>j>i0&&x.stage);if(i1<0)i1=L.length;
+  const part=L.slice(i0,i1);S.hero0=S.hero;S.run=tbHero();S.tbMenu=code;S.tbDone=null;const r=S.run;tbSetup(n,code);const E=tbFoe(n);
   if(code==='0-3'){E.hp=Math.min(E.hp,tbDmg(60))}
-  r.at={kind:'combat',enemy:E};S.tbHands=n===1?{1:code==='0-3'?['slash','c_stance','breath']:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash','slash'],2:['slash','slash']};
-  transition(()=>{resumeAt();setTimeout(()=>tbStart(part,{kind:'basic',end:()=>{tbLMark(code);tbMenuBack()}}),700)})}
+  r.at={kind:'combat',enemy:E};
+  transition(()=>{resumeAt();setTimeout(()=>tbStart(part,{kind:'basic',prep:n===3,end:()=>{tbLMark(code);tbMenuBack()}}),700)})}
 /* 상황 튜토리얼 카드 */
 function sitCardHTML(code){const it=SIT_LIST.find(x=>x[0]===code);if(!it)return'';const[,n,lines,foe]=it;
   if(foe){const d=ENEMY[foe],E=makeEnemy(foe),pas=(d.passives||[]).map(p=>Array.isArray(p)?p:[p.n||p.name||p,p.t||p.text||'']),ult=Object.keys(d.deck||{}).find(k=>ACT[k]&&ACT[k].ult);

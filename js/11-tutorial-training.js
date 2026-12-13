@@ -182,13 +182,41 @@ const TB2=[
   {m:'wait',w:'turn'},
   {m:'free',w:'win'},
 ];
+/* 전투 3 — 보관함: 덱에 공격 카드가 없어 보관함에서 넣어야 이길 수 있음 (전투 중 정비 규칙 그대로) */
+const TB3=[
+  {m:'say',stage:'0-6'},
+  {m:'say',pre:()=>wait(400),hl:()=>$('#hand'),t:'패에 공격 카드가 없습니다. 덱에 공격 카드가 한 장도 없기 때문입니다.'},
+  {m:'click',pre:()=>wait(200),hl:()=>$('#prepBtn'),w:'prepOpen'},
+  {m:'say',pre:()=>wait(350),hl:()=>$('#prepScroll'),t:'여기는 보관함입니다. 얻거나 산 카드는 보관함으로 갑니다.'},
+  {m:'say',hl:()=>$('#prepDeck'),t:'여기는 덱입니다. 덱에 넣어야 전투에서 쓸 수 있습니다.'},
+  {m:'say',hl:()=>$('#prepScroll'),t:'공격 카드 3장을 골라 덱에 넣습니다.'},
+  {m:'click',hl:()=>[...document.querySelectorAll('#modal [data-in]')],w:'prepIn'},
+  {m:'click',pre:()=>wait(200),hl:()=>[...document.querySelectorAll('#modal [data-in]')],w:'prepIn'},
+  {m:'click',pre:()=>wait(200),hl:()=>[...document.querySelectorAll('#modal [data-in]')],w:'prepIn'},
+  {m:'say',pre:()=>wait(250),hl:()=>$('#prepDeck'),t:'덱은 언제든 바꿀 수 있습니다. 적의 덱은 바뀌지 않습니다.'},
+  {m:'click',hl:()=>[...document.querySelectorAll('#modal .dkrow[data-dname="막기"] [data-out]')],w:'prepOut'},
+  {m:'say',pre:()=>wait(250),hl:()=>$('#modal .maphead .psub')||$('#modal .maphead'),t:'전투 중에 덱을 바꾸면 이번 턴이 끝납니다. 넣은 카드는 다음 턴에 패로 옵니다.'},
+  {m:'end',hl:()=>$('#mClose'),w:'end'},
+  {m:'wait',w:'turn'},
+  {m:'say',pre:()=>wait(500),hl:()=>$('#hand'),t:'넣은 카드가 패에 들어왔습니다.'},
+  {m:'free',w:'win'},
+];
+/* 전투마다 덱 · 보관함 · 정해 둔 패 */
+function tbSetup(n,code){const r=S.run;r.hp=r.maxHp;S.tbN=n;
+  if(n===3){r.deck=[];r.store=[];for(const[id,k]of[['guard',4],['breath',1]])for(let i=0;i<k;i++)r.deck.push({uid:UID++,id});for(const[id,k]of[['slash',4],['e_strike',2]])for(let i=0;i<k;i++)r.store.push({uid:UID++,id});S.tbHands={};return}
+  S.tbHands=n===1?{1:code==='0-3'?['slash','c_stance','breath']:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash','slash'],2:['slash','slash']}}
+const TB_LIST=n=>n===1?TB1:n===2?TB2:TB3;
+/* 셋째 전투 뒤 — 갱신 */
+function tbRenewBox(then){const box=$('#modal');box.hidden=false;S.modalLock=true;
+  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="ptitle">갱신</div></div><div class="ptext">카드를 사용하면 숙련도가 오르고, 오른 숙련도는 갱신(레벨업)으로 이어집니다.<br>같은 카드는 5번까지만 숙련도가 오릅니다.</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="tbRnOk">확인</button></div></div>`;
+  $('#tbRnOk').onclick=()=>{S.modalLock=false;closeModal();then()}}
 /* 기초 튜토리얼 시작 — done: 다 끝난 뒤 할 일 */
 function tbBasic(done){S.hero0=S.hero;S.run=tbHero();S.tbDone=done;tbBattle(1)}
-function tbBattle(n){const r=S.run;r.hp=r.maxHp;S.tbN=n;r.at={kind:'combat',enemy:tbFoe(n)};S.tbHands=n===1?{1:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash','slash'],2:['slash','slash']};
-  transition(()=>{resumeAt();setTimeout(()=>tbStart(n===1?TB1:TB2,{kind:'basic'}),700)})}
+function tbBattle(n){const r=S.run;tbSetup(n);r.at={kind:'combat',enemy:tbFoe(n)};
+  transition(()=>{resumeAt();setTimeout(()=>tbStart(TB_LIST(n),{kind:'basic',prep:n===3}),700)})}
 /* 내 턴 시작 — 패를 정해진 대로 */
 function tbTurn(){const C=S.C;if(!S.run||!S.run.tutB||!S.tbHands)return;const h=S.tbHands[C.turn];if(!h)return;C.draw.push(...C.hand);C.hand=h.map(id=>({uid:UID++,id,mods:[]}));C.maxE=C.energy=5}
-function tbAfterWin(){if(!S.run||!S.run.tutB)return;if(S.tbMenu){const c=S.tbMenu;S.tb=null;tbDraw();tbLMark(c);return tbMenuBack()}const n=S.tbN;S.tb=null;tbDraw();if(n===1)return tbBattle(2);
+function tbAfterWin(){if(!S.run||!S.run.tutB)return;if(S.tbN===3&&!S.tbRn){S.tbRn=1;S.tb=null;tbDraw();return tbRenewBox(()=>{tbAfterWin();S.tbRn=0})}if(S.tbMenu){const c=S.tbMenu;S.tb=null;tbDraw();tbLMark(c);return tbMenuBack()}const n=S.tbN;S.tb=null;tbDraw();if(n===1)return tbBattle(2);if(n===2)return tbBattle(3);
   setTutDone(true);TB_STAGES.forEach(x=>tbLMark(x[0]));S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
 /* ================= 훈련장 (V3.0 다시 만듦) — 본 게임과 별개, 모든 카드를 골라 쓰고 쓰러지지 않음 =================
    상대는 둘 중 하나: 훈련 봇(상태를 골라 맞춤, 전투 중에도 바꿈, 쓰러지지 않고 복구됨) 또는 정예 · 보스(골라서 실제로 처치).
