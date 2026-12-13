@@ -7,7 +7,7 @@ async function startPlayerTurn(){
   C.bashNow=0;C.bashPend=0;if(pt('bash')){const b=Math.floor((C.block||0)*.5);if(b>0){C.bashPend=b;clog(`${PTRAIT.bash.n}: 이번 턴 첫 공격 카드 공격 위력 +${b}`)}}
   C.turn++;C.phase='player';C.block=C.hold?C.block:Math.floor(C.block/2);C.hold=false;C.blockGot=false;C.recoil=0;C.freeAP=0;C.discount=false;C.evaB=C.evaNext||0;C.evaNext=0;C.hitsTurn=0;C.atkRow=0;
   /* 코스트·드로우 증가는 전투 안에서만 — 전투가 끝나면 기본값으로 */
-  r.turns=(r.turns||0)+1;const gr=growth(C.turn);C.maxE=gr.e;C.drawN=gr.d;if(pt('light')&&r.deck.length<=10)C.drawN++;
+  r.turns=(r.turns||0)+1;const gr=growth(C.turn);C.maxE=gr.e;C.drawN=gr.d;if(C.turn>1&&growth(C.turn-1).e<gr.e&&!r.tutB){try{toast('불씨 +1 · 드로우 +1',`${C.turn}턴`)}catch(e){}}if(pt('light')&&r.deck.length<=10)C.drawN++;
   if(pt('proud'))C.maxE++;if(pt('dull'))C.maxE=Math.max(0,C.maxE-1);if(pt('keepUp'))C.drawN++;if(pt('lagBehind'))C.drawN--;if(pt('unready')&&C.turn===1)C.drawN-=2;if(C.drawPen){C.drawN-=C.drawPen;clog(`다음 턴 드로우 -${C.drawPen}`);C.drawPen=0}C.drawN=Math.max(0,C.drawN);
   C.cardsT=0;C.distT=[];C.pickyT=false;C.atkT=false;C.defT=false;C.improT=false;C.firstAtkT=false;C.lastCost=null;C.stopArm=C.stopNext||0;C.stopNext=0;
   linkTurn();

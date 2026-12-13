@@ -96,7 +96,7 @@ svg .pt{transform-box:view-box}
 @keyframes ultBurn{0%,100%{box-shadow:0 0 10px 2px rgba(255,90,30,.55),0 -8px 18px rgba(255,140,40,.4)}50%{box-shadow:0 0 22px 6px rgba(255,60,20,.8),0 -16px 30px rgba(255,170,60,.55)}}
 .ult-prev{margin:10px 0;padding:12px 14px;border:2px solid #e3b75a;border-radius:8px;background:linear-gradient(#2a2216,#17130d);box-shadow:0 0 18px rgba(227,183,90,.35)}
 .ult-prev small{display:block;color:#ff7a5a;font-size:13px}.ult-prev b{display:block;font-size:20px;color:#f3d48c}.ult-prev span{display:block;font-size:14px;opacity:.9}
-.fk.ult{outline:2px solid #e3b75a;outline-offset:1px}
+.fk.ult{outline:2px solid #ff7a00;outline-offset:1px}
 @keyframes breathe{50%{transform:scaleY(1.012) translateY(-1px)}}
 #enemy.target #eart{filter:drop-shadow(0 0 14px #e4c48eaa) drop-shadow(0 0 2px #e4c48e)}
 #enemy.hit #eart{animation:hit .3s}

@@ -58,8 +58,8 @@ function facesHTML(id,costBlock,inst,n=1){
   const txt=kwDeco(cardLines(d,inst),d.kw);const dense=false;
   const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
   return`<div class="lift"><div class="inner">
-    <div class="face front r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
-    <div class="face back r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}</div>
+    <div class="face front${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
+    <div class="face back${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}</div>
   </div></div>`;
 }
 /* 카드 앞면 주사위 — 전투 중이면 예상 피해 범위와 적중률을 함께 표시 */

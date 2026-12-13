@@ -21,10 +21,10 @@ const EV1={
     start:{L:[['p','나무 없이 불타는 하얀색 불.'],['p','오랫동안 바라보고 있었다.'],['p','누군가의 기척이 느껴진다.']],
       C:[{b:'숨는다',go:'hide'}]},
     hide:{L:[['s','"이번 번제는... 총 3분 이시네요 뭐 간단합니다 불에 들어가셨다 나오시면 됩니다. 네.. 동시에 들어가시죠"'],['s','"자..잠시만요.. 조..조금만 마음..마음의 준비를"'],['s','"에인헤랴르- 밀어."'],['s','"꺄악!"'],['p','...'],['i','보면 안될걸 본거같다'],['s','"거기 누굽니까!"']],
-      C:[{b:'도망간다',tags:[['판정 · 카드 3장 중 1장','roll'],['실패 시 전투','fight']],roll:50,ok:'fled',ng:'caught'},
+      C:[{b:'도망간다',tags:[['판정 · 회피','roll'],['실패 시 전투','fight']],eva:1,ok:'fled',ng:'caught'},
          {b:'가만히 있는다',tags:[['전투 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner')],after:'stayWin'}]},
-    fled:{L:[['y','판정 {roll} / 기준 {need} — 성공'],['y','도주']],end:1},
-    caught:{L:[['y','판정 {roll} / 기준 {need} — 실패']],
+    fled:{L:[['y','회피 {need}% · 굴림 {roll} — 성공'],['y','도주']],end:1},
+    caught:{L:[['y','회피 {need}% · 굴림 {roll} — 실패']],
       C:[{b:'전투',tags:[['불완전한 에인헤랴르 ×3 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner'),ch1Husk(),ch1Husk(),ch1Husk()],after:'fleeWin'}]},
     stayWin:{L:[['p','2명은 스스로 불에 뛰어 들었고 1명은 감사하다고 한후 도망간다']],end:1},
     fleeWin:{L:[['p','전부 제압했으니깐 인형처럼 앉아 아무것도 하지않는다.'],['i','이게 번제인걸까.']],end:1}}},
@@ -82,6 +82,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
 }
 function ev1Pick(at,c){const r=S.run;
   if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,noFlee:!!c.spar1,ev1:c.after?{ev:at.ev,node:c.after,spar1:!!c.spar1}:null};save();return transition(resumeAt)}
+  if(c.eva){/* 회피 판정: 회피 값 = 성공 확률 */const need=Math.max(0,Math.min(100,Math.round(pEva()))),roll=ri(1,100),ok=roll<=need;at.roll=roll;at.need=need;at.res=ok?1:0;at.hist.push(at.node);at.node=ok?c.ok:c.ng;at.shown=1;try{sfx(ok?'diceOk':'diceNg',.6)}catch(e){}save();return showEv1(at)}
   if(c.roll!=null)return ev1Check(at,c);
   at.hist.push(at.node);at.node=c.go;at.shown=1;save();showEv1(at)}
 /* V3.7.17.11 (소유자 12월 11일) 기준은 고정: 50 미만 실패 · 50 이상 성공 · 100 이상 대성공. roll 이 성공 기준, 그 2배가 대성공 기준. 아래 옛 설명의 평균·1.1배는 쓰지 않음 */
@@ -90,24 +91,24 @@ function ev1Pick(at,c){const r=S.run;
    roll 50 이면 그 종류의 평균적인 카드로 절반쯤 성공
    굴린 값이 기준값 이상이면 성공. 선택지에 great 가 있으면 기준값의 1.1배 이상일 때 대성공 (1.25배는 시작 카드로 닿지 않아 낮춤)(세 번째 선택지가 있는 칸으로)
    뽑힌 3장과 기준값은 저장해 둠 — 다시 불러와도 같은 3장 */
-const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');if(!d)return null;const c=CARDS[id].cost||0,k=c<=0?1.5:1/c;return[Math.round(d.a*k),Math.round(d.b*k),d.t,c]};
+const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');if(!d)return null;const c=CARDS[id].cost||0,k=c<=0?1.5:c===1?1:c===2?.75:c===3?.5:.25;/* 새 기획서: 불씨 0 +50% · 1 그대로 · 2 −25% · 3 −50% · 4 이상 −75% */return[Math.round(d.a*k),Math.round(d.b*k),d.t,c]};
 /* V3.7.18.12 (소유자 12월 11일) 판정에서는 코스트에 따라 수치를 다르게 침: 0코스트 150% · 1코스트 100% · 2코스트 50% · 3코스트 33% · 4코스트 25% (1 ÷ 코스트) */
 const ev1Pct=(v,T)=>v?Math.max(0,Math.min(100,Math.round((v[1]-Math.max(v[0],T)+1)/(v[1]-v[0]+1)*100))):0;
 function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
   if(!at.chk||at.chk.node!==at.node||at.chk.ci!==ci){const vals=r.deck.map(x=>ev1Val(x.id)).filter(Boolean),avg=t=>c.roll;
-    const pool=r.deck.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const pool=r.deck.filter(x=>ev1Val(x.id));/* 위력 없는 카드는 나오지 않음 */for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     at.chk={node:at.node,ci,T:{atk:avg('atk'),def:avg('def')},uids:pool.slice(0,3).map(x=>x.uid)};save()}
   const K=at.chk,cards=K.uids.map(u=>r.deck.find(x=>x.uid===u)).filter(Boolean),sc=openScreen('',{dim:true});
-  const done=(roll,T)=>{at.roll=roll;at.need=T;at.chk=null;const ok=roll>=T,great=ok&&c.great&&roll>=T*2;
+  const done=(roll,T)=>{at.roll=roll;at.need=T;at.chk=null;const ok=roll>=T,great=ok&&c.great&&roll>=(c.greatAt||T*2);
     try{sfx(ok?'diceOk':'diceNg',.6)}catch(e){}at.hist.push(at.node);at.res=great?2:ok?1:0;at.node=great?c.great:ok?c.ok:c.ng;at.shown=1;save();showEv1(at)};
   const any=cards.some(x=>ev1Val(x.id));
   sc.innerHTML=`<div class="panel evchk"><div><div class="psub">${EV1[at.ev].title} · ${c.b}</div><div class="ptitle">판정</div></div>
     <div class="evchk-t">굴린 값이 기준 이상이면 성공합니다.</div>
-    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[3]===1?'':`코스트 ${v[3]} · ${v[3]<=0?150:Math.round(100/v[3])}% · `}${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%${c.great?` · 대성공 ${ev1Pct(v,K.T[v[2]]*2)}%`:''}`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
+    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[3]===1?'':`코스트 ${v[3]} · ${v[3]<=0?150:v[3]===1?100:v[3]===2?75:v[3]===3?50:25}% · `}${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%${c.great?` · 대성공 ${ev1Pct(v,c.greatAt||K.T[v[2]]*2)}%`:''}`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
     ${any?'':'<button class="btn-main" id="evchkNo">낼 카드가 없다</button>'}</div>`;
   sc.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=cards[+b.dataset.k],v=ev1Val(x.id);if(!v)return;sc.querySelectorAll('button').forEach(q=>q.disabled=true);b.closest('.evchk-c').classList.add('on');
     const roll=ri(v[0],v[1]),T=K.T[v[2]],nm=v[2]==='def'?'방어':'위력',el=b.closest('.evchk-c').querySelector('.evchk-v');let n=0;
-    const tick=()=>{if(!el.isConnected)return;if(REDUCED||n++>=10){el.innerHTML=`${nm} <b>${roll}</b> · 기준 ${T} · ${c.great&&roll>=T*2?'대성공':roll>=T?'성공':'실패'}`;el.classList.add(roll>=T?'ok':'ng');return setTimeout(()=>done(roll,T),REDUCED?300:800)}el.innerHTML=`${nm} <b>${ri(v[0],v[1])}</b>`;try{sfx('diceTick',.3)}catch(e){}setTimeout(tick,50+n*8)};tick()});
+    const tick=()=>{if(!el.isConnected)return;if(REDUCED||n++>=10){el.innerHTML=`${nm} <b>${roll}</b> · 기준 ${T} · ${c.great&&roll>=(c.greatAt||T*2)?'대성공':roll>=T?'성공':'실패'}`;el.classList.add(roll>=T?'ok':'ng');return setTimeout(()=>done(roll,T),REDUCED?300:800)}el.innerHTML=`${nm} <b>${ri(v[0],v[1])}</b>`;try{sfx('diceTick',.3)}catch(e){}setTimeout(tick,50+n*8)};tick()});
   if($('#evchkNo'))$('#evchkNo').onclick=()=>done(0,K.T.atk)}
 
 /* ===== 번제 구도자 (정예) · 불완전한 에인헤랴르 — 웹게임 문서: 장별 내용 1장 적, 특성과 패시브, 카드 ===== */

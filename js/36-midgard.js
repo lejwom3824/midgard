@@ -99,10 +99,12 @@ rewardCards=(f=>function(){const ids=f();return legendize(ids,x=>cardPrice(x)!=n
 shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=shopMul(),ids=legendize(o.cards.map(c=>c.id),x=>cardPrice(x)!=null);o.cards=ids.map(id=>({id,price:Math.round(cardPrice(id)*m)}));return o})(shopStock);
 
 /* ---------- 갱신도(GL)와 레벨 ---------- */
-const GL_GRADE={start:1,common:1,rare:2.5,adv:5,hero:10,ult:10,legend:25};
+const GL_GRADE={start:1,common:1,rare:2.5,adv:5,hero:10,ult:25,legend:25};/* 획득한 궁극기: 고유 등급, 1회 25 */
+/* 합성 카드: 최대 5회, 1회 80, 5회 완성 보너스 480 */
+const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
-  r.glUse=r.glUse||{};const n=r.glUse[id]||0;if(n>=10)return;r.glUse[id]=n+1;
-  let g=d.rar==='mastery'?40/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||1);if(d.rar==='mastery'&&n+1===10)g+=480/Math.max(1,r.kl||1);
+  r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=fu?5:10;if(n>=cap)return;r.glUse[id]=n+1;
+  let g=d.rar==='mastery'?(fu?80:40)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||1);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
@@ -203,6 +205,11 @@ const MID_CARD={
   if(ACT['망치 돌리기'])Object.assign(ACT['망치 돌리기'],{k:'atk',d:[A(20,30)],desc:'거리 30% 초과면 불씨 +1, 이하면 드로우 +1',fx:async()=>{const E=S.C.E;if(E.apMax>0&&E.ap/E.apMax>.3){E.c+=1;clog(`${E.name}: 망치 돌리기 — 불씨 +1`,'e')}else{foeDraw(E,1);clog(`${E.name}: 망치 돌리기 — 드로우 +1`,'e')}}});
   if(ENEMY.bishop){ENEMY.bishop.deck1={'망치 돌리기':2,'뼈 노리기':2,'끌어당기기':1,'뜯어지는 강타':1,'으스러트리기':1,'박 살':1,'뼈와 살의 해체학':1};
     ENEMY.bishop.passives=(ENEMY.bishop.passives||[]).filter(p=>p[0]!=='디펜더'&&p[0]!=='장비');ENEMY.bishop.passives.push(['디펜더','받는 피해 -20% (제한됨) → -5%'],['장비','몸통 갑주: 추가 체력 800 (제한됨) → 450 · 무기 슬레지해머: 위력 +120 (제한됨) → +20']);}
+  /* 적의 파문 선고: 대상 패에서 가장 가격이 낮은 카드 1장 낙인, 중첩 불가 */
+  excommunicate=function(){const C=S.C;if(C.brand.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)','e');return}
+    const src=(C.hand.length?C.hand:C.draw.length?C.draw:C.disc).filter(c=>CARDS[c.id]);if(!src.length){clog('파문 선고: 낙인을 찍을 카드가 없다','e');return}
+    const c=shuffle(src.slice()).sort((a,b)=>(CARDS[a.id].cost||0)-(CARDS[b.id].cost||0))[0];C.brand.push(c.uid);toast('파문 선고',`「${CARDS[c.id].name}」 1장에 낙인`);clog(`파문 선고: 「${CARDS[c.id].name}」 1장에 낙인`,'e');try{renderCombat()}catch(e){}};
+  if(ACT['파문 선고'])ACT['파문 선고'].desc='대상 패에서 가장 가격이 낮은 카드 1장에 낙인 (중첩 불가)';
   if(ACT['몰아세우기'])ACT['몰아세우기'].d=[A(45,60)];
   if(ACT['번제-밀어넣기'])ACT['번제-밀어넣기'].d=[A(150,200)];
   if(ACT['자루 치기'])ACT['자루 치기'].desc='남은 거리 30% 이하일 때만 · 방어 위력 15~25';
@@ -212,4 +219,13 @@ const MID_CARD={
   deck('inquisitor',{'명령 이행-베기':2,'명령 이행-내려찍기':2,'명령 이행-처단':1,'검 들어 막기':2});
   deck('nordJudge',{'행동-약점 찢기':2,'행동-표식 강제 부여':2,'행동-파쇄':1,'행동-처형 집행':1,'양손베기':1,'약점 확인':2});
   if(ENEMY.nordJudge){ENEMY.nordJudge.passives=(ENEMY.nordJudge.passives||[]).filter(p=>p[0]!=='번진 재');ENEMY.nordJudge.passives.push(['번진 재','회피 -25%'])}
+})();
+
+/* ---------- 모닥불 사건: 휴식 = 모닥불 사건 (카드 판정 100 미만 성공, 100 이상 대성공) ---------- */
+(function campfire(){if(typeof EV1==='undefined')return;
+  const rest=r=>{const mul=(pt('healDown')?.75:1)*(1+gs('restPct')/100);r.hp=Math.min(r.maxHp,r.hp+Math.round(r.maxHp*.25*mul))};
+  EV1.campfire={title:'모닥불',scene:'ash',nodes:{
+    start:{L:[['p','재가 덜 날리는 뿌리 아래, 모닥불가에 앉는다']],C:[{b:'앉아서 쉰다',tags:[['판정 · 카드 3장 중 1장','roll']],roll:0,greatAt:100,ok:'rest',ng:'rest',great:'warm'}]},
+    rest:{L:[['y','판정 {roll} — 성공'],['y','최대 체력의 25% 회복']],fx:rest,end:1},
+    warm:{L:[['y','판정 {roll} — 대성공'],['y','최대 체력의 25% 회복'],['y','모닥불가 사람과 대화'],['y','모닥불이 꺼졌다'],['y','따뜻한 온기 획득 · 턴당 체력 2% 회복']],fx:r=>{rest(r);r.flags=r.flags||{};r.flags.warm=true},end:1}}};
 })();

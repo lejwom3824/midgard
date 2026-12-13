@@ -185,7 +185,7 @@ function enterNode(i){
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
   else if(t==='boss')at={kind:'combat',enemy:makeEnemy('bishop')};
-  else if(t==='rest')at={kind:'rest'};
+  else if(t==='rest')at={kind:'ev1',ev:'campfire',node:'start',shown:1,hist:[]};/* 휴식 = 모닥불 사건 */
   else if(t==='shop'){r.shop=null;at=r.tut?{kind:'shop'}:{kind:'shopAsk'}}
   /* 특수무기 사건은 1%, 나머지 일반 사건 99% */
   else if((!r.act||r.act===1)&&r.mode==='human')at=ch1EvAt(r,row);
