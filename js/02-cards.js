@@ -56,8 +56,8 @@ const CARDS={
   h_bone:{name:'뼈 노리기',hammer:1,cost:0,type:'skill',rar:'common',text:'이번 턴 다음 둔기 공격 적중 시 골절',flavor:''},
   h_pull:{name:'끌어당기기',hammer:1,cost:1,type:'skill',rar:'adv',text:'대상 남은 거리 -2',flavor:''},
   /* 노르드교 무기 전용 — 공격 */
-  n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',nord:1,d:[A(30,50)],text:'공격 30~50\n드러남 대상에게 이번 턴 카드를 쓸 때마다 추가타 15~25, 최대 3회',flavor:''},
-  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 데미지 +25%',flavor:''},
+  n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',nord:1,d:[A(30,50)],text:'공격 30~50\n드러남 대상에게 공격 시 추가타 15~25, 이번 턴 최대 3회',flavor:''},
+  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 공격 시 데미지 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'adv',nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* 검 숙련도 — 자세 */
   ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 관련 카드\n치명타 시 드로우 +1',flavor:''},
