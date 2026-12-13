@@ -4,7 +4,7 @@
    고르는 순서: 부정적 키워드를 거는 카드 → (코스트가 넉넉하면) 자신에게 이로운 카드 → 공격 → 방어는 맨 마지막 */
 const FOE_FIN=new Set(['처단','삭제']);
 const FOE_NEG=new Set(['고해 강요','백색의 불꽃','미스틸테인','반려 서류','냉매 살포','해설','곡해','레바테인-타격','점화','정의 집행','낙인']);
-function actCost(n,E){const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
+function actCost(n,E){if(E&&E.tut&&n==='말뿐인 저주')return 1;/* 튜토리얼 대본은 옛 불씨 그대로 */const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
 function actCost0(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost;if(FOE_FIN.has(n))return 3;if(a.gim)return 2;return 1}
 function actType(n){const a=ACT[n];if(!a)return'atk';if(a.k==='cmd')return a.rally?'sup':ACT[a.cmd]&&ACT[a.cmd].k==='def'?'def':'atk';if(a.neg)return'atk';if(a.k==='def')return'def';if(a.k==='atk'||FOE_NEG.has(n)||n==='정정')return'atk';return'sup'}
 function actNeg(n){const a=ACT[n];return!!(a&&(a.vuln||a.pend||a.strip||a.neg||FOE_NEG.has(n)))}

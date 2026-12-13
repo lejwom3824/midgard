@@ -111,10 +111,12 @@ const tbClose=()=>{closeModal();stSheet(null)};
 function tbHero(){const r={mode:'human',act:1,fate:'pick',diff:'easy',lvl:1,exp:0,base1:400,hp:400,maxHp:400,atk:10,def:10,talentBonus:0,acc:70,eva:50,traits:[],talent:0,
   gold:0,deck:[],store:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],kills:0,turns:0,at:null,weapon:'none',ults:[],tutB:true};
   for(const[id,n]of[['slash',4],['gap',2],['guard',2],['breath',1],['c_stance',1]])for(let i=0;i<n;i++)r.deck.push({uid:UID++,id});ensureGear(r);return r}
-const tbDmg=(v,tr)=>formula(v,0,10,tr||[],10).fin;
-function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,atk:10,def:10,acc:70,eva:50,tut:true,block:0,dmgMul:1,revenge:0});
-  if(n===1){E.noAct=true;E.maxHp=tbDmg(75)+tbDmg(60)+tbDmg(95,[{n:'취약',v:.1}])}
-  else{E.tbDeck=['훈계','말뿐인 저주','말뿐인 저주','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주'];E.tbCost=3;E.tbDraw=5;E.apBase=4;E.apMax=4;E.maxHp=tbDmg(75)*4}
+/* 새 기획서: 힘은 배수라 튜토리얼 적도 힘 1, 체력은 지금 카드 값으로 계산 */
+const tbDmg=(v,tr)=>formula(v,0,1,tr||[],1).fin;
+const tbAvg=id=>{const x=CARDS[id]&&(CARDS[id].d||[]).find(x=>x.t==='atk');return x?Math.round((x.a+x.b)/2):0};
+function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,atk:1,def:1,acc:70,eva:50,tut:true,block:0,dmgMul:1,revenge:0,mid:false,strF:0});
+  if(n===1){E.noAct=true;E.maxHp=tbDmg(tbAvg('slash'))+tbDmg(tbAvg('gap'))+tbDmg(tbAvg('slash')+20,[{n:'취약',v:.1,r:1}])}
+  else{E.tbDeck=['훈계','말뿐인 저주','말뿐인 저주','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주'];E.tbCost=3;E.tbDraw=5;E.apBase=4;E.apMax=4;E.maxHp=tbDmg(tbAvg('slash'))*4}
   E.hp=E.maxHp;return E}
 /* 전투 1 — 내가 때리는 법, 버프 */
 const TB1=[

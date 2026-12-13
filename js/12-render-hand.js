@@ -238,9 +238,9 @@ function zoomCard(el,on){
 }
 /* 버리기 — 카드 효과로 버린 장수는 이번 턴·이번 전투 동안 셈 */
 function tossCards(list){const C=S.C;for(const c of list){const i=C.hand.indexOf(c);if(i<0)continue;C.hand.splice(i,1);C.disc.push(c);C.tossed=(C.tossed||0)+1;C.tossTurn=(C.tossTurn||0)+1;if(pt('focus')){if(C.focusT!==C.turn){C.focusT=C.turn;C.focusP=0}C.focusP=Math.min(50,C.focusP+5)}}renderCombat()}
-function pickToss(max,label){const C=S.C;if(!C.hand.length)return Promise.resolve(0);
-  return new Promise(res=>{C.select={type:'toss',max:Math.min(max,C.hand.length),n:0,label,done:res};S.busy=false;renderCombat()}).then(n=>{S.busy=true;return n})}
-function finishToss(){const C=S.C,s=C&&C.select;if(!s||s.type!=='toss')return;const list=C.hand.filter(x=>(s.pick||[]).includes(x.uid));C.select=null;$('#prompt').hidden=true;tossCards(list);s.n=list.length;clog(`${s.label}: ${s.n}장 버림`);renderCombat();s.done(s.n)}
+function pickToss(max,label,min){const C=S.C;if(!C.hand.length)return Promise.resolve(0);
+  return new Promise(res=>{C.select={type:'toss',max:Math.min(max,C.hand.length),min:Math.min(min||0,C.hand.length),n:0,label,done:res};S.busy=false;renderCombat()}).then(n=>{S.busy=true;return n})}
+function finishToss(){const C=S.C,s=C&&C.select;if(!s||s.type!=='toss')return;const list=C.hand.filter(x=>(s.pick||[]).includes(x.uid));if(s.min&&list.length<s.min){toast(s.label,`${s.min}장을 골라야 합니다`);return}C.select=null;$('#prompt').hidden=true;tossCards(list);s.n=list.length;clog(`${s.label}: ${s.n}장 버림`);renderCombat();s.done(s.n)}
 /* 패 초과 버림도 고른 뒤 확인을 눌러야 버려짐 */
 const overHand=()=>{const C=S.C,fz=fusionOpen()?handStacks().filter(x=>x.fuse).length*2:0;return Math.max(0,C.hand.length-fz-MAX_HAND)};
 function finishDiscard(){const C=S.C,s=C&&C.select;if(!s||s.type!=='discard'||(s.pick||[]).length<overHand())return;for(const c of C.hand.filter(x=>s.pick.includes(x.uid))){C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);if(C.log)clog(`패 초과: 「${CARDS[c.id].name}」 버림`)}C.select=null;$('#prompt').hidden=true;renderCombat()}

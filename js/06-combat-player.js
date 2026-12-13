@@ -189,7 +189,7 @@ async function playCardRaw(uid,o={}){
       case'e_curse':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+1);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`말뿐인 저주: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
       case'e_rend':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+2);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`뜯어지는 강타: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
       case'e_spin':{const E0=C.E,far=!!(E0&&E0.apMax>0&&E0.ap/E0.apMax>.3);if(far){C.energy+=1;fxAt('player','불씨 +1','info');clog('망치 돌리기: 거리 30% 초과 — 불씨 +1')}else{drawN(1);clog('망치 돌리기: 거리 30% 이하 — 드로우 +1')}break}
-      case'gasp':{await pickToss(1,'숨 몰아쉬기');break}
+      case'gasp':{await pickToss(1,'숨 몰아쉬기',1);break}
       case'e_rush':if(hitAny&&C.E&&alive(C.E)){C.E.rushT=C.turn;fxAt('enemy','회피 -20','info');clog('돌격: 이번 턴 상대 회피 -20')}break;
       case'tidy':{const n=await pickToss(3,'정리');if(n)drawN(n);tutEvent('toss');break}
       case'parry':{C.evaB+=10;C.parryN=(C.parryN||0)+1;fxAt('player','회피 +10','info');clog('흘려 베기: 이번 턴 회피 +10 · 회피에 성공하면 반격');break}

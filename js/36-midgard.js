@@ -198,8 +198,8 @@ const MID_CARD={
     '뼈와 살의 해체학':'e_anat','으스러트리기':'e_crush','박 살':'e_bash','뜯어지는 강타':'e_rend'};
   for(const[k,id] of Object.entries(same)){const a=ACT[k],c=CARDS[id];if(!a||!c||!Array.isArray(c.d))continue;
     const t=a.k==='def'?'def':'atk';const d=c.d.filter(x=>x&&x.t===t).map(x=>({...x}));if(d.length)a.d=d}
-  if(ACT['말뿐인 저주'])ACT['말뿐인 저주'].fx=async()=>{const E=S.C.E,v=Math.floor(5*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`말뿐인 저주: 방어 위력 5 × 힘 → 방어도 +${v}`,'e')};
-  {const rg=n=>async hit=>{if(!hit)return;const C=S.C;C.rage=Math.min(3,(C.rage||0)+n);fxAt('player',`노여움 ${C.rage}`,'info');badFx();clog(`노여움 ${C.rage} (약화 ${C.rage*10}, 카드 사용 후 사라짐)`,'e')};
+  if(ACT['말뿐인 저주'])ACT['말뿐인 저주'].fx=async()=>{if(S.run&&S.run.tutB)return;const E=S.C.E,v=Math.floor(5*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`말뿐인 저주: 방어 위력 5 × 힘 → 방어도 +${v}`,'e')};
+  {const rg=n=>async hit=>{if(!hit||(S.run&&S.run.tutB))return;const C=S.C;C.rage=Math.min(3,(C.rage||0)+n);fxAt('player',`노여움 ${C.rage}`,'info');badFx();clog(`노여움 ${C.rage} (약화 ${C.rage*10}, 카드 사용 후 사라짐)`,'e')};
     const f0=ACT['말뿐인 저주']&&ACT['말뿐인 저주'].fx;if(ACT['말뿐인 저주']){ACT['말뿐인 저주'].fx=async hit=>{if(f0)await f0(hit);await rg(1)(hit)};ACT['말뿐인 저주'].desc='방어 위력 5 · 적중 시 노여움 1'}
     if(ACT['뜯어지는 강타']){ACT['뜯어지는 강타'].fx=rg(2);ACT['뜯어지는 강타'].desc='적중 시 노여움 2'}}
   ACT['뼈 노리기']={k:'sup',cost:0,desc:'상대가 골절 상태라면 골절 +2턴',fx:async()=>{const C=S.C;if(fracOn()){C.fracEnd+=2;fxAt('player','골절 +2턴','info');clog('뼈 노리기: 골절 +2턴','e')}}};
@@ -211,6 +211,7 @@ const MID_CARD={
   excommunicate=function(){const C=S.C;if(C.brand.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)','e');return}
     const src=(C.hand.length?C.hand:C.draw.length?C.draw:C.disc).filter(c=>CARDS[c.id]);if(!src.length){clog('파문 선고: 낙인을 찍을 카드가 없다','e');return}
     const c=shuffle(src.slice()).sort((a,b)=>(CARDS[a.id].cost||0)-(CARDS[b.id].cost||0))[0];C.brand.push(c.uid);toast('파문 선고',`「${CARDS[c.id].name}」 1장에 낙인`);clog(`파문 선고: 「${CARDS[c.id].name}」 1장에 낙인`,'e');try{renderCombat()}catch(e){}};
+  if(ACT['파문 선고'])ACT['파문 선고'].ready=()=>!(S.C&&S.C.brand&&S.C.brand.length);/* 낙인이 이미 있으면 내지 않음 */
   if(ACT['파문 선고'])ACT['파문 선고'].desc='대상 패에서 가장 가격이 낮은 카드 1장에 낙인 (중첩 불가)';
   if(ACT['몰아세우기'])ACT['몰아세우기'].d=[A(45,60)];
   if(ACT['번제-밀어넣기'])ACT['번제-밀어넣기'].d=[A(150,200)];
@@ -234,3 +235,7 @@ const MID_CARD={
       ['s','"꺼지지 않는 불이 아닌 이상, 모닥불이 늘 따뜻하지는 않으니까요. 꺼지면 따뜻했을 때보다 더 차갑게 느껴지고요."'],['s','"모닥불 말고, 따뜻한 마음을 받는 건 어때요? 예를 들어, 인간의 미덕 같은 거요."'],['s','"미덕이라..."'],
       ['p','그 사람이 일어나 모닥불을 끈다'],['y','따뜻한 온기 획득 · 턴당 체력 2% 회복']],fx:r=>{r.flags=r.flags||{};r.flags.warm=true},end:1}}};
 })();
+
+/* 튜토리얼 건너뛰기: 다른 것이 위를 덮고 있어도 버튼 자리를 누르면 동작 */
+document.addEventListener('pointerdown',e=>{const b=document.getElementById('tbSkip');if(!b||!S.tb||!b.offsetParent)return;const r=b.getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();e.preventDefault();try{tbSkip()}catch(x){console.error(x)}}},true);

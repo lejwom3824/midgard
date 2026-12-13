@@ -146,13 +146,13 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   if(S.orient!=='port'&&!r.tut){
     const lo=Math.max(1,Math.min(nr-2,ROWS-6)),hi=lo+6,vy=Y(hi)-(hi===ROWS?82:56),vh=Y(lo)+56-vy;let guide='';
     for(let row=lo;row<=hi;row++)guide+=`<line class="m1guide" x1="70" y1="${Y(row)}" x2="${VW-40}" y2="${Y(row)}"/><text class="mrow${row===nr?' now':''}" x="56" y="${Y(row)+5}" text-anchor="end">${row}</text>`;
-    const fixT=row=>row===BOSS_ROW?'boss':ELITE_ROWS.includes(row)?'elite':fixRow(r,row)||'';
+    const fixT=row=>row===BOSS_ROW?'boss':(ELITE_ROWS.includes(row)||row===11)?'elite':fixRow(r,row)||'';
     let pips='';for(let row=1;row<=ROWS;row++)pips+=`<i class="${row<=M.row?'done':''}${row===M.row?' cur':''}${fixT(row)?' '+fixT(row):''}" title="${row}막${fixT(row)?' · '+NODE[fixT(row)].n:''}"></i>`;
     const sc=openScreen('');
     sc.innerHTML=`<div class="m2stage m2L m1L"><div class="m1map"><svg viewBox="0 ${vy} ${VW} ${vh}">${guide}${edges}${nodes}${bossLbl}</svg></div>
       <div class="m2left"><div class="m2box"><small>지금 위치</small><b>세계수 등반</b><p><b>${r.floor}</b> / ${ROWS}막</p><p>상점 ${M.shops} / ${SHOP_MAX}</p></div>
         <div class="m2box legend m1leg">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
-      <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5 정예</span><span>10 정예</span><span>15 보스</span></div></div>
+      <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5</span><span>10 · 11 정예</span><span>15 보스</span></div></div>
       <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p></div></div>`;
     const bx=$('#m2sel'),NOTE={battle:'싸워서 이기면 보상을 얻는다',elite:'강한 적이 길을 막고 있다',rest:'모닥불가에서 쉰다',shop:`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'무슨 일이 있을지 가 봐야 안다',boss:'이 장의 끝',rift:'길을 막은 자들이 있다'};
     const clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.innerHTML='<small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p>'};
