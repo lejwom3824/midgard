@@ -101,12 +101,12 @@ shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=s
 /* ---------- 갱신도(GL)와 레벨 ---------- */
 /* 카드마다 최대 5회, 1회 갱신도는 두 배 (일반 2 · 희귀 5 · 고급 10 · 영웅 20 · 고유와 얻은 궁극기 50) */
 const GL_GRADE={start:2,common:2,rare:5,adv:10,hero:20,ult:50,legend:50};
-/* 합성 카드: 최대 5회, 1회 80, 5회 완성 보너스 480 */
+/* 합성 카드: 최대 2회, 1회 200, 2회 완성 보너스 480 (합계 880) */
 const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
-  r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=5;if(n>=cap)return;r.glUse[id]=n+1;
+  r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=fu?2:5;if(n>=cap)return;r.glUse[id]=n+1;
   /* 숙련도 카드: 1회 80, 5회 완성 보너스 480 */
-  let g=d.rar==='mastery'?80/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||2);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
+  let g=d.rar==='mastery'?(fu?200:80)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||2);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
