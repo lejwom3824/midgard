@@ -122,8 +122,6 @@ function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,at
 /* 전투 1 — 내가 때리는 법, 버프 */
 const TB1=[
   {m:'say',hl:()=>TH.card('slash'),t:'이건 카드입니다.'},
-  {m:'say',hl:()=>TH.card('slash'),t:'같은 카드는 겹쳐서 보입니다. 낼 때는 한 장씩 나갑니다.'},
-  {m:'say',hl:()=>TH.card('slash'),t:'카드를 길게 누르면 크게 볼 수 있습니다.'},
   {m:'say',hl:()=>TH.q('slash','.face.front .cost'),t:'이건 카드를 내는 데 드는 불씨입니다.'},
   {m:'say',hl:TH.orbs,t:'이건 지금 남은 불씨입니다.'},
   {m:'flip',hl:()=>TH.card('slash'),w:'flip'},
@@ -161,8 +159,7 @@ const TB2=[
   {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'카드를 낼 때마다 상대가 다가옵니다.'},
   {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
-  {m:'say',hl:()=>TH.mp('hand'),t:'적은 패의 오른쪽 카드부터 냅니다.'},
-  {m:'say',pre:()=>{foeCardZoom('말뿐인 저주');return wait(250)},hl:()=>$('#fczoom .fcz'),t:'적의 카드를 누르면 크게 보입니다. 이건 적의 공격 위력입니다.',post:()=>{const z=$('#fczoom');if(z){z.hidden=true;z.innerHTML=''}tbClose()}},
+  {m:'say',hl:()=>TH.mp('hand'),t:'적은 패의 오른쪽 카드부터 냅니다.',post:tbClose},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'붉은 띠가 마지막입니다. 다음 카드를 내면 상대가 움직입니다.'},
@@ -173,7 +170,7 @@ const TB2=[
   {m:'say',pre:()=>wait(300),hl:()=>TH.chip(/^노여움/)||$('#ppanel'),t:'노여움이 붙었습니다. 노여움 1당 약화 10입니다.'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),t:'약화만큼 위력이 내려갑니다. 카드를 한 장 쓰면 노여움은 사라집니다.',post:()=>tbFlip('slash',false)},
   {m:'say',pre:()=>wait(200),hl:()=>$('#ppanel .gapbar'),t:'이건 모든 상대가 움직이기까지 남은 거리입니다.'},
-  {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 남은 거리가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다.'},
   {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 줍니다.'},
   {m:'say',pre:async()=>{openMePanel();await wait(300)},hl:()=>TH.mp('eva'),t:'이건 회피입니다. 높을수록 적의 공격이 빗나갑니다.',post:tbClose},
   {m:'say',pre:()=>wait(200),hl:()=>$('#endTurn'),t:'턴 종료를 누르기 전까지는 내 행동과 상대 행동이 번갈아 옵니다.'},
@@ -347,7 +344,7 @@ function sitCheck(){const r=S.run,C=S.C;if(!r||!r.sit||!C||S.tb||!sitTutOn())ret
     if(liveFoes().length>1)await sitTry('1-4');
     if(liveFoes().some(f=>f.key==='inquisitor'&&f.tier==='elite'&&!f.rwNormal))await sitTry('1-9');
     if(liveFoes().some(f=>f.key==='nordJudge'))await sitTry('1-10')},600);
-  if(!sitSeen('passive')&&liveFoes().some(f=>f.key==='cultist')){sitMark('passive');sitMark('1-5');tbLMark('1-5');const f=liveFoes().find(x=>x.key==='cultist');
+  if(false&&!sitSeen('passive')&&liveFoes().some(f=>f.key==='cultist')){/* 패시브 안내는 팁으로 옮김 */sitMark('passive');sitMark('1-5');tbLMark('1-5');const f=liveFoes().find(x=>x.key==='cultist');
     setTimeout(()=>{if(S.C!==C||C.over||S.tb)return;tbStart([
       {m:'click',hl:()=>f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${foes().indexOf(f)}"]`),w:'foePanel'},
       {m:'say',pre:()=>wait(300),hl:()=>TH.pas('점조직'),t:'이건 패시브입니다. 적마다 가진 능력입니다.',post:tbClose}],{kind:'sit'})},900)}}
