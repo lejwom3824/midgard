@@ -23,7 +23,8 @@ function ultCheck(){const C=S.C;if(!C||C.over)return;let any=false;
   for(const E of liveFoes()){const u=ultCond(E);
     if(u&&!E.ultArmed&&C.phase==='player'){E.ultArmed=u;if(E.key==='burner')ch1Polite(E,u);C.ultDark=C.turn;clog(`${E.name}: 궁극기 「${u}」 준비`,'e');try{sfx('ult')}catch(e){}setTimeout(()=>sitTry('1-6'),900);}
     else if(!u&&E.ultArmed)E.ultArmed=null;if(E.ultArmed)any=true}
-  const E=C.E,el=$('#enemy'),FR=!!(E&&ENEMY_FRAMES[E.key]),dark=!FR&&any&&C.ultDark===C.turn;
+  /* 궁극기가 준비됐을 때는 모션 · 화면 어둡게 없음 — 궁극기를 쓸 턴에 눈 반짝임만 (12/13) */
+  const E=C.E,el=$('#enemy'),FR=!!(E&&ENEMY_FRAMES[E.key]),dark=false;
   $('#ultShade').classList.toggle('on',dark);el.classList.toggle('ult',!!(E&&(E.ultArmed||E.ulting)));el.classList.toggle('ultdark',dark&&!!(E&&E.ultArmed));$('#hand').classList.toggle('ult-burn',any);
   /* 자세별 그림 적(이단심문관 · 이행자): 예고 자세 · 퍼스널 컬러로 맥박치는 가장자리 · 5초마다 십자 눈빛 (21-ult.js) */
   ultWarnSync(FR&&!E.ulting&&E.ultArmed?E:null);

@@ -75,8 +75,8 @@ function ultWarnSync(E){if(!S.C||S.C.over)E=null;if(UW.E===E)return;const prev=U
   if(prev&&!prev.ulting&&prev===(S.C&&S.C.E))kPose('',true);
   if(!E){vig.classList.remove('on');return}
   try{sfx('warn')}catch(e){}/* 궁극기 예고가 켜지는 순간 — 소유자가 만든 경고음 */
-  const F=ENEMY_FRAMES[E.key];vig.style.setProperty('--ut',F.tone);vig.classList.add('on');
-  kPose(F.f.ready?'ready':'warn',true);eartAnim([{transform:'none'},{transform:'translateY(9px) scaleY(.98)',offset:.35},{transform:'none'}],{duration:460,easing:'ease-out'});
+  /* 준비됐을 때 자세 · 움찔 · 가장자리 맥박은 넣지 않음 — 눈 반짝임만 */
+  const F=ENEMY_FRAMES[E.key];vig.classList.remove('on');
   const spark=()=>{if(UW.E!==E||!S.C||S.C.over||S.C.E!==E||!E.ultArmed||E.ulting){clearInterval(UW.T);return}const p=foeEye(E);if(p)eyeSpark(p.x,p.y,F.col)};
   setTimeout(spark,300);UW.T=setInterval(spark,5000)}
 /* ---------- 발동 공통 ---------- */
