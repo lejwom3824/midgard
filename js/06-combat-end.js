@@ -18,7 +18,8 @@ function winCombatGo(res){
   const curseBy=(r.act||1)===1&&!r.flags.curseSeen?killed.find(f=>f.key==='priest'&&!f.tut):null;if(curseBy)r.flags.curseSeen=1;
   for(const E of killed){
     r.kills++;if(E.key==='cadet')r.flags.cadetGone=1;
-    if(pt('killHeal')){const h=Math.min(r.maxHp-r.hp,Math.round(r.maxHp*.05));if(h>0){r.hp+=h;lines.push([PTRAIT.killHeal.n,`체력 +${h}`])}}
+    /* 잡았죠?: 처치·제압 시 갱신도 (상대 Lv × 2 + 3 = 살해 갱신도의 10%) */
+    if(pt('killHeal')&&typeof glGain==='function'&&r.mode==='human'&&!r.tutB&&!r.train){const g=(E.lv||1)*2+3;glGain(g);lines.push([PTRAIT.killHeal.n,`갱신도 +${g}`])}
   }
   if(killed.length&&top.tier==='elite'&&!top.rwNormal&&eq('u_basket')){const h=Math.min(r.maxHp-r.hp,Math.round(r.maxHp*.2));if(h>0){r.hp+=h;lines.push(['야식 바구니',`체력 +${h}`])}}
   /* 전투 보상: 1장 일반 100~300 · 정예 500~1500 · 보스 3000 */
