@@ -138,7 +138,7 @@ const MID_CARD={
   ms_split:[2,[120,170]],ms_flash:[0,[50,75]],ms_kendo:[1,[50,70],[5,40]],ms_kendo2:[1,[40,80]],f_ryeo:[3,[100,300]],f_dae:[5,[350,500]],f_shin:[5,[220,320]],
   sp_push:[0,[25,40]],sp_first:[1,[50,75]],sp_focus:[1,[50,70]],sp_swirl:[1,[40,60]],sp_zone:[5,[230,330]],sp_tri:[3,[90,120]],sp_pierce:[3,[170,230]],sp_wave:[3,[100,150]],
   hm_spin:[1,[55,85]],hm_lift:[1,[60,95]],hm_throw:[1,[50,80]],hm_drop:[2,[160,220]],hf_spin:[4,[210,300]],hf_big:[3,[220,320]],hf_inert:[3,[40,65]],hf_heavy:[4,[300,420]],
-  u_purge:[4,[36,40]],u_exec:[3,[300,500]],
+  u_purge:[4,[36,40]],u_exec:[3,[150,250]],
 };
 (function cardValues(){
   const rng=v=>v[0]===v[1]?''+v[0]:v[0]+'~'+v[1];

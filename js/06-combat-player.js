@@ -81,7 +81,7 @@ function canPlay(c){
   if(d.hammer&&!hammerOn()&&!(S.C&&S.C.cnDeck))return'망치가 있어야 쓸 수 있습니다';
   if(d.wpn&&!d.wpn.includes(WCLS[r.weapon]))return`${d.wpn.join('이나 ')}이 있어야 쓸 수 있습니다`;
   {const hw=hamDeny(c);if(hw)return hw}
-  if(c.id==='u_exec'&&!(C.E&&C.E.pmk&&C.E.pmk.lv>=1))return'대상에게 표식이 있어야 사용할 수 있습니다';
+  if(c.id==='u_exec'&&!(C.E&&C.E.pmk&&C.E.pmk.lv>=3))return'대상의 표식이 Ⅲ 이상이어야 사용할 수 있습니다';
   if((SP_IDS.has(c.id)||c.id==='sp_butt'||c.id==='sp_counter')&&!spearOn())return'창이 있어야 쓸 수 있습니다';
   if(c.id==='sp_butt'&&!(C.E&&C.E.apMax>0&&C.E.ap/C.E.apMax<=.3))return'남은 거리가 30% 이하일 때 사용할 수 있습니다';
   if(c.id==='sp_counter'&&!(C.E&&C.E.apMax>0&&C.E.ap===1))return'대상 남은 거리가 1일 때 사용할 수 있습니다';
