@@ -187,6 +187,7 @@ function renderPlayer(){
   if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')));for(const[k,n,col]of[['zone','권역','#f1e2c4'],['ilgyeok','일격필살','#ffd27a'],['fixate','필살의 집념','#f6efe2'],['sea','해수면','#9fdcff'],['rot','회전률','#e8d6b0'],['chainF','연쇄골절','#d9c3a5'],['inertia','관성의 법칙','#cfd8e2'],['heavy','천근','#b9a48a']])if(C.pas[k]!=null)chips.push(stChip(k,'',`${n}${pasOn(k)?'':' · 다음 턴부터'}`,col,!pasOn(k)));if(C.rot)chips.push(stChip('rot',C.rot,`회전 ${C.rot} · 공격 +${C.rot*10}% · 회피 -${C.rot*5}`,'#e8d6b0'))}
   if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
+  if(C.rage)chips.push(`<span class="chip bad">노여움 ${C.rage} · 약화 ${C.rage*10}</span>`);
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
   if(C.pViewT>=C.turn)chips.push(`<span class="chip bad">감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가</span>`);
   const pct=clamp(r.hp/r.maxHp*100,0,100);

@@ -88,7 +88,7 @@ const ROMAN=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
 const expoOn=()=>{const C=S.C;return!!(C&&C.mk&&C.mk.lv>0&&C.mk.expT===C.turn)};
 const fracOn=()=>{const C=S.C;return!!(C&&C.fracEnd!=null&&C.turn<=C.fracEnd)};
 function markHit(){const C=S.C,m=C.mk;if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('player','약점 노출','info');clog('표식이 붙은 턴에 다시 맞음 → 약점 노출','e')}m.hitT=C.turn}
-function forceMark(){const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn;fxAt('player','표식Ⅰ','info');clog('표식 강제 부여: 이번 턴부터 표식Ⅰ','e')}else{m.lock=C.turn+2;clog(`표식 강제 부여: 그 뒤 2턴 동안 맞지 않아도 표식 유지`,'e')}}
+function forceMark(){const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn;fxAt('player','표식Ⅰ','info');clog('표식 강제 부여: 이번 턴부터 표식Ⅰ','e')}else{m.lv=Math.min(5,m.lv+2);fxAt('player',`표식${ROMAN[m.lv]}`,'info');clog(`표식 강제 부여: 표식 +2 → 표식${ROMAN[m.lv]}`,'e')}}
 function markTick(){const C=S.C,m=C.mk,P=C.turn-1;if(!m)return;
   if(m.lv<=0){if(m.hitT===P&&liveFoes().some(f=>f.nord)){m.lv=1;m.setT=C.turn;clog('표식Ⅰ이 붙었다','e')}return}
   if(m.expT===P||m.lock>=P||m.setT===P&&m.lock>=C.turn){m.lv=Math.min(5,m.lv+1);clog(`표식 단계 상승 → 표식${ROMAN[m.lv]}`,'e')}
@@ -98,7 +98,7 @@ const pmkOf=E=>E.pmk||(E.pmk={lv:0,setT:-9,expT:-9,hitT:-9,lock:-9});
 const pExpo=E=>{const C=S.C;return!!(C&&E&&E.pmk&&E.pmk.lv>0&&E.pmk.expT===C.turn)};
 const pMarkMul=E=>E&&E.pmk&&E.pmk.lv?1+.1*E.pmk.lv:1;
 function pMarkHit(E){const C=S.C;if(!E||C.phase!=='player')return;const m=pmkOf(E);if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('enemy','약점 노출','info');clog(`${E.name}: 표식이 붙은 턴에 다시 맞음 → 약점 노출`)}m.hitT=C.turn}
-function pForceMark(E){const C=S.C,m=pmkOf(E);if(m.lv<=0){m.lv=1;m.setT=C.turn;markChime(1);fxAt('enemy','표식Ⅰ','info');clog(`표식 강제 부여: ${E.name}에게 이번 턴부터 표식Ⅰ`)}else{m.lock=C.turn+2;clog('표식 강제 부여: 그 뒤 2턴 동안 맞지 않아도 표식 유지')}}
+function pForceMark(E){const C=S.C,m=pmkOf(E);if(m.lv<=0){m.lv=1;m.setT=C.turn;markChime(1);fxAt('enemy','표식Ⅰ','info');clog(`표식 강제 부여: ${E.name}에게 이번 턴부터 표식Ⅰ`)}else{m.lv=Math.min(5,m.lv+2);fxAt('enemy',`표식${ROMAN[m.lv]}`,'info');clog(`표식 강제 부여: 표식 +2 → 표식${ROMAN[m.lv]}`)}}
 function pMarkTick(){const C=S.C,P=C.turn-1;if(!nordW())return;let up=0;for(const E of liveFoes()){const m=pmkOf(E);
   if(m.lv<=0){if(m.hitT===P){m.lv=1;m.setT=C.turn;up=Math.max(up,1);clog(`${E.name}에게 표식Ⅰ이 붙었다`)}continue}
   if(m.expT===P||m.lock>=P||m.setT===P&&m.lock>=C.turn){const o=m.lv;m.lv=Math.min(5,m.lv+1);if(m.lv>o)up=Math.max(up,m.lv);clog(`${E.name}: 표식 단계 상승 → 표식${ROMAN[m.lv]}`)}
@@ -112,8 +112,8 @@ function buffBreak(who){const C=S.C;if(!C||REDUCED)return;const box=who==='playe
 const eFracOn=E=>!!(E&&S.C&&E.fracEnd!=null&&S.C.turn<=E.fracEnd);
 function eWkAdd(E,n){if(!E||!alive(E))return;if(has(E,'광신')){fxAt('enemy','광신 — 약화 무시','info');return}if(has(E,'의수')&&!E.prosth){E.prosth=true;fxAt('enemy','의수 — 약화 무시','info');return}
   E.wkF=(E.wkF||0)+n;fxAt('enemy',`약화 ${n}`,'info');clog(`훈계: ${E.name}에게 약화 ${n} (최종 위력 -${E.wkF})`)}
-function eExcom(E){if(!E||!alive(E)||!E.hand||!E.hand.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}E.brandN=E.brandN||[];const cnt={};for(const n of E.hand)cnt[n]=(cnt[n]||0)+1;
-  const ns=shuffle(Object.keys(cnt)).sort((a,b)=>cnt[b]-cnt[a]).filter(n=>!E.brandN.includes(n));if(!ns.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}
+function eExcom(E){if(!E||!alive(E)||!E.hand||!E.hand.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}E.brandN=E.brandN||[];if(E.brandN.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)');return}const cnt={};for(const n of E.hand)cnt[n]=(cnt[n]||0)+1;
+  const ns=shuffle(Object.keys(cnt)).sort((a,b)=>actCost0(a)-actCost0(b)).filter(n=>!E.brandN.includes(n));if(!ns.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}
   E.brandN.push(ns[0]);toast('파문 선고',`${E.name}의 「${ns[0]}」 ${cnt[ns[0]]}장에 낙인`);clog(`파문 선고: ${E.name}의 「${ns[0]}」에 낙인 (이단세: 이번 전투 코스트 +1)`)}
 function pWkAdd(n){const C=S.C;C.pWkF=(C.pWkF||0)+n;fxAt('player',`약화 ${n}`,'info');badFx();clog(`훈계: 약화 ${n} (최종 위력 -${C.pWkF})`,'e')}
 function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.length?C.draw:C.disc;for(const c of src){if(!CARDS[c.id])continue;(cnt[c.id]=cnt[c.id]||[]).push(c)}
@@ -194,7 +194,7 @@ async function execAct(name){
   if(name==='은빛 소환'&&E.boss){if(!knAlive(E).length)summonKnights();else{knAlive(E).forEach(k=>k.hp=k.max);fxAt('enemy','은빛 기사 회복','info')}}
   else if(a.k==='def'){for(const x of a.d){const v=Math.floor((rollDie(x)+eLvAdd(E))*(E.atk||1));E.lvSkip=true;E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`방어 위력 × 힘 ${(+(E.atk||1)).toFixed(2)} → 방어도 +${v} (현재 ${E.block})`,'e')}}
   if(a.fx&&!C.over&&r.hp>0)await a.fx(hit);
-  E.actX=1;E.actFlat=0;E.lvSkip=false;
+  E.actX=1;E.actFlat=0;E.lvSkip=false;if(E.rage){E.rage=0;clog(`${E.name}: 노여움 — 카드 사용 후 사라짐`,'e')}
   if(a.pend)C.pend.push(a.pend);
   if(ENEMY[E.key].order||E.boss)E.idx++;
   E.last.push(name);if(E.last.length>2)E.last.shift();

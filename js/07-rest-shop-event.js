@@ -1,5 +1,8 @@
 "use strict";
 /* ================= rest / shop / event ================= */
+/* 사건 선택지 카드 판정: 덱에서 위력 있는 카드 한 장, 힘 미적용 위력 · 불씨 0 +50% · 1 그대로 · 2 −25% · 3 −50% · 4 이상 −75% · 100 이상 대성공 */
+function campJudge(r){const pool=(r.deck||[]).filter(c=>{const d=CARDS[c.id];return d&&Array.isArray(d.d)&&d.d.some(x=>x&&(x.t==='atk'||x.t==='def')&&x.b>0)});if(!pool.length)return null;
+  const d=CARDS[pick(pool).id],x=d.d.find(x=>x.t==='atk')||d.d.find(x=>x.t==='def'),v=ri(x.a,x.b),c=typeof d.cost==='number'?d.cost:1,k=c<=0?1.5:c===1?1:c===2?.75:c===3?.5:.25;return{name:d.name,v,k,pw:Math.round(v*k)}}
 function showRest(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='rest';renderTop();viewFor('rest');
   /* 휴식 (웹게임 문서): 최대 체력의 25% 회복 */
@@ -9,14 +12,17 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
   const sc=openScreen('',{dim:true});
   const fem=rnd()<.5;
   sc.innerHTML=`<div class="panel restpanel" style="width:min(720px,100%)">
-    <div class="ptitle">휴식</div><div class="psub">재가 덜 날리는 뿌리 아래, 모닥불가에 앉는다</div>
+    <div class="ptitle">모닥불</div><div class="psub">재가 덜 날리는 뿌리 아래, 모닥불가에 앉는다</div>
     ${restScene(fem)}
     <div class="restchat" id="rChat" hidden></div>
     <div class="choices" id="rChoices">
-      <button class="choice" id="rHeal"><b>쉰다</b><span>체력 ${amt} 회복 (최대 체력의 25%)</span></button>
+      <button class="choice" id="rHeal"><b>앉아서 쉰다</b><span>체력 ${amt} 회복 (최대 체력의 25%) · 카드 판정</span></button>
     </div>
 </div>`;
-  $('#rHeal').onclick=()=>{r.hp=Math.min(r.maxHp,r.hp+amt);showMap()};
+  $('#rHeal').onclick=()=>{r.hp=Math.min(r.maxHp,r.hp+amt);renderTop();const j=campJudge(r),ch=$('#rChat'),bx=$('#rChoices');let h='';
+    if(j){const big=j.pw>=100;h=`<p>${j.name} · 위력 ${j.v}${j.k!==1?` × ${j.k}`:''} = ${j.pw} → <b>${big?'대성공':'성공'}</b></p>`;
+      if(big&&!(r.flags&&r.flags.warm)){r.flags=r.flags||{};r.flags.warm=true;h+='<p>모닥불가 사람과 대화</p><p>모닥불이 꺼졌다 · 따뜻한 온기 획득 (턴당 체력 2% 회복)</p>'}}
+    ch.hidden=false;ch.innerHTML=h;bx.innerHTML='<button class="choice" id="rGo"><b>떠난다</b></button>';$('#rGo').onclick=()=>showMap();save()};
   tutShow();
 }
 /* V32 휴식 화면: 모닥불가에 먼저 앉아 있던 사람(남자 또는 여자 무작위)과 이제 막 앉은 주인공 */

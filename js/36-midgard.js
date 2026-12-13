@@ -140,6 +140,18 @@ const MID_CARD={
   /* 카드 글과 효과 수치 */
   const fix=(id,f)=>{const d=CARDS[id];if(!d)return;const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return f(g.call(this))}})}else d.text=f(String(d.text||''))};
   if(CARDS.gap)CARDS.gap.name='기습';
+  fix('e_curse',t=>t+'\n적중 시 노여움 1');fix('e_rend',t=>t+'\n적중 시 노여움 2');
+  if(CARDS.h_wall){CARDS.h_wall.shatter=0;CARDS.h_wall.flatFn=(C,E)=>eFracOn(E)?30:0;fix('h_wall',t=>t.split('\n')[0]+'\n상대가 골절 상태일 시 이 카드 위력 +30')}
+  fix('h_crush',t=>t.replace('골절 대상이면 깨짐 1단계','상대가 골절 상태일 시 불씨 +1'));
+  fix('h_bone',()=>'상대가 골절 상태라면 골절 +2턴');
+  fix('h_pull',()=>'대상 남은 거리 -2\n거리 유지 1');
+  if(CARDS.e_spin){const d=CARDS.e_spin;d.draw=0;d.type='atk';d.d=[A(20,30)];d.text='위력 20~30\n상대의 거리가 30% 초과일 시 불씨 +1\n30% 이하일 시 드로우 +1'}
+  fix('n_force',t=>t.split('\n')[0]+'\n적중 시 표식 +1\n표식이 이미 있으면 +2');
+  fix('ms_kendo2',t=>t.split('\n')[0]+'\n패에 같은 카드가 있으면 카드를 소모해 재사용\n사용 시 거리 유지 1');
+  fix('f_shin',t=>t.split('\n')[0]+'\n방어도 전부 소모, 소모 2당 명중률 +1%\n크리티컬 피해량 +25%\n다음 턴부터 무아지경');
+  fix('f_yeon',()=>'불씨 1 + 패의 다른 카드 수\n패를 전부 버리고 위력 35\n버린 장수만큼 재사용\n패를 3장 이상 버렸을 시 위력 +20');
+  fix('e_excom',()=>'대상 패에서 가장 가격이 낮은 카드에 낙인 ((중첩 불가))'.replace('((','(').replace('))',')'));
+  if(CARDS.u_exec){CARDS.u_exec.xFn=(C,E)=>{const lv=E&&E.pmk?E.pmk.lv||0:0;return(1+.2*lv)/(1+.1*lv)};fix('u_exec',t=>t.replace(/표식을 전부 소모해 (위력 [\d~]+)/,'표식을 전부 소모해 $1\n표식당 위력 +20%'))}
   /* 처단: 노르드교·이단 표식에 위력 × 10, 방어도가 있으면 −90% (곱연산) */
   if(CARDS.u_purge){CARDS.u_purge.xFn=(C,E)=>(E&&E.nord?10:1)*(E&&E.block>0?.1:1);fix('u_purge',t=>t.replace('노르드교에게 위력 +400%','노르드교에게 위력 × 10'))}
   if(CARDS.duck){for(const x of CARDS.duck.d)if(x.t==='eva'){x.a=10;x.b=10}fix('duck',t=>t.replace(/회피 \d+~\d+/,'회피 10'))}
@@ -183,6 +195,14 @@ const MID_CARD={
   for(const[k,id] of Object.entries(same)){const a=ACT[k],c=CARDS[id];if(!a||!c||!Array.isArray(c.d))continue;
     const t=a.k==='def'?'def':'atk';const d=c.d.filter(x=>x&&x.t===t).map(x=>({...x}));if(d.length)a.d=d}
   if(ACT['말뿐인 저주'])ACT['말뿐인 저주'].fx=async()=>{const E=S.C.E,v=Math.floor(5*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`말뿐인 저주: 방어 위력 5 × 힘 → 방어도 +${v}`,'e')};
+  {const rg=n=>async hit=>{if(!hit)return;const C=S.C;C.rage=Math.min(3,(C.rage||0)+n);fxAt('player',`노여움 ${C.rage}`,'info');badFx();clog(`노여움 ${C.rage} (약화 ${C.rage*10}, 카드 사용 후 사라짐)`,'e')};
+    const f0=ACT['말뿐인 저주']&&ACT['말뿐인 저주'].fx;if(ACT['말뿐인 저주']){ACT['말뿐인 저주'].fx=async hit=>{if(f0)await f0(hit);await rg(1)(hit)};ACT['말뿐인 저주'].desc='방어 위력 5 · 적중 시 노여움 1'}
+    if(ACT['뜯어지는 강타']){ACT['뜯어지는 강타'].fx=rg(2);ACT['뜯어지는 강타'].desc='적중 시 노여움 2'}}
+  ACT['뼈 노리기']={k:'sup',cost:0,desc:'상대가 골절 상태라면 골절 +2턴',fx:async()=>{const C=S.C;if(fracOn()){C.fracEnd+=2;fxAt('player','골절 +2턴','info');clog('뼈 노리기: 골절 +2턴','e')}}};
+  ACT['끌어당기기']={k:'sup',cost:1,desc:'대상 남은 거리 -2, 거리 유지 1',fx:async()=>{const E=S.C.E;if(E.apMax>0){E.ap=Math.max(0,E.ap-2);clog(`${E.name}: 끌어당기기 — 남은 거리 -2`,'e')}}};
+  if(ACT['망치 돌리기'])Object.assign(ACT['망치 돌리기'],{k:'atk',d:[A(20,30)],desc:'거리 30% 초과면 불씨 +1, 이하면 드로우 +1',fx:async()=>{const E=S.C.E;if(E.apMax>0&&E.ap/E.apMax>.3){E.c+=1;clog(`${E.name}: 망치 돌리기 — 불씨 +1`,'e')}else{foeDraw(E,1);clog(`${E.name}: 망치 돌리기 — 드로우 +1`,'e')}}});
+  if(ENEMY.bishop){ENEMY.bishop.deck1={'망치 돌리기':2,'뼈 노리기':2,'끌어당기기':1,'뜯어지는 강타':1,'으스러트리기':1,'박 살':1,'뼈와 살의 해체학':1};
+    ENEMY.bishop.passives=(ENEMY.bishop.passives||[]).filter(p=>p[0]!=='디펜더'&&p[0]!=='장비');ENEMY.bishop.passives.push(['디펜더','받는 피해 -20% (제한됨) → -5%'],['장비','몸통 갑주: 추가 체력 800 (제한됨) → 450 · 무기 슬레지해머: 위력 +120 (제한됨) → +20']);}
   if(ACT['몰아세우기'])ACT['몰아세우기'].d=[A(45,60)];
   if(ACT['번제-밀어넣기'])ACT['번제-밀어넣기'].d=[A(150,200)];
   if(ACT['자루 치기'])ACT['자루 치기'].desc='남은 거리 30% 이하일 때만 · 방어 위력 15~25';

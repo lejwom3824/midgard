@@ -74,7 +74,7 @@ function expFor(elv,plv){return Math.round(cumExp(elv)*(elv<plv?.33:.66))}
 function addToDeck(id){if(!CARDS[id])return null;/* 삭제된 카드는 주지 않음 */const c={uid:UID++,id},r=S.run;r.store=r.store||[];r.store.push(c);return c}
 
 /* ================= map ================= */
-const NODE={rift:{n:'길을 막은 자들'},battle:{n:'전투'},elite:{n:'정예'},rest:{n:'휴식'},shop:{n:'상점'},event:{n:'사건'},boss:{n:'보스'}};
+const NODE={rift:{n:'길을 막은 자들'},battle:{n:'전투'},elite:{n:'정예'},rest:{n:'모닥불'},shop:{n:'상점'},event:{n:'사건'},boss:{n:'보스'}};
 /* 노드 아이콘 (48×48 기준) */
 const NODE_IC={
   battle:'<path d="M37 7h5v5L20.5 33.5l-5-5z"/><path class="st" d="M11 25.5l11.5 11.5M15.5 34.5L9 41"/><circle cx="7.5" cy="42.5" r="3"/>',
@@ -92,7 +92,7 @@ function nodeIcon(t,x,y,s){if(t==='rift')t='elite';
    정예는 모든 갈래가 하나로 이어지는 5막째·10막째, 15막째는 보스 · 정예와 보스 바로 앞 막에는 휴식 갈래가 꼭 하나 이상 · 상점 막은 15막 중 최대 3번
    다인모드에서는 모든 막이 전투 또는 정예
    12~15막은 한 길: 12 전투 · 13 휴식 · 14 전투 · 15 보스 (다인모드 제외) */
-const ROWS=15,ELITE_ROWS=[5,10],BOSS_ROW=15,SHOP_MAX=3;
+const ROWS=15,ELITE_ROWS=[10],BOSS_ROW=15,SHOP_MAX=3;/* 새 기획서: 10막 이단심문관 · 11막 노르드교 이행자 · 15막 순수유물주의자, 휴식 = 모닥불 사건 */
 const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
 const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
@@ -116,7 +116,6 @@ function genOpts(r,row){
     if(row>=3&&shops<SHOP_MAX&&!out.includes('shop'))w.shop=10;
     if(row>=2&&(!r.act||r.act===1)&&r.mode==='human'&&!out.includes('event')&&ch1EvLeft(r).length)w.event=15;
     out.push(wpick(w))}
-  if((row===BOSS_ROW-1||ELITE_ROWS.includes(row+1))&&!out.includes('rest'))out[ri(0,2)]='rest';
   if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&row===ch1SpRow(r)&&spLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
   if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&typeof ch1HomeRow==='function'&&row===ch1HomeRow(r)&&homeLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
   return out;

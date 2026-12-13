@@ -48,16 +48,16 @@ function hamHit(E){const C=S.C;C.hdT=C.hdT&&C.hdT.t===C.turn?{t:C.turn,n:C.hdT.n
   if(C.boneArm){C.boneArm=false;hamFrac(E,2,'뼈 노리기')}}
 /* 카드를 다 낸 뒤 */
 function hamAfter(c,hitAny,hadAtk){const C=S.C,E=C.E,id=c.id;
-  if(id==='h_bone'){C.boneArm=true;clog('뼈 노리기: 이번 턴 다음 둔기 공격 적중 시 골절');return}
-  if(id==='h_pull'){if(E&&alive(E)&&!E.noAct&&E.apMax>0){const a0=E.ap;E.ap=Math.max(1,E.ap-2);if(E.ap<a0)clog(`끌어당기기: ${E.name} 남은 거리 -${a0-E.ap}`)}return}
+  if(id==='h_bone'){if(E&&alive(E)&&eFracOn(E)){E.fracEnd+=2;fxAt('enemy','골절 +2턴','info');clog(`뼈 노리기: ${E.name} 골절 +2턴`)}else clog('뼈 노리기: 상대가 골절 상태가 아니다');return}
+  if(id==='h_pull'){if(E&&alive(E)&&!E.noAct&&E.apMax>0){const a0=E.ap;E.ap=Math.max(1,E.ap-2);if(E.ap<a0)clog(`끌어당기기: ${E.name} 남은 거리 -${a0-E.ap}`)}C.keepAp=(C.keepAp||0)+1;return}
   if(!C.curHam||C.hamBlk)return;
   const w=wNow();if(w&&w.hb&&hadAtk&&hamClose(E))gainBlock(w.hb,0,WEAPON[S.run.weapon].n);
   if(id==='hm_spin'&&hadAtk&&!hitAny&&E&&alive(E)&&!E.noAct&&E.apMax>0){const a0=E.ap;E.ap=Math.max(1,E.ap-1);if(E.ap<a0)clog(`회전 견제: 빗나감 → ${E.name} 남은 거리 -1`)}
   if(!hitAny||!E||!alive(E))return;
   if(id==='h_shield'&&C.hamBlk0)hamFrac(E,2,'방패째 치기');
   if(id==='h_double'&&C.hamFr0){E.fracEnd+=1;clog(`덧치기: ${E.name} 골절 1턴 연장`)}
-  if(id==='h_crush'&&C.hamFr0)crackOn(E,1,'분쇄');
-  if(id==='h_wall'&&C.shBroke>=60)hamFrac(E,Math.floor(C.shBroke/60),`성벽 부수기 (방어도 ${C.shBroke})`)}
+  if(id==='h_crush'&&C.hamFr0){C.energy+=1;fxAt('player','불씨 +1','info');clog('분쇄: 상대가 골절 상태 — 불씨 +1')}
+  }
 /* 관성의 법칙: 턴 종료 시 그 턴 적중한 공격 주사위 수 × 25 */
 function inertiaEnd(){const C=S.C;if(!pasOn('inertia'))return;const n=C.hdT&&C.hdT.t===C.turn?C.hdT.n:0;if(!n||!C.E||!alive(C.E))return;fixedDmg(n*25,`관성의 법칙 ${n}회`)}
 const HM_PAS={hf_spin:['rot','회전률'],hf_big:['chainF','연쇄골절'],hf_inert:['inertia','관성의 법칙'],hf_heavy:['heavy','천근']};
