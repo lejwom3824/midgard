@@ -356,9 +356,9 @@ async function fleeAnim(E){const C=S.C,fig=E===C.E?$('#enemy'):document.querySel
    처음 한 번씩 나오고 건너뛸 수 있음 · 설정의 튜토리얼 다시 보기를 켜면 다시 나옴 */
 const GUIDES={
   talent:{key:'midgard-n1-guide-talent-v1',n:'재능과 특성',steps:[
-    {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 불씨와는 다른 자원입니다.','난이도에 따라 쉬움 10~20, 보통 5~10, 어려움과 매우 어려움은 0으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
+    {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 불씨와는 다른 자원입니다.','어느 난이도든 10~20으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
     {where:'climbPrep',t:'특성 고르기',hl:'tlist',x:['긍정적인 특성을 고르면 적힌 숫자만큼 재능을 씁니다. 부정적인 특성을 고르면 재능을 돌려받습니다.','같은 특성은 두 번 고를 수 없고, 서로 반대인 특성은 같이 고를 수 없습니다. 한 번 더 누르면 빠집니다.','남은 재능이 0 이상이어야 오를 수 있습니다.']},
-    {where:'climbPrep',t:'남는 재능',hl:'stat',x:['특성을 고르고 남은 재능은 버려지지 않습니다.','남은 재능 1당 최대 체력 +5%가 붙습니다.','스탯표에는 남은 재능 보너스가 들어간 값이 보입니다.']},
+    {where:'climbPrep',t:'남는 재능',hl:'stat',x:['특성을 고르고 남은 재능은 버려지지 않습니다.','남은 재능 1당 최대 체력 +10이 붙습니다.','스탯표에는 남은 재능 보너스가 들어간 값이 보입니다.']},
     {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','어려움부터는 특성이 무작위로 고정되어 고를 수 없습니다. 특성이 없을 수도, 부정적인 특성만 붙을 수도 있습니다.','시작 덱 10장은 아래에서 고르거나 새로 만들 수 있습니다.']}]},
 };
 const gStep=g=>{try{const v=localStorage.getItem(g.key);return v==null?0:v==='done'?-1:+v||0}catch(e){return -1}};
@@ -379,7 +379,7 @@ function guideShow(){
 function showClimbPrep(){
   S.screen='climbPrep';S.run=null;S.C=null;hideCombatUI();closeModal();renderTop();viewFor('title');
   const h=S.hero=S.hero||rollHero(lastDiff());h.traits=(h.traits||[]).filter(k=>PTRAIT[k]);const D=CDIFF[h.diff||'easy'],dk=pickedDeck(),FR=h.fate==='random';
-  const left=heroTalentLeft(h),tb=Math.max(0,left),hp1=Math.round(h.base1*hpMulOf(h.traits)*(1+.05*tb));
+  const left=heroTalentLeft(h),tb=Math.max(0,left),hp1=Math.round(h.base1*hpMulOf(h.traits))+10*tb;
   const acc=h.acc+(h.traits.includes('accUp')?10:0)-(h.traits.includes('accDown')?10:0),eva=h.eva+(h.traits.includes('evaUp')?10:0)-(h.traits.includes('evaDown')?10:0);
   const blocked=k=>PT_CONFLICT.some(p=>p.includes(k)&&p.some(q=>q!==k&&h.traits.includes(q)));
   const chip=k=>{const t=PTRAIT[k],sel=h.traits.includes(k),dis=!sel&&blocked(k);if(FR&&!sel)return'';
@@ -397,7 +397,7 @@ function showClimbPrep(){
         <button class="plate-btn" id="pRoll">다시 굴리기</button>${FR?'<div class="hint" style="text-align:left">운명 개척은 스탯과 특성이 운에 맡겨진다. 다시 굴리면 전부 새로 뽑는다.</div>':''}
         <div class="talent${left<0&&!FR?' bad':''}"><span>재능</span><b>${left}</b><em>/ ${h.talent}</em></div>
         ${FR?'':'<div class="hint" style="text-align:left">긍정적인 특성은 재능을 쓰고, 부정적인 특성은 재능을 돌려준다. 재능이 0 이상이어야 오를 수 있다.</div>'}
-        <div class="hint" style="text-align:left">남는 재능 1당 최대 체력 +5%${tb?` (지금 +${tb*5}%)`:''}</div>
+        <div class="hint" style="text-align:left">남는 재능 1당 최대 체력 +10${tb?` (지금 +${tb*10})`:''}</div>
         <div class="ap-h" style="margin-top:6px">시작 덱 8장 · 무기 노르드교 조잡한 단검</div>
         <div class="clist">${START_DECK.map(([id,n])=>`<button class="cchip" data-card="${id}">${CARDS[id].name}<i>×${n}</i></button>`).join('')}</div>
       </div>

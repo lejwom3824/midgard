@@ -1,9 +1,9 @@
 "use strict";
 /* ================= run ================= */
-/* 남는 재능 (V18): 특성을 고르고 남은 재능 1당 1레벨 기준 최대 체력 +5%, 공격레벨 +1, 방어레벨 +1 */
+/* 남는 재능: 특성을 고르고 남은 재능 1당 최대 체력 +10 — 성장 체력이 아니라 체력 식 밖에서 더함 */
 const talentBonus=h=>Math.max(0,heroTalentLeft(h));
 function newRun(hero){
-  const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits)*(1+.05*tb),hp=hpAt(base1,1);
+  const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits),hp=hpAt(base1,1)+10*tb;
   const run={mode:'human',act:1,fate:hero.fate||'pick',diff:hero.diff||'easy',lvl:1,exp:0,base1,hp,maxHp:hp,atk:hero.atk+tb,def:hero.def+tb,talentBonus:tb,acc:hero.acc,eva:hero.eva,traits:hero.traits.slice(),talent:hero.talent,
     gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],kills:0,turns:0,at:null,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
   for(const[id,n]of(hero.deck||START_DECK))for(let i=0;i<n;i++)if(CARDS[id])run.deck.push({uid:UID++,id});
