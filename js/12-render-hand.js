@@ -21,8 +21,8 @@ function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale
 /* 카드 앞면 수치 — 전투 중 패에 있으면 적용된 값, 그 밖에는 기본 값 */
 function frontVals(id,inst){const live=liveCard(inst),dice=(CARDS[id].d)||[];if(!dice.length)return'';
   const g=[];for(const x of dice){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
-  return g.map(x=>{let lo=x.a,hi=x.b,cls='';
-    if(live){if(x.t==='atk')[lo,hi]=atRef(()=>cardPower(inst,x));else if(x.t==='def'){const f=v=>Math.round(v*(pt('defUp')?1.25:1)*(pt('defDown')?.75:1));lo=f(x.a);hi=f(x.b)}
+  return g.map((x,gi)=>{let lo=x.a,hi=x.b,cls='';
+    if(live){if(x.t==='atk')[lo,hi]=atRef(()=>cardPower(inst,x));else if(x.t==='def'){/* 실제로 얻는 방어도: (카드 방어 위력 + 레벨 보정) × 힘 — 레벨 보정은 카드의 첫 값에만 */const ad=gi===0&&typeof pLvShow==='function'?pLvShow():0,k=typeof pAtk==='function'?pAtk():1,f=v=>Math.floor(Math.max(0,(v+ad)*k*(1+(pt('defDown')?-.25:0))));lo=f(x.a);hi=f(x.b)}
       cls=lo+hi>x.a+x.b?' up':lo+hi<x.a+x.b?' dn':''}
     return`<span class="cv ${x.t}${cls}">${x.t==='atk'?'위력':x.t==='def'?'방어':'회피'} <em>${lo===hi?lo:`${lo}~${hi}`}</em>${x.n>1?` × ${x.n}`:''}</span>`}).join('')}
 /* 카드 조건 — 지금 켜진 조건은 뒷면에서 빛남 (결과로 정해지는 조건은 미리 켜지지 않음) */

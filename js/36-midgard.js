@@ -184,7 +184,7 @@ const MID_CARD={
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
   const lv=()=>{try{return S&&S.run&&S.run.mode==='human'&&!S.run.tutB?lvAddOf(S.run.lvl):0}catch(e){return 0}};
   /* 레벨당 +1은 카드당 한 번이라 첫 위력에만 더해 보여 줌 */
-  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>{const add=first?L:0;first=false;return(p||'')+'위력 '+Math.round((+a+add)*s)+(b!=null?'~'+Math.round((+b+add)*s):'')})};
+  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>{const add=first?L:0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
   for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
     const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(g.call(this))}})}
     else{const base=String(d.text||'');Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(base)},set(v){Object.defineProperty(d,'text',{configurable:true,enumerable:true,writable:true,value:v})}})}}
