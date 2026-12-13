@@ -9,7 +9,7 @@ function makeEnemy(key){
   const gearHp=d.gear?Math.round(d.gear.reduce((n,g)=>n+g.hp,0)*(d.gearX?d.gearX():1)):0;
   const E={key,name:d.names?pick(d.names):d.name,sub:d.sub||'',tier:d.tier,lv,maxHp,hp:0,atk:d.st?ri(d.st.atk[0],d.st.atk[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),def:d.st?ri(d.st.def[0],d.st.def[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),acc:d.acc,eva:d.eva,nord:!!d.nord,block:0,evaB:0,weak:0,vuln:0,el:0,burn:0,traits:[],
     frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',crack:0};
-  /* 새 기획서: 1장 적 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × (1 + 누적 LvHP%) + 10 × (Lv − 1), 위력 = (카드 위력 + (Lv − 1)) × 힘 */
+  /* 새 기획서: 1장 적 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × (1 + 누적 LvHP%) + 50 × (Lv − 1), 위력 = (카드 위력 + (Lv − 1)) × 힘 */
   {const m=typeof MID1!=='undefined'&&MID1[key];if(m){E.lv=Array.isArray(m.lv)?ri(m.lv[0],m.lv[1]):m.lv;E.atk=E.def=STR(E.lv);E.mid=true;E.maxHp=m.fix?(Array.isArray(m.fix)?ri(m.fix[0],m.fix[1]):m.fix):hpAt(Array.isArray(m.hp)?ri(m.hp[0],m.hp[1]):m.hp,m.hpLv||E.lv)+(m.xhp||0);/* 체력 = 기본 체력 × (1 + 누적 LvHP%) + 10 × (Lv − 1), 추가 체력은 식 밖 */E.xhp=m.xhp||0;if(m.pw)E.strF=m.pw;E.acc=m.acc;E.eva=m.eva}}
   /* 새 기획서: 적 특성 없음 */
   if(d.fieldHold){E.acc=100;E.eva=0}

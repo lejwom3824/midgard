@@ -1,24 +1,25 @@
 "use strict";
 /* ================= 새 기획서 1장 =================
    - 힘 = Lv^0.25, 위력 = (카드 위력 + (Lv − 1)) × 힘 (레벨당 +1은 카드당 한 번, 방어 위력 포함)
-   - 체력 = 기본 체력 × (1 + 누적 LvHP% ÷ 100) + 10 × (Lv − 1), 적과 주인공 같은 식 · 추가 체력은 식 밖에서 더함
+   - 체력 = 기본 체력 × (1 + 누적 LvHP% ÷ 100) + 50 × (Lv − 1), 적과 주인공 같은 식 · 추가 체력은 식 밖에서 더함
    - 카드 값은 카드마다 따로 (아래 MID_CARD)
    - 갱신도(GL): 카드 사용마다 쌓이고 Lv×20+30 마다 레벨업
    - 난이도: 기본 체력과 재능만 정함 */
 
 /* ---------- 1장 적 ---------- */
+/* 체력 5배 (12/13): 전투를 길게 — 적 기본 체력 · 주인공 기본 체력 · 레벨당 체력 · 남는 재능 체력 · 갑주 전부 5배, 카드 위력과 방어도는 그대로 */
 const MID1={
-  priest:{lv:[1,5],hp:100,acc:50,eva:50},
-  cultist:{lv:[5,10],hp:[75,120],acc:55,eva:55},
-  inquisitor:{lv:25,hp:220,acc:100,eva:0},
+  priest:{lv:[1,5],hp:500,acc:50,eva:50},
+  cultist:{lv:[5,10],hp:[375,600],acc:55,eva:55},
+  inquisitor:{lv:25,hp:1100,acc:100,eva:0},
   /* 새 기획서에 없는 적: 체력은 이전 값 그대로 */
-  einherjar:{lv:25,fix:[590,699],acc:100,eva:0},
-  husk:{lv:25,fix:57,acc:100,eva:0},
+  einherjar:{lv:25,fix:[2950,3495],acc:100,eva:0},
+  husk:{lv:25,fix:285,acc:100,eva:0},
   /* 번진 재: 회피 −25% */
-  nordJudge:{lv:35,hp:250,acc:60,eva:25},
-  burner:{lv:45,fix:[910,1083],acc:60,eva:-10},
-  /* 순수유물주의자: Lv85, 해금되지 않아 Lv45 기준, 체력만 Lv85 기준 · 갑주 추가 체력 450(제한됨, 800) · 슬레지해머 위력 +20(제한됨, +120) */
-  bishop:{lv:45,hpLv:85,hp:325,xhp:450,pw:20,acc:50,eva:25},
+  nordJudge:{lv:35,hp:1250,acc:60,eva:25},
+  burner:{lv:45,fix:[4550,5415],acc:60,eva:-10},
+  /* 순수유물주의자: Lv85, 해금되지 않아 Lv45 기준, 체력만 Lv85 기준 · 갑주 추가 체력 2250(제한됨, 4000) · 슬레지해머 위력 +20(제한됨, +120) */
+  bishop:{lv:45,hpLv:85,hp:1625,xhp:2250,pw:20,acc:50,eva:25},
 };
 if(ENEMY.einherjar)ENEMY.einherjar.fieldHold=1;
 if(ENEMY.husk)ENEMY.husk.fieldHold=1;
@@ -38,11 +39,11 @@ for(const w of Object.values(WEAPON)){if(!w)continue;const wd0=w.wd,hb0=w.hb;w.a
 
 /* ---------- 난이도: 기본 체력과 재능 ---------- */
 /* 난이도 배율: 받는 피해 dt · 가하는 피해 df (튜토리얼 · 훈련장 제외) */
-Object.assign(CDIFF.veasy,{hp:[500,600],tal:[10,20],em:1,dt:.2,df:2});
-Object.assign(CDIFF.easy,{hp:[400,500],tal:[10,20],em:1,dt:.4,df:1.8});
-Object.assign(CDIFF.normal,{hp:[300,400],tal:[10,20],em:1,dt:.6,df:1.6});
-Object.assign(CDIFF.hard,{hp:[200,300],tal:[10,20],em:1,dt:.8,df:1.2});
-Object.assign(CDIFF.vhard,{hp:[150,200],tal:[10,20],em:1,dt:1,df:1});
+Object.assign(CDIFF.veasy,{hp:[2500,3000],tal:[10,20],em:1,dt:.2,df:2});
+Object.assign(CDIFF.easy,{hp:[2000,2500],tal:[10,20],em:1,dt:.4,df:1.8});
+Object.assign(CDIFF.normal,{hp:[1500,2000],tal:[10,20],em:1,dt:.6,df:1.6});
+Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:.8,df:1.2});
+Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:1,df:1});
 const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)};
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
 const diffDeal=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).df||1:1;
@@ -213,7 +214,7 @@ const MID_CARD={
   ACT['끌어당기기']={k:'sup',cost:1,desc:'대상 남은 거리 -2, 거리 유지 1',fx:async()=>{const E=S.C.E;if(E.apMax>0){E.ap=Math.max(0,E.ap-2);clog(`${E.name}: 끌어당기기 — 남은 거리 -2`,'e')}}};
   if(ACT['망치 돌리기'])Object.assign(ACT['망치 돌리기'],{k:'atk',d:[A(20,30)],desc:'거리 30% 초과면 불씨 +1, 이하면 드로우 +1',fx:async()=>{const E=S.C.E;if(E.apMax>0&&E.ap/E.apMax>.3){E.c+=1;clog(`${E.name}: 망치 돌리기 — 불씨 +1`,'e')}else{foeDraw(E,1);clog(`${E.name}: 망치 돌리기 — 드로우 +1`,'e')}}});
   if(ENEMY.bishop){ENEMY.bishop.deck1={'망치 돌리기':2,'뼈 노리기':2,'끌어당기기':1,'뜯어지는 강타':1,'으스러트리기':1,'박 살':1,'뼈와 살의 해체학':1};
-    ENEMY.bishop.passives=(ENEMY.bishop.passives||[]).filter(p=>p[0]!=='디펜더'&&p[0]!=='장비');ENEMY.bishop.passives.push(['디펜더','받는 피해 -20% (제한됨) → -5%'],['장비','몸통 갑주: 추가 체력 800 (제한됨) → 450 · 무기 슬레지해머: 위력 +120 (제한됨) → +20']);}
+    ENEMY.bishop.passives=(ENEMY.bishop.passives||[]).filter(p=>p[0]!=='디펜더'&&p[0]!=='장비');ENEMY.bishop.passives.push(['디펜더','받는 피해 -20% (제한됨) → -5%'],['장비','몸통 갑주: 추가 체력 4000 (제한됨) → 2250 · 무기 슬레지해머: 위력 +120 (제한됨) → +20']);}
   /* 적의 파문 선고: 대상 패에서 가장 가격이 낮은 카드 1장 낙인, 중첩 불가 */
   excommunicate=function(){const C=S.C;if(C.brand.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)','e');return}
     const src=(C.hand.length?C.hand:C.draw.length?C.draw:C.disc).filter(c=>CARDS[c.id]);if(!src.length){clog('파문 선고: 낙인을 찍을 카드가 없다','e');return}

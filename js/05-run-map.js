@@ -1,10 +1,10 @@
 "use strict";
 /* ================= run ================= */
-/* 남는 재능: 특성을 고르고 남은 재능 1당 최대 체력 +10 — 성장 체력이 아니라 체력 식 밖에서 더함 */
+/* 남는 재능: 특성을 고르고 남은 재능 1당 최대 체력 +50 — 성장 체력이 아니라 체력 식 밖에서 더함 */
 const talentBonus=h=>Math.max(0,heroTalentLeft(h));
 function newRun(hero){
-  const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits),hp=hpAt(base1,1)+10*tb;
-  const run={mode:'human',act:1,fate:hero.fate||'pick',diff:hero.diff||'easy',lvl:1,exp:0,base1,hp,maxHp:hp,atk:hero.atk+tb,def:hero.def+tb,talentBonus:tb,acc:hero.acc,eva:hero.eva,traits:hero.traits.slice(),talent:hero.talent,
+  const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits),hp=hpAt(base1,1)+50*tb;
+  const run={hp5:1,mode:'human',act:1,fate:hero.fate||'pick',diff:hero.diff||'easy',lvl:1,exp:0,base1,hp,maxHp:hp,atk:hero.atk+tb,def:hero.def+tb,talentBonus:tb,acc:hero.acc,eva:hero.eva,traits:hero.traits.slice(),talent:hero.talent,
     gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],kills:0,turns:0,at:null,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
   for(const[id,n]of(hero.deck||START_DECK))for(let i=0;i<n;i++)if(CARDS[id])run.deck.push({uid:UID++,id});
   ensureGear(run);run.map=newMap(run);
@@ -25,6 +25,8 @@ function purgeDeleted(r){if(!r)return r;const okc=c=>c&&CARDS[c.id],LG={"g_lhood
 function heavySync(r){if(!r||r.mode!=='human')return;const n=pt('heavy')?Math.min(5,Math.floor((r.store||[]).length/10)):0,b0=r.heavyB||0,base=r.maxHp-b0,want=Math.round(base*.05*n),d=want-b0;if(!d)return;r.heavyB=want;r.maxHp=Math.max(1,r.maxHp+d);if(d>0)r.hp+=d;r.hp=Math.min(r.hp,r.maxHp)}
 function migrateRun(r){
   if(!r)return r;r.store=r.store||[];purgeDeleted(r);
+  /* 체력 5배 이전의 저장: 주인공 체력도 5배로 맞춤 */
+  if(r.mode==='human'&&!r.hp5&&!r.tutB&&!r.train){r.base1=(r.base1||0)*5;r.maxHp=Math.round((r.maxHp||0)*5);r.hp=Math.round((r.hp||0)*5);r.hp5=1}
   /* V2.38.81.22: 아랫지형 송출관 삭제 — 저장된 전투에서도 뺌 */
   if(r.at&&Array.isArray(r.at.enemies)){r.at.enemies=r.at.enemies.filter(e=>e&&e.key!=='sender');if(!r.at.enemies.length)r.at=null}
   /* V2.37.78.22: 삭제된 특성 튼튼함으로 오른 체력은 되돌림 */
@@ -56,8 +58,8 @@ const lvAB=L0=>{let s=0;for(let l=2;l<=L0;l++)s+=.4/Math.ceil((l-1)/50);return M
 const expNeed=L0=>Math.round(100*Math.pow(L0,1.5)*(1+.1*(zoneOf(L0+1)-1)));
 /* 누적 LvHP% — 도달한 레벨마다 1.3% × 구간 */
 function lvHpSum(L0){let s=0;for(let t=2;t<=L0;t++)s+=1.3*zoneOf(t);return s}
-/* 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 10 × (L − 1) */
-const hpAt=(base1,L0)=>Math.round(base1*(1+lvHpSum(L0)/100)+10*(L0-1));
+/* 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 50 × (L − 1) */
+const hpAt=(base1,L0)=>Math.round(base1*(1+lvHpSum(L0)/100)+50*(L0-1));
 function gainExp(n,lines){
   const r=S.run;if(r.mode!=='human'||n<=0)return;
   if(TUNE.cb.expCap>0){const cap=Math.round(expNeed(r.lvl)*TUNE.cb.expCap);if(n>cap)n=cap}
