@@ -249,7 +249,7 @@ function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle=
 /* 레벨 창 — 갱신도 · 킬 카운트 · 숙련도 · 카드별 사용 횟수 (상단 Lv를 누르면 열림) */
 function openLvPanel(){const r=S.run;if(!r||(S.tb&&!S.tb.paused))return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
   const need=lvNeed(r.lvl),exp=Math.floor(r.exp||0),pct=Math.min(100,Math.round(exp/need*100)),U=r.glUse||{};
-  const cls=[['검','ms'],['창','msP'],['둔기','msH']].filter(([,k])=>r[k]&&r[k].uses>0).map(([n,k])=>{const x=r[k],nx=typeof MS_STEP!=='undefined'&&x.step<4?MS_STEP[x.step]:null;return`<div><b>${n} 숙련도</b>카드 사용 ${x.uses}회 · 자세 ${Math.min(4,x.step)} / 4${nx?` · 다음 자세 ${nx}회`:''}</div>`}).join('');
+  const cls=[['검','ms'],['창','msP'],['둔기','msH']].filter(([,k])=>r[k]&&r[k].uses>0).map(([n,k])=>{const x=r[k],nx=typeof MS_STEP!=='undefined'&&x.step<4?MS_STEP[x.step]:null;return`<div><b>${n} 숙련도</b>카드 사용 ${x.uses}회 · 자세 ${Math.min(4,x.step)} / 4${nx?` · 다음 자세 ${nx}회`:x.step>=5?' · 합성 열림':' · 합성 25회'}</div>`}).join('');
   const ids=[...new Set([...(r.deck||[]),...(r.store||[])].map(c=>c.id).concat(Object.keys(U)))].filter(id=>CARDS[id]);
   const cap=id=>typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,ms=id=>CARDS[id].rar==='mastery';
   ids.sort((a,b)=>(ms(b)-ms(a))||((U[b]||0)/cap(b)-(U[a]||0)/cap(a))||CARDS[a].name.localeCompare(CARDS[b].name,'ko'));

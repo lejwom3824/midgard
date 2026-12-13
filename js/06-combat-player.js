@@ -236,7 +236,7 @@ async function playCardRaw(uid,o={}){
   if(U&&!C.over&&!C.dead&&r.hp>0&&C.E&&C.E.pendPhase&&C.phase==='player'){S.busy=false;await endTurn()}/* 순수유물주의자: 체력 0이면 즉시 턴 종료 후 회복 */
 }
 /* 숙련도: 레벨 1일 때만, 검 계열 사용 횟수를 합쳐서 셈 — 단계마다 별도의 공방렙 +1, 체력 값 +1% (히든 보너스, 알림 없음) */
-const MS_STEP=[5,10,15,20,25];/* 자세는 5회마다 · 합성은 단계가 아니라 카드마다 5회 */
+const MS_STEP=[5,10,15,20,25];/* 5 · 10 · 15 · 20회에 자세, 25회에 합성 */
 const STANCE=[{id:'ms_kendo2',k:'발도술',q:'목덜미를 세워 턱을 아래로 당겨 검을 뽑아낸다'},{id:'ms_kendo',k:'검도',q:'검을 비스듬히 하여 몸을 보호하게 검을 잡는다'},{id:'ms_flash',k:'일섬',q:'자세를 당장이라도 뛰쳐나갈수있게 다리에 힘을 준상태로 검을 역수로 쥔다'},{id:'ms_split',k:'갈라내기',q:'팔을 강하게 핀상태로 손잡이가 으스러질정도로 검을 강하게 잡는다'}];
 /* V2.43.97.32 숙련도는 무기 종류(검·창·둔기)마다 따로 쌓이고 같은 종류의 다른 무기로 바꿔도 이어짐 · 합성은 한 번 열리면 무기를 바꿔도 열려 있음 */
 const SP_STANCE=[{id:'sp_push',k:'밀어내기',q:''},{id:'sp_first',k:'선제격',q:''},{id:'sp_focus',k:'일점집중',q:''},{id:'sp_swirl',k:'휘감기',q:''}];
@@ -247,9 +247,8 @@ const MS_CLS={'검':{key:'ms',st:()=>STANCE,fz:'갈라내기×3은 해체 검식
 const msOf=(r,cls='검')=>{const k=MS_CLS[cls].key;return r[k]||(r[k]={uses:0,step:0,got:[],stance:null})};
 const msCls=d=>{const w=S.run&&WCLS[S.run.weapon];if(!w)return null;if(w==='검'&&d.sword)return'검';if(w==='창'&&(d.spear||(CARD_WPN[d.id]||[]).includes('창')))return'창';if(w==='둔기'&&d.hammer)return'둔기';return null};
 async function masteryUse(cls,id){const r=S.run;if(!cls||r.mode!=='human')return;if(r.tutB||r.train)return;const m=msOf(r,cls);m.uses+=1;
-  while(m.step<4&&m.uses>=MS_STEP[m.step]){m.step++;save();
-    await sitTry('1-7');await stanceWindow(m.step,cls);if(S.C&&!S.C.over)renderCombat()}
-  if(id&&FUSE[id]&&!fusionOpen0()&&((r.glUse||{})[id]||0)>=FUSE_NEED){r.fuseSeen=r.fuseSeen||{};if(!r.fuseSeen[id]){const first=!Object.keys(r.fuseSeen).length;r.fuseSeen[id]=1;save();if(first)await sitTry('1-8');await fuseOpenWindow(cls,id);if(S.C&&!S.C.over)renderCombat()}}}
+  while(m.step<5&&m.uses>=MS_STEP[m.step]){m.step++;save();
+    if(m.step<=4){await sitTry('1-7');await stanceWindow(m.step,cls)}else{const first=!fusionOpen0();r.fuseOpen=1;save();if(first)await sitTry('1-8');await fuseOpenWindow(cls)}if(S.C&&!S.C.over)renderCombat()}}
 /* V2.32.64.15: 자세를 고르면 그 자세 카드 3장이 덱에 새로 추가되고, 이전 자세 카드는 덱에 그대로 남음 */
 function swapStance(id,cls='검'){const r=S.run,m=msOf(r,cls),C=S.C;
   for(let i=0;i<3;i++){const c={uid:UID++,id};r.deck.push(c);if(C&&!C.over)C.disc.push({uid:c.uid,id})}
@@ -257,11 +256,11 @@ function swapStance(id,cls='검'){const r=S.run,m=msOf(r,cls),C=S.C;
 function stanceWindow(step,cls='검'){const r=S.run,m=msOf(r,cls),box=$('#modal'),L=MS_CLS[cls].st();return new Promise(res=>{box.hidden=false;S.modalLock=true;$('#tut').hidden=true;
   const tag=o=>m.stance===o.id?'사용 중':m.got.includes(o.id)?'이전에 선택함':'';
   const done=()=>{S.modalLock=false;closeModal();tutEvent('stance');res()};
-  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${cls} 숙련도 ${step}단계</div><div class="ptitle">뭔가 새로운 자세가 떠올랐다...</div>${step===1?`<div class="psub">${cls} 카드를 5회 쓸 때마다 한 단계씩 오릅니다. 단계가 오르면 네 자세 중 하나를 고릅니다. 고른 자세의 카드 3장이 덱에 새로 들어오고, 쓰던 카드는 그대로 남습니다. 한 번 고른 자세는 다시 고를 수 없습니다. 숙련도 카드는 주황색으로 빛납니다.</div>`:''}</div>
+  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${cls} 숙련도 ${step}단계</div><div class="ptitle">뭔가 새로운 자세가 떠올랐다...</div>${step===1?`<div class="psub">${cls} 카드를 5회 쓸 때마다 한 단계씩 오릅니다. 다섯째 단계(25회)에는 합성이 열립니다. 단계가 오르면 네 자세 중 하나를 고릅니다. 고른 자세의 카드 3장이 덱에 새로 들어오고, 쓰던 카드는 그대로 남습니다. 한 번 고른 자세는 다시 고를 수 없습니다. 숙련도 카드는 주황색으로 빛납니다.</div>`:''}</div>
     <div class="st-cross">${L.map(o=>{const t=tag(o),c=CARDS[o.id];return`<button class="st-opt" data-st="${o.id}" ${t?'disabled':''}><b>${o.k}</b>${o.q?`<span class="st-q">${o.q}</span>`:''}<span class="st-c">불씨 ${c.cost} · ${c.text.replace(/\n/g,', ')}</span>${t?`<em>${t}</em>`:''}</button>`}).join('')}<div class="st-hub">${step}단계</div></div></div>`;
   box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{swapStance(b.dataset.st,cls);done()})})}
 function fuseOpenWindow(cls='검',id){const box=$('#modal');return new Promise(res=>{box.hidden=false;S.modalLock=true;
-  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${id?`${CARDS[id].name} ${FUSE_NEED}회`:cls+' 숙련도'}</div><div class="ptitle">합성</div></div><div class="ptext">${id?`「${CARDS[id].name}」 3장이 패에 모이면 「${CARDS[FUSE[id].into].name}」 1장이 됩니다.`:`같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다. ${MS_CLS[cls].fz}입니다.`}<br>쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠지고, 합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="fzOk">확인</button></div></div>`;
+  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${cls} 숙련도 5단계</div><div class="ptitle">합성</div></div><div class="ptext">같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다. ${MS_CLS[cls].fz}입니다.<br>쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠지고, 합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="fzOk">확인</button></div></div>`;
   $('#fzOk').onclick=()=>{S.modalLock=false;closeModal();res()}})}
 /* 일반 몹이 쓰는 같은 카드를 10번 보면 그 카드를 훔침 — 정예·보스 제외, 공격·방어 행동만 */
 

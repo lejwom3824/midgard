@@ -93,9 +93,8 @@ const FUSE={hm_spin:{n:3,into:'hf_spin'},hm_lift:{n:3,into:'hf_big'},hm_throw:{n
 /* 연속절단: 코스트 1 + 합성 뒤 패에 남는 다른 카드 수 */
 const fuseCost=into=>into==='f_yeon'?1+Math.max(0,S.C.hand.length-3):(CARDS[into].cost||0);
 const fusionOpen0=()=>!!(S.run&&(S.run.fuseOpen||['ms','msP','msH'].some(k=>S.run[k]&&S.run[k].step>=5)));
-/* 합성: 숙련도 카드를 5번 쓰면 그 카드의 합성이 열림 (카드마다 따로) */
-const FUSE_NEED=5;
-const fuseOk=id=>!!(S.run&&FUSE[id]&&(S.run.train||fusionOpen0()||((S.run.glUse||{})[id]||0)>=FUSE_NEED));
+/* 합성: 무기 카드 25회(다섯째 단계)에 한꺼번에 열림 */
+const fuseOk=id=>!!(S.run&&FUSE[id]&&(S.run.train||fusionOpen0()));
 const fusionOpen=()=>!!(S.run&&Object.keys(FUSE).some(fuseOk));
 function handStacks(){const C=S.C,m=new Map();for(const c of C.hand){const k=stackKey(c);if(!m.has(k))m.set(k,[]);m.get(k).push(c)}
   const out=[];for(const[key,cards]of m){const f=S.screen==='combat'&&fuseOk(cards[0].id)&&FUSE[cards[0].id];
