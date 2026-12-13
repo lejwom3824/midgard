@@ -56,8 +56,8 @@ const zoneOf=lv=>Math.max(1,Math.ceil(lv/10));
 /* 레벨로 얻는 공방렙: 레벨이 오를 때마다 0.4 ÷ 구간 (구간: 50레벨마다 +1), 소수점 누적 후 버림 */
 const lvAB=L0=>{let s=0;for(let l=2;l<=L0;l++)s+=.4/Math.ceil((l-1)/50);return Math.floor(s+1e-9)};
 const expNeed=L0=>Math.round(100*Math.pow(L0,1.5)*(1+.1*(zoneOf(L0+1)-1)));
-/* 누적 LvHP% — 도달한 레벨마다 1.3% × 구간 */
-function lvHpSum(L0){let s=0;for(let t=2;t<=L0;t++)s+=1.3*zoneOf(t);return s}
+/* 누적 LvHP% — 도달한 레벨마다 1.5% × 구간 (10레벨마다 +1.5%) */
+function lvHpSum(L0){let s=0;for(let t=2;t<=L0;t++)s+=1.5*zoneOf(t);return s}
 /* 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 50 × (L − 1) */
 const hpAt=(base1,L0)=>Math.round(base1*(1+lvHpSum(L0)/100)+50*(L0-1));
 function gainExp(n,lines){
