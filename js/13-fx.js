@@ -115,13 +115,15 @@ const CUT={
   kendo2:{p:[[-160,-110],[160,110]],dur:90,w:.7,col:'#fff3d6'}
 };
 const cutKind=id=>CUT_SWORD[id]||'cut';
+const CUT_OWN=new Set(['ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi']);
 /* 카드가 눕혀져 적을 베고 지나감 — 적을 지나는 순간에 돌아와 타격이 들어감 */
 async function cardCut(hit){
   const C=S.C;if(!C||!C.fxCard||S.screen!=='combat')return null;
   /* 궁극기는 궁극기 연출(ultDash)이 곧 공격 모션 — 무기 모션을 또 붙이지 않고 바로 타격 (소유자 12월 11일) */
   if(C.ultCut){const res=spRes(C.fxCard);if(!hit)dodgeAnim();return res}
   if(SPX[C.fxCard])return SPX[C.fxCard](hit);/* 고유 카드 연출 (21-ult.js) */
-  if(typeof wpnCut==='function')return wpnCut(hit);/* 무기별 기본 연출 (33-hammer.js) — 아래는 그 파일이 없을 때만 */
+  /* 카드 고유의 베기 모션(일섬 · 갈라내기 · 검도 · 발도술 · 피륙)은 그대로 보여 줌 — 나머지는 무기별 기본 연출 (33-hammer.js) */
+  if(typeof wpnCut==='function'&&!CUT_OWN.has(C.fxCard))return wpnCut(hit);
   const id=C.fxCard,kind=cutKind(id),K=CUT[kind],n=C.fxN||0;C.fxN=n+1;
   const o=L[S.orient],cx=o.ex,cy=o.efeet-o.eh*.55,sc=S.orient==='port'?.82:1;
   let P=K.p.map(q=>[q[0]*sc,q[1]*sc]);
