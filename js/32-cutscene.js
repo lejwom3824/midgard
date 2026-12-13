@@ -75,7 +75,9 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
   L.innerHTML='<div class="cut-art"></div><div class="cut-st"></div><div class="cut-shade"></div><div class="cut-mono"></div><div class="cut-bar t"></div><div class="cut-bar b"></div><div class="cut-sub" hidden><div class="cut-who"></div><div class="cut-line"></div></div><div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';
   stage.appendChild(L);requestAnimationFrame(()=>L.classList.add('on'));
   const art=L.querySelector('.cut-art'),stE=L.querySelector('.cut-st'),mono=L.querySelector('.cut-mono'),sub=L.querySelector('.cut-sub'),who=L.querySelector('.cut-who'),line=L.querySelector('.cut-line'),hist=[];
-  let i=-1,timer=null,full='',shown=0,ended=false,paused=false;const steps=sc.steps.slice();/* 선택지가 고른 가지의 컷을 끼워 넣으므로 복사본으로 */
+  let i=-1,timer=null,full='',shown=0,ended=false,paused=false;
+  /* 한 글자씩: 줄 전체를 투명하게 먼저 깔고 앞부분만 보이게 — 가운데 정렬이어도 글자가 밀리지 않음 (소유자 12월 14일) */
+  const draw=n=>{const a=document.createElement('span'),b=document.createElement('span');a.textContent=full.slice(0,n);b.textContent=full.slice(n);b.style.visibility='hidden';line.replaceChildren(a,b)};const steps=sc.steps.slice();/* 선택지가 고른 가지의 컷을 끼워 넣으므로 복사본으로 */
   const end=()=>{if(ended)return;ended=true;clearInterval(timer);L.classList.remove('on');setTimeout(()=>{L.remove();if(done)done()},380)};
   const show=()=>{const st=steps[i];if(st.choice)return ask(st);shown=performance.now();if(art.dataset.a!==st.art){art.innerHTML=SC_ART[st.art]||'';art.dataset.a=st.art}art.classList.toggle('dim',!!st.dim);
     {const src=st.st&&typeof ENEMY_IMG!=='undefined'?ENEMY_IMG[st.st]:'';const key=src?src+(st.sil?'s':'')+(st.stpos||''):'';
@@ -83,11 +85,11 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
     mono.classList.remove('on');if(st.mono){mono.textContent=st.mono;hist.push(['',st.mono]);requestAnimationFrame(()=>mono.classList.add('on'))}clearInterval(timer);timer=null;line.className='cut-line';
     if(st.text){sub.hidden=false;who.textContent=st.who||'';who.hidden=!st.who;hist.push([st.who||'',st.text]);full=st.text;
       if(st.punch){line.textContent=full;const wide=line.offsetWidth*1.2>L.clientWidth*.8;void line.offsetWidth;line.classList.add(wide?'shake':'punch')}
-      line.textContent='';let n=0;const per=Math.max(1,Math.ceil(full.length/46));/* 26ms × 46 ≈ 1.2초 안에 다 찍힘 */
-      timer=setInterval(()=>{if(paused)return;n+=per;line.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timer);timer=null}},26)}
+      draw(0);let n=0;const per=Math.max(1,Math.ceil(full.length/46));/* 26ms × 46 ≈ 1.2초 안에 다 찍힘 */
+      timer=setInterval(()=>{if(paused)return;n+=per;draw(n);if(n>=full.length){clearInterval(timer);timer=null}},26)}
     else sub.hidden=true;
     if(st.snd)cutBeep(st.snd)};
-  const next=()=>{if(ended||paused)return;if(timer){clearInterval(timer);timer=null;line.textContent=full;return}
+  const next=()=>{if(ended||paused)return;if(timer){clearInterval(timer);timer=null;draw(full.length);return}
     if(i>=0&&!steps[i].text&&!steps[i].mono&&performance.now()-shown<600)return;/* 대사 없는 컷은 최소 0.6초 */
     if(i<steps.length-1){i++;show()}else end()};
   const over=(html,bind)=>{paused=true;const o=document.createElement('div');o.className='cut-over';o.innerHTML=html;o.addEventListener('click',e=>e.stopPropagation());L.appendChild(o);const close=()=>{o.remove();paused=false};bind(o,close)};
