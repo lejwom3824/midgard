@@ -56,8 +56,8 @@ const CARDS={
   h_bone:{name:'뼈 노리기',hammer:1,cost:0,type:'skill',rar:'common',text:'이번 턴 다음 둔기 공격 적중 시 골절',flavor:''},
   h_pull:{name:'끌어당기기',hammer:1,cost:1,type:'skill',rar:'adv',text:'대상 남은 거리 -2',flavor:''},
   /* 노르드교 무기 전용 — 공격 */
-  n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',nord:1,d:[A(30,50)],text:'공격 30~50\n약점 노출 대상에게 이번 턴 카드를 쓸 때마다 추가타 15~25, 최대 3회',flavor:''},
-  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n약점 노출 대상에게 데미지 +25%',flavor:''},
+  n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',nord:1,d:[A(30,50)],text:'공격 30~50\n드러남 대상에게 이번 턴 카드를 쓸 때마다 추가타 15~25, 최대 3회',flavor:''},
+  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 데미지 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'adv',nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* 검 숙련도 — 자세 */
   ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 관련 카드\n치명타 시 드로우 +1',flavor:''},
@@ -93,7 +93,7 @@ const CARDS={
   gasp:{name:'숨 몰아쉬기',cost:0,type:'skill',rar:'start',gainE:1,text:'불씨 1\n1장 버림',flavor:''},
   e_strike:{name:'강타',cost:1,type:'atk',rar:'common',d:[A(60,80)],text:'공격 60~80',flavor:''},
   e_rush:{name:'돌격',cost:3,type:'atk',rar:'adv',d:[A(220,350)],text:'공격 220~350\n적중 시 1턴간 상대 회피 -20%',flavor:''},
-  n_check:{name:'약점 확인',cost:1,type:'atk',rar:'common',nord:1,d:[A(25,45)],text:'공격 25~45\n적중 시 약점 노출',flavor:''},
+  n_check:{name:'약점 확인',cost:1,type:'atk',rar:'common',nord:1,d:[A(25,45)],text:'공격 25~45\n적중 시 드러남',flavor:''},
   n_twin:{name:'양손베기',cost:2,type:'atk',rar:'adv',nord:1,d:[A(40,60),A(40,60)],text:'공격 40~60 × 2\n둘 다 적중하면 표식 +1',flavor:''},
   sw_guard:{name:'검 들어 막기',cost:2,type:'def',rar:'common',d:[D(50,100)],text:'방어 50~100',flavor:''},
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅲ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가\n재사용까지 2턴`},flavor:''},

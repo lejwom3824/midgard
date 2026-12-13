@@ -48,7 +48,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   const pct=Math.max(0,Math.min(100,f.hp/Math.max(1,f.maxHp)*100));
   const ticks=[];if((d.passives||[]).some(p=>p[0]==='점조직'))ticks.push([50,'도망']);if(f.boss&&(f.phase||1)===1)ticks.push([40,'2페이즈']);
   /* 패시브: 비스듬한 이름표 + 그 아래 설명, 설명 속 키워드는 색으로 */
-  const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|약점 노출|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
+  const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|드러남|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div class="fpp" data-pas="${n}"><b>${n}</b><p>${kw(t)}</p></div>`),...(f.traits||[]).map(t=>`<div class="fpp"><b>${t}</b><p>${kw(TRAITS[t]?TRAITS[t].text:'')}</p></div>`)];
   let nx=null;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0)nx=f.hand[k]}}catch(e){}
   const mk=n=>f.ultArmed===n?'ul':n===nx?'nx':'';
@@ -123,7 +123,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.wkF)chips.push(kwChip('weak',E.wkF,`약화 ${E.wkF} · 위력 -${E.wkF}`));
   if(eFracOn(E))chips.push(kwChip('fracture',E.fracEnd-C.turn+1,`골절 · 턴 시작 불씨 -1`));
   if(E.brandN&&E.brandN.length)chips.push(`<span class="chip bad">낙인 · ${E.brandN.join(', ')}</span>`);
-  if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','약점 노출'));
+  if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','드러남'));
   if(E.delay||(E.delayQ||[]).some(x=>x>0)){const q=(E.delayQ||[]).reduce((a,b)=>a+b,0);chips.push(`<span class="chip" title="유예 ${E.delay||0} · 예약 ${q} · 시한 기폭으로 터뜨림">유예 ${E.delay||0}${q?'+'+q:''}</span>`)}
   if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
   if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);

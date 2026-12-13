@@ -197,7 +197,7 @@ const MID_CARD={
     '기습':{k:'atk',d:[A(20,70)],cost:1,vuln:1},
     '몸 낮추기':{k:'def',d:[D(10,20)],cost:1,desc:'회피 10',fx:async()=>{const E=S.C.E;E.evaB=(E.evaB||0)+10;clog(`${E.name}: 회피 +10`,'e')}},
     '검 들어 막기':{k:'def',d:[D(50,100)],cost:2},
-    '약점 확인':{k:'atk',d:[A(25,45)],cost:1,neg:1,desc:'적중 시 약점 노출',fx:async hit=>{if(!hit)return;const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('player','약점 노출','info');clog('약점 확인: 약점 노출','e')}},
+    '약점 확인':{k:'atk',d:[A(25,45)],cost:1,neg:1,desc:'적중 시 드러남',fx:async hit=>{if(!hit)return;const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('player','드러남','info');clog('약점 확인: 드러남','e')}},
     '양손베기':{k:'atk',d:[A(40,60),A(40,60)],cost:2,neg:1,desc:'2번 공격, 둘 다 적중하면 표식 +1',fx:async()=>{const C=S.C,E=C.E,m=C.mk;if((E.hitN||0)<2)return;if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('player',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`,'e')}},
   });
   for(const k of ['말뿐인 저주','무리한 돌격','뜯어지는 강타'])if(ACT[k])ACT[k].cost=2;

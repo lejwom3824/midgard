@@ -175,7 +175,7 @@ function renderPlayer(){
   if(C.parryN)chips.push(stChip('parry',C.parryN,`흘려 베기 · 반격 ${C.parryN}`));
   if(r.ults&&r.ults.includes('u_purge')&&C.pPurge)chips.push(stChip('purge',`${Math.min(3,C.pPurge)}/3`,`처단 ${Math.min(3,C.pPurge)}/3`,'brass'));
   if(C.mk&&C.mk.lv)chips.push(kwMark('me',C.mk.lv,`표식${ROMAN[C.mk.lv]} · 받는 데미지 +${C.mk.lv*10}%${C.mk.lock>=C.turn?' · 유지':''}`));
-  if(expoOn())chips.push(kwChip('expose','','약점 노출'));
+  if(expoOn())chips.push(kwChip('expose','','드러남'));
   if(fracOn())chips.push(kwChip('fracture',C.fracEnd-C.turn+(C.turn>C.fracS?1:0),`골절 · 턴 시작 불씨 -1 (${C.fracEnd-C.turn+(C.turn>C.fracS?1:0)}턴)`));
   if(S.run.flags&&S.run.flags.heresy&&(S.run.act||1)===1)chips.push(stChip('heresy','','이단 표식','bad'));
   if(C.pVuln)chips.push(kwChip('vuln',C.pVuln,`취약 ${C.pVuln}`));

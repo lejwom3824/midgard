@@ -85,11 +85,11 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;C.burstT=C.turn;if(!E.hand)f
   if(!n)clog(`${E.name}: 남은 불씨로 낼 수 있는 카드가 없다`,'e');
   renderCombat()}
 
-/* ===== 1장 키워드 (V2.32.58.14) — 표식·약점 노출·골절·약화·낙인 ===== */
+/* ===== 1장 키워드 (V2.32.58.14) — 표식·드러남·골절·약화·낙인 ===== */
 const ROMAN=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
 const expoOn=()=>{const C=S.C;return!!(C&&C.mk&&C.mk.lv>0&&C.mk.expT===C.turn)};
 const fracOn=()=>{const C=S.C;return!!(C&&C.fracEnd!=null&&C.turn<=C.fracEnd)};
-function markHit(){const C=S.C,m=C.mk;if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('player','약점 노출','info');clog('표식이 붙은 턴에 다시 맞음 → 약점 노출','e')}m.hitT=C.turn}
+function markHit(){const C=S.C,m=C.mk;if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('player','드러남','info');clog('표식이 붙은 턴에 다시 맞음 → 드러남','e')}m.hitT=C.turn}
 function forceMark(){const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn;fxAt('player','표식Ⅰ','info');clog('표식 강제 부여: 이번 턴부터 표식Ⅰ','e')}else{m.lv=Math.min(5,m.lv+2);fxAt('player',`표식${ROMAN[m.lv]}`,'info');clog(`표식 강제 부여: 표식 +2 → 표식${ROMAN[m.lv]}`,'e')}}
 function markTick(){const C=S.C,m=C.mk,P=C.turn-1;if(!m)return;
   if(m.lv<=0){if(m.hitT===P&&liveFoes().some(f=>f.nord)){m.lv=1;m.setT=C.turn;clog('표식Ⅰ이 붙었다','e')}return}
@@ -99,7 +99,7 @@ function markTick(){const C=S.C,m=C.mk,P=C.turn-1;if(!m)return;
 const pmkOf=E=>E.pmk||(E.pmk={lv:0,setT:-9,expT:-9,hitT:-9,lock:-9});
 const pExpo=E=>{const C=S.C;return!!(C&&E&&E.pmk&&E.pmk.lv>0&&E.pmk.expT===C.turn)};
 const pMarkMul=E=>E&&E.pmk&&E.pmk.lv?1+.1*E.pmk.lv:1;
-function pMarkHit(E){const C=S.C;if(!E||C.phase!=='player')return;const m=pmkOf(E);if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('enemy','약점 노출','info');clog(`${E.name}: 표식이 붙은 턴에 다시 맞음 → 약점 노출`)}m.hitT=C.turn}
+function pMarkHit(E){const C=S.C;if(!E||C.phase!=='player')return;const m=pmkOf(E);if(m.lv>0&&m.expT!==C.turn){m.expT=C.turn;fxAt('enemy','드러남','info');clog(`${E.name}: 표식이 붙은 턴에 다시 맞음 → 드러남`)}m.hitT=C.turn}
 function pForceMark(E){const C=S.C,m=pmkOf(E);if(m.lv<=0){m.lv=1;m.setT=C.turn;markChime(1);fxAt('enemy','표식Ⅰ','info');clog(`표식 강제 부여: ${E.name}에게 이번 턴부터 표식Ⅰ`)}else{m.lv=Math.min(5,m.lv+2);fxAt('enemy',`표식${ROMAN[m.lv]}`,'info');clog(`표식 강제 부여: 표식 +2 → 표식${ROMAN[m.lv]}`)}}
 function pMarkTick(){const C=S.C,P=C.turn-1;if(!nordW())return;let up=0;for(const E of liveFoes()){const m=pmkOf(E);
   if(m.lv<=0){if(m.hitT===P){m.lv=1;m.setT=C.turn;up=Math.max(up,1);clog(`${E.name}에게 표식Ⅰ이 붙었다`)}continue}
@@ -224,10 +224,10 @@ async function enemyStrike(die,o={}){
     const f=formula(v,E.revenge+(E.actFlat||0),E.atk,eTraits().concat(xt),pDefR(),{x:has(E,'무모함')&&E.firstAtk?2:1});const gx=gm&&o.gim!=='read'?gm.m():gm?1.5:1;dmg=Math.round(clerkClamp(f.fin*(E.dmgMul||1),E)*gx);txt=`${gm?`[${gm.n} ${gm.ok()?'성공':'실패'} ×${gx}] `:''}${E.dmgMul&&E.dmgMul!==1?`[×${E.dmgMul}] `:''}카드 위력 ${v}: ${f.text}`}
   if(!o.mercy&&gs('lateGuard')&&C.turn>=3)dmg=Math.round(dmg*.8);
   if(!o.mercy){let M=1;const tg=[];
-    if(o.expo&&expoOn()){M*=1+o.expo;tg.push(`약점 노출 +${o.expo*100}%`)}
+    if(o.expo&&expoOn()){M*=1+o.expo;tg.push(`드러남 +${o.expo*100}%`)}
     if(o.fracX&&fracOn()){M*=1+o.fracX;tg.push(`골절 +${o.fracX*100}%`)}
     if(o.purge){/* 노르드교·이단 표식이면 위력 × 10, 방어도가 있으면 −90% (곱연산) */const m2=(her||nordW()?10:1)*(C.block>0?.1:1);if(m2!==1){M*=m2;tg.push(`처단 ×${+m2.toFixed(2)}`)}}
-    if(expoOn()){M*=1.25;tg.push('약점 노출 +25%')}/* 약점 노출: 받는 피해량 +25% */
+    if(expoOn()){M*=1.25;tg.push('드러남 +25%')}/* 드러남: 받는 피해량 +25% */
     if(M!==1){dmg=Math.round(dmg*M);txt=`[${tg.join(' · ')}] `+txt}
     {const k=typeof diffTake==='function'?diffTake():1;if(k!==1){dmg=Math.round(dmg*k);txt=`[난이도 받는 피해 ×${k}] `+txt}}
     /* 방어도가 있으면 받는 데미지 −30% (나와 적 모두 · 파쇄는 제외) */

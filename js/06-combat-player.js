@@ -184,7 +184,7 @@ async function playCardRaw(uid,o={}){
       case'ornament':C.discount=true;break;
       case'temper':C.temper=1;break;
       case'ms_kendo2':C.keepAp=(C.keepAp||0)+1;break;
-      case'n_check':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('enemy','약점 노출','info');clog(`약점 확인: ${C.E.name} 약점 노출`)}break;
+      case'n_check':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('enemy','드러남','info');clog(`약점 확인: ${C.E.name} 드러남`)}break;
       case'n_twin':if((C.cardHits||0)>=2&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('enemy',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`)}break;
       case'e_curse':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+1);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`말뿐인 저주: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
       case'e_rend':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+2);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`뜯어지는 강타: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
@@ -313,7 +313,7 @@ async function pStrike(die,o={}){
   const tf=tutForce(),r0=o.r0!=null?o.r0:rollDie(die,true),gp=gapP(o.atk!=null?o.atk:pAtk(),E.def),sw=(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow()+pLvOnce(o),v0=o.nul?0:Math.max(0,r0+gp+sw),v=Math.round(v0*atkScale()*(o.scale||1));
   const vs=(o.nul?`${r0}→0 [무효]`:`${r0}${C.pStr?` + 위력 ${C.pStr}`:''}${C.pWkF?` − 약화 ${C.pWkF}`:''}${C.rage?` − 노여움 ${C.rage*10}`:''}${trPow()?` + 특성 ${trPow()}`:''}`)+(v!==v0&&!o.nul?` → ${v}`:'');
   const ch=o.sure?100:pHit(E,o.accAdd),roll=ri(1,100),lb=o.label||'공격';
-  const lz=leechOn(),hit=tf?tf.hit:r.tutB&&S.tbN<2?true:roll<=ch,crit=hit&&!o.nul&&!tf&&!r.tutB&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*(pExpo(E)?1.25:1)/* 약점 노출 +25% */*(E.block>0&&!o.pierce?.7:1)*(typeof diffDeal==='function'?diffDeal():1)*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
+  const lz=leechOn(),hit=tf?tf.hit:r.tutB&&S.tbN<2?true:roll<=ch,crit=hit&&!o.nul&&!tf&&!r.tutB&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*(pExpo(E)?1.25:1)/* 드러남 +25% */*(E.block>0&&!o.pierce?.7:1)*(typeof diffDeal==='function'?diffDeal():1)*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
   if(!C.yeonFast&&!o.quick){const rg=pDieRange(die);await diceFocus({lb:`${lb} 주사위 → ${E.name}`,a:rg[0],b:rg[1],r0,pow:v,hit,ch:E.key==='connector'?'???':ch,dmg:loss,bl})}
   if(C.over)return false;
   const CK=o.quick?null:await cardCut(hit),hp0=E.hp/Math.max(1,E.maxHp);if(C.over)return false;
