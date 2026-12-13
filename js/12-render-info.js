@@ -47,7 +47,9 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   const tier=({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||'';
   const pct=Math.max(0,Math.min(100,f.hp/Math.max(1,f.maxHp)*100));
   const ticks=[];if((d.passives||[]).some(p=>p[0]==='점조직'))ticks.push([50,'도망']);if(f.boss&&(f.phase||1)===1)ticks.push([40,'2페이즈']);
-  const pas=[...(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`),...(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`)];
+  /* 패시브: 비스듬한 이름표 + 그 아래 설명, 설명 속 키워드는 색으로 */
+  const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|약점 노출|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
+  const pas=[...(d.passives||[]).map(([n,t])=>`<div class="fpp" data-pas="${n}"><b>${n}</b><p>${kw(t)}</p></div>`),...(f.traits||[]).map(t=>`<div class="fpp"><b>${t}</b><p>${kw(TRAITS[t]?TRAITS[t].text:'')}</p></div>`)];
   let nx=null;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0)nx=f.hand[k]}}catch(e){}
   const mk=n=>f.ultArmed===n?'ul':n===nx?'nx':'';
   let body='';
@@ -56,7 +58,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
     const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
     body=`<div class="fpdeck">${L.map(n=>foeMini(n,f,cnt[n],mk(n)).replace('class="fpm',`class="fpm${(f.hand||[]).includes(n)?'':' dim'}`)).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
   else if(tab==='hand')body=`<div class="fpdeck fphand" data-st="hand">${(f.hand||[]).map(n=>foeMini(n,f,1,mk(n))).join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 오른쪽 카드부터 냅니다</div>`;
-  else body=`<div class="plist fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stRows(stBox,first)}`;
+  else body=`<div class="fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stBox&&stBox.querySelector('.chip')?`<div class="fpst"><div class="fpsth">걸린 상태</div>${stRows(stBox,first)}</div>`:''}`;
   const gap=lvGap(f),hit=pHit(f),db=Math.round(distB(f));
   const tabs=f.noAct?'':`<div class="fp-tabs"><button class="${tab==='sum'?'on':''}" data-tab="sum">요약</button><button class="${tab==='hand'?'on':''}" data-tab="hand">패</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>`;
   const chips=stBox?[...stBox.querySelectorAll('.chip')].map(x=>`<span class="fpc">${chipText(x)}</span>`).join(''):'';

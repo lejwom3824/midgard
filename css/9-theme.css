@@ -206,3 +206,16 @@
 .port #modal.side.fleft{align-items:flex-end;justify-content:center;background:linear-gradient(0deg,#000b,#0004)!important}
 .port #modal.side.fleft>.foep{width:94%;margin:0 0 2%;max-height:62%}
 #stage.port .foep .fpnm{font-size:44px}#stage.port .foep .fpfoot b{font-size:28px}#stage.port .foep .fpfoot span{font-size:18px}
+
+/* 적 상태창 패시브: 비스듬한 이름표 · 아래 설명 · 키워드 색 */
+.foep .fppas{display:flex;flex-direction:column;gap:22px;padding:4px 4px 0}
+.foep .fpp b{position:relative;display:inline-block;font-size:18px;font-weight:800;color:#2a1d10;padding:4px 44px 4px 14px;
+  background:linear-gradient(100deg,#d9b98a 0,#c9a26a calc(100% - 38px),transparent calc(100% - 38px)),repeating-linear-gradient(115deg,#c9a26a 0 4px,transparent 4px 8px);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%);box-shadow:inset 0 -2px 0 #0003}
+.foep .fpp p{margin:10px 0 0 2px;font-size:17px;line-height:1.6;color:#e9dfc8;word-break:keep-all}
+.foep .fpp p em{font-style:normal;font-weight:700;color:#ff7a5a;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ff7a5a88}
+.foep .fpp.pasflash b{animation:pasFlash .5s ease-in-out 3}
+@keyframes pasFlash{50%{filter:brightness(1.6) drop-shadow(0 0 8px #ffd36a)}}
+.foep .fpst{margin-top:26px;border-top:1px solid #3b434d;padding-top:14px}
+.foep .fpsth{font-size:13px;color:#8e8370;margin-bottom:4px;letter-spacing:1px}
+#stage.port .foep .fpp b{font-size:24px}#stage.port .foep .fpp p{font-size:22px}
