@@ -359,7 +359,7 @@ const GUIDES={
     {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 불씨와는 다른 자원입니다.','어느 난이도든 10~20으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
     {where:'climbPrep',t:'특성 고르기',hl:'tlist',x:['긍정적인 특성을 고르면 적힌 숫자만큼 재능을 씁니다. 부정적인 특성을 고르면 재능을 돌려받습니다.','같은 특성은 두 번 고를 수 없고, 서로 반대인 특성은 같이 고를 수 없습니다. 한 번 더 누르면 빠집니다.','남은 재능이 0 이상이어야 오를 수 있습니다.']},
     {where:'climbPrep',t:'남는 재능',hl:'stat',x:['특성을 고르고 남은 재능은 버려지지 않습니다.','남은 재능 1당 최대 체력 +10이 붙습니다.','스탯표에는 남은 재능 보너스가 들어간 값이 보입니다.']},
-    {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','어려움부터는 특성이 무작위로 고정되어 고를 수 없습니다. 특성이 없을 수도, 부정적인 특성만 붙을 수도 있습니다.','시작 덱 10장은 아래에서 고르거나 새로 만들 수 있습니다.']}]},
+    {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','매우 어려움은 운명 개척만 고를 수 있습니다. 특성이 무작위로 정해지고, 특성이 없을 수도 부정적인 특성만 있을 수도 있습니다.','시작 덱 10장은 아래에서 고르거나 새로 만들 수 있습니다.']}]},
 };
 const gStep=g=>{try{const v=localStorage.getItem(g.key);return v==null?0:v==='done'?-1:+v||0}catch(e){return -1}};
 const gSet=(g,v)=>{try{localStorage.setItem(g.key,String(v))}catch(e){}};
@@ -388,7 +388,7 @@ function showClimbPrep(){
   const sc=openScreen(`<div class="aprep cprep" id="cprep">
     <div class="ap-top"><button class="btn-ghost back" id="pBack">처음으로</button><div><div class="ptitle">세계수 등반</div><div class="psub">1장 미드가르드 · 일반인으로 시작한다</div></div>
       <div class="diffbar" role="group" aria-label="난이도">${Object.entries(CDIFF).map(([k,v])=>`<button class="dbtn${k===(h.diff||'easy')?' on':''}" data-diff="${k}" aria-pressed="${k===(h.diff||'easy')}"><b>${v.n}</b><i>재능 ${v.tal[0]===v.tal[1]?v.tal[0]:`${v.tal[0]}~${v.tal[1]}`}<br>받는 피해 ×${v.dt} · 가하는 피해 ×${v.df}</i></button>`).join('')}</div></div>
-    <div class="diffbar fatebar" role="group" aria-label="운명">${[['pick','직접 정하는 운명','재능을 소모해 특성을 직접 고름'],['random','운명 개척','특성이 완전 무작위로 정해짐']].map(([k,n,t])=>`<button class="dbtn${h.fate===k?' on':''}" data-fate="${k}" aria-pressed="${h.fate===k}"><b>${n}</b><i>${t}</i></button>`).join('')}</div>
+    <div class="diffbar fatebar" role="group" aria-label="운명">${[['pick','직접 정하는 운명','재능을 소모해 특성을 직접 고름'],['random','운명 개척','특성이 완전 무작위로 정해짐']].map(([k,n,t])=>`<button class="dbtn${h.fate===k?' on':''}" data-fate="${k}" aria-pressed="${h.fate===k}" ${h.diff==='vhard'&&k==='pick'?'disabled':''}><b>${n}</b><i>${h.diff==='vhard'&&k==='pick'?'매우 어려움에서는 고를 수 없음':t}</i></button>`).join('')}</div>
     <div class="cp-cols">
       <div class="cp-stat">
         <div class="ap-h">1레벨 기준 스탯</div>
@@ -410,7 +410,7 @@ function showClimbPrep(){
   if(!FR)sc.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>keepScroll(()=>{const k=b.dataset.t;h.traits=h.traits.includes(k)?h.traits.filter(x=>x!==k):[...h.traits,k];showClimbPrep()}));
   sc.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openCard(b.dataset.card));
   if($('#pRoll'))$('#pRoll').onclick=()=>keepScroll(()=>{const t=h.traits;S.hero=rollHero(h.diff);if(!FR)S.hero.traits=t;showClimbPrep()});
-  sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate)return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
+  sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate||(h.diff==='vhard'&&k==='pick'))return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
   sc.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{const k=b.dataset.diff;if(k===h.diff)return;try{localStorage.setItem(DIFF_KEY,k)}catch(e){}S.hero=rollHero(k);showClimbPrep()});
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
   const go=sit=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;transition(showMap)};

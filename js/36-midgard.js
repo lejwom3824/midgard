@@ -47,7 +47,8 @@ const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
 const diffDeal=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).df||1:1;
 rollHero=function(diff){diff=CDIFF[diff]?diff:'easy';const D=CDIFF[diff];
-  const h={diff,fate:lastFate(),base1:ri(D.hp[0],D.hp[1]),atk:0,def:0,acc:50,eva:50,talent:ri(D.tal[0],D.tal[1]),traits:[]};
+  /* 매우 어려움은 운명 개척만 */
+  const h={diff,fate:diff==='vhard'?'random':lastFate(),base1:ri(D.hp[0],D.hp[1]),atk:0,def:0,acc:50,eva:50,talent:ri(D.tal[0],D.tal[1]),traits:[]};
   if(h.fate==='random')forcedTraits(h);return h};
 
 /* ---------- 특성 (사용자 목록) ---------- */
