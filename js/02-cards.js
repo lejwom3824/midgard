@@ -93,6 +93,8 @@ const CARDS={
   gasp:{name:'숨 몰아쉬기',cost:0,type:'skill',rar:'start',gainE:1,text:'불씨 1\n1장 버림',flavor:''},
   e_strike:{name:'강타',cost:1,type:'atk',rar:'common',d:[A(60,80)],text:'공격 60~80',flavor:''},
   e_rush:{name:'돌격',cost:3,type:'atk',rar:'adv',d:[A(220,350)],text:'공격 220~350\n적중 시 1턴간 상대 회피 -20%',flavor:''},
+  n_check:{name:'약점 확인',cost:1,type:'atk',rar:'common',nord:1,d:[A(25,45)],text:'공격 25~45\n적중 시 약점 노출',flavor:''},
+  n_twin:{name:'양손베기',cost:2,type:'atk',rar:'adv',nord:1,d:[A(40,60),A(40,60)],text:'공격 40~60 × 2\n둘 다 적중하면 표식 +1',flavor:''},
   sw_guard:{name:'검 들어 막기',cost:2,type:'def',rar:'common',d:[D(50,100)],text:'방어 50~100',flavor:''},
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가\n재사용까지 2턴`},flavor:''},
   u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%\n재사용까지 2턴`},flavor:''},

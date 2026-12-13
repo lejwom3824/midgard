@@ -165,7 +165,9 @@ const MID_CARD={
 })();
 /* 훈계 삭제(튜토리얼 전투에만 남음) · 새 카드 가격(임시) · 12~14막 성직자 덱도 새 덱으로 */
 (function removed(){
-  if(typeof CARD_PRICE!=='undefined'){delete CARD_PRICE.e_admon;Object.assign(CARD_PRICE,{e_strike:70,e_rush:300,sw_guard:80})}
+  if(typeof CARD_PRICE!=='undefined'){delete CARD_PRICE.e_admon;Object.assign(CARD_PRICE,{e_strike:70,e_rush:300,sw_guard:80,duck:60,parry:85,gasp:30,n_check:70,n_twin:160})}
+  /* 궁극기 말고는 전부 상점과 전투 보상에 나옴 · 약점 확인과 양손베기는 노르드교 무기 전용 */
+  if(typeof NORD_IDS!=='undefined'){NORD_IDS.add('n_check');NORD_IDS.add('n_twin')}
   if(typeof PRIEST3_DECK!=='undefined'){for(const k of Object.keys(PRIEST3_DECK))delete PRIEST3_DECK[k];Object.assign(PRIEST3_DECK,{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1})}
 })();
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */

@@ -151,7 +151,7 @@ async function playCardRaw(uid,o={}){
   const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 데미지 2배')}
   const ultFx=U&&d.rar==='ult'&&!nul;C.ultCut=ultFx;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
-  C.lvUsed=false;C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
+  C.lvUsed=false;C.cardHits=0;C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
   for(const x of dice){
     if(C.over)break;
     if(x.t==='atk'){hadAtk=true;const W=weightTargets(c),wArea=!!cardWeight(c),aR=W.area?rollDie(x,true):null;let aN=0;for(const f of W.tg){if(C.over)break;if(!alive(f))continue;const prev=C.E;C.E=f;const aQ=W.area&&aN++>0;
@@ -184,6 +184,8 @@ async function playCardRaw(uid,o={}){
       case'ornament':C.discount=true;break;
       case'temper':C.temper=1;break;
       case'ms_kendo2':C.keepAp=(C.keepAp||0)+1;break;
+      case'n_check':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('enemy','약점 노출','info');clog(`약점 확인: ${C.E.name} 약점 노출`)}break;
+      case'n_twin':if((C.cardHits||0)>=2&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('enemy',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`)}break;
       case'e_curse':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+1);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`말뿐인 저주: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
       case'e_rend':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+2);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`뜯어지는 강타: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
       case'e_spin':{const E0=C.E,far=!!(E0&&E0.apMax>0&&E0.ap/E0.apMax>.3);if(far){C.energy+=1;fxAt('player','불씨 +1','info');clog('망치 돌리기: 거리 30% 초과 — 불씨 +1')}else{drawN(1);clog('망치 돌리기: 거리 30% 이하 — 드로우 +1')}break}
@@ -329,7 +331,7 @@ async function pStrike(die,o={}){
   if(loss>0&&has(E,'복수심'))E.revenge=Math.min(10,E.revenge+2);
   if(o.leech&&loss>0)heal(loss*.2);
   if(dagger()&&loss>0)heal(loss*.05);if(nordW())pMarkHit(E);
-  C.pPurge=(C.pPurge||0)+1;
+  C.pPurge=(C.pPurge||0)+1;C.cardHits=(C.cardHits||0)+1;
   if(loss>0&&pasOn('legend'))C.pas.legend.dmg+=loss;
   if(loss>0&&pasOn('trance')){const tb=Math.round(loss*.1);if(tb>0)gainBlock(tb,0,'무아지경')}
   if(lz&&loss>0){const ex=Math.round(f.fin*.1/Math.max(.1,f.am)),h=Math.min(ex,loss);if(h>0){heal(h);clog(`${PTRAIT.leech.n}: 추가 피해 ${h} 회복`)}}
