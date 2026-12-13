@@ -16,14 +16,15 @@ function renderTop(){
   const r=S.run;if(!r){tb.hidden=true;return}tb.hidden=false;
   const need=lvNeed(r.lvl),pct=Math.min(100,Math.round((r.exp||0)/need*100));
   tb.innerHTML=`<div class="tb-l"><span class="tb-chip tb-ch"><b>1장 · 미드가르드</b><span class="tb-fl">${r.floor} / ${ROWS}막</span></span></div>
-   <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip tb-hp${r.hp<=r.maxHp*.3?' low':''}" title="체력" aria-label="체력 ${Math.max(0,r.hp)} / ${r.maxHp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg><i class="tb-hpbar"><i style="width:${Math.max(0,Math.min(100,Math.round(r.hp/r.maxHp*100)))}%"></i></i><b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}<span class="tb-chip"><b>${money(r.gold)}</b></span>
-   <span class="tb-chip">Lv <b>${r.lvl}</b><i class="xp" title="갱신도 ${Math.floor(r.exp||0)} / ${need}"><i style="width:${pct}%"></i></i></span>
+   <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip tb-hp${r.hp<=r.maxHp*.3?' low':''}" title="체력" aria-label="체력 ${Math.max(0,r.hp)} / ${r.maxHp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg><i class="tb-hpbar"><i style="width:${Math.max(0,Math.min(100,Math.round(r.hp/r.maxHp*100)))}%"></i></i><b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}${r.traits&&r.traits.length?`<button class="tb-chip" id="trBtn" style="cursor:pointer;border:0;font:inherit">특성 <b>${r.traits.length}</b></button>`:''}<span class="tb-chip"><b>${money(r.gold)}</b></span>
+   <button class="tb-chip" id="lvBtn" style="cursor:pointer;border:0;font:inherit" aria-label="레벨">Lv <b>${r.lvl}</b><i class="xp" title="갱신도 ${Math.floor(r.exp||0)} / ${need}"><i style="width:${pct}%"></i></i></button>
    ${['over','victory'].includes(S.screen)?'':'<button class="plate-btn" id="menuBtn" aria-label="메뉴" title="메뉴">☰</button>'}</div>${S.screen==='combat'&&S.C?`<span class="tb-mid">${S.C.turn||1}턴</span>`:''}`;
   {const fight=S.screen==='combat',dl=dockEl('dockL'),dr=dockEl('dockR'),show=!['over','victory'].includes(S.screen);
     dl.className=dr.className=fight?'dock fight':'dock';dl.hidden=false;
     dl.innerHTML=`<button class="plate-btn big" id="deckBtn">${fight?HIC.deck:''}덱 ${r.deck.length}</button>${S.screen==='map'||fight?`<button class="plate-btn big" id="prepBtn">${fight?HIC.store:''}보관함 ${(r.store||[]).length}</button>`:''}`;
-    dr.hidden=!show;dr.innerHTML=`${r.traits&&r.traits.length?`<button class="plate-btn" id="trBtn">특성 ${r.traits.length}</button>`:''}${show?`<button class="plate-btn auto${SET.auto?' on':''}" id="autoBtn" title="자동 전투 — 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓰고 턴을 끝낸다" aria-pressed="${!!SET.auto}">AUTO${SET.auto?' · 켬':''}</button>`:''}`}
+    dr.hidden=!show;dr.innerHTML=`${show?`<button class="plate-btn auto${SET.auto?' on':''}" id="autoBtn" title="자동 전투 — 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓰고 턴을 끝낸다" aria-pressed="${!!SET.auto}">AUTO${SET.auto?' · 켬':''}</button>`:''}`}
   $('#deckBtn').onclick=()=>openList('덱',[...r.deck].sort(deckSort));if($('#menuBtn'))$('#menuBtn').onclick=openGameMenu;if($('#autoBtn'))$('#autoBtn').onclick=autoToggle;if($('#prepBtn'))$('#prepBtn').onclick=openPrep;
+  if($('#lvBtn'))$('#lvBtn').onclick=openLvPanel;
   if($('#trBtn'))$('#trBtn').onclick=()=>{const m=$('#modal');m.hidden=false;
     m.innerHTML=`<div class="panel" style="width:min(720px,100%)"><div class="maphead"><div class="ptitle">주인공 특성</div><button class="btn-ghost" id="mClose">닫기</button></div>
       <div class="plist">${r.traits.map(k=>`<div><b>${PTRAIT[k].n}</b>${PTRAIT[k].t}</div>`).join('')}</div></div>`;$('#mClose').onclick=closeModal};
@@ -244,3 +245,16 @@ function openLog(){
 function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.hp<C.hpSeen){C.hurtR=true;if(C.noHurtN){C.noHurtN=0;clog(`${PTRAIT.noHurt.n}: 체력이 줄어 0`)}}C.hpSeen=r.hp}
 function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle==='function')ultSettle();hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}}
 
+
+/* 레벨 창 — 갱신도 · 킬 카운트 · 숙련도 · 카드별 사용 횟수 (상단 Lv를 누르면 열림) */
+function openLvPanel(){const r=S.run;if(!r||(S.tb&&!S.tb.paused))return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
+  const need=lvNeed(r.lvl),exp=Math.floor(r.exp||0),pct=Math.min(100,Math.round(exp/need*100)),U=r.glUse||{};
+  const cls=[['검','ms'],['창','msP'],['둔기','msH']].filter(([,k])=>r[k]&&r[k].uses>0).map(([n,k])=>{const x=r[k],nx=typeof MS_STEP!=='undefined'&&x.step<4?MS_STEP[x.step]:null;return`<div><b>${n} 숙련도</b>카드 사용 ${x.uses}회 · 자세 ${Math.min(4,x.step)} / 4${nx?` · 다음 자세 ${nx}회`:''}</div>`}).join('');
+  const ids=[...new Set([...(r.deck||[]),...(r.store||[])].map(c=>c.id).concat(Object.keys(U)))].filter(id=>CARDS[id]);
+  const cap=id=>typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,ms=id=>CARDS[id].rar==='mastery';
+  ids.sort((a,b)=>(ms(b)-ms(a))||((U[b]||0)/cap(b)-(U[a]||0)/cap(a))||CARDS[a].name.localeCompare(CARDS[b].name,'ko'));
+  const rows=ids.map(id=>{const n=Math.min(cap(id),U[id]||0),c=cap(id),done=n>=c;return`<div style="display:flex;justify-content:space-between;gap:12px${done?';opacity:.6':''}"><span><b${ms(id)?' style="color:#ff9a3c"':''}>${CARDS[id].name}</b></span><span>${n} / ${c}${done?' · 완성':''}</span></div>`}).join('');
+  m.innerHTML=`<div class="panel" style="width:min(720px,100%);max-height:100%"><div class="maphead"><div><div class="psub">갱신</div><div class="ptitle">Lv ${r.lvl}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+    <div class="plist" style="overflow:auto"><div><b>갱신도</b>${exp} / ${need} (${pct}%)</div><div><b>킬 카운트</b>${r.kl||1}</div>${cls}
+    <div><b>카드 사용</b>카드를 사용하면 숙련도가 오르고, 오른 숙련도는 갱신으로 이어진다 · 카드마다 5회, 합성 카드는 2회까지</div>${rows||'<div>아직 쓴 카드가 없다</div>'}</div></div>`;
+  $('#mClose').onclick=closeModal}

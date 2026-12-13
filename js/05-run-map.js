@@ -112,9 +112,8 @@ function genOpts(r,row){
   /* 튜토리얼: 휴식과 상점에 한 번씩 꼭 들름 (건너뛰면 일반 지도) */
   const out=[],shops=(r.map&&r.map.shops)||0;
   for(let i=0;i<3;i++){const w={battle:60};
-    if(row>=4&&!out.includes('rest'))w.rest=12;
     if(row>=3&&shops<SHOP_MAX&&!out.includes('shop'))w.shop=10;
-    if(row>=2&&(!r.act||r.act===1)&&r.mode==='human'&&!out.includes('event')&&ch1EvLeft(r).length)w.event=15;
+    if(row>=2&&(!r.act||r.act===1)&&r.mode==='human'&&!out.includes('event')&&(ch1EvLeft(r).length||row>=4))w.event=row>=4?27:15;/* 모닥불은 사건으로 나옴 (4막부터) */
     out.push(wpick(w))}
   if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&row===ch1SpRow(r)&&spLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
   if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&typeof ch1HomeRow==='function'&&row===ch1HomeRow(r)&&homeLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
@@ -124,6 +123,7 @@ function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.
 function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
+  if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
   const VW=640,rowH=86,top=130,VH=top+ROWS*rowH+20;
   const Y=row=>VH-50-(row-1)*rowH,X=(i,n)=>n===1?VW/2:[170,320,470][i];
   let edges='',nodes='',rowlbl='';
@@ -151,7 +151,7 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
     const sc=openScreen('');
     sc.innerHTML=`<div class="m2stage m2L m1L"><div class="m1map"><svg viewBox="0 ${vy} ${VW} ${vh}">${guide}${edges}${nodes}${bossLbl}</svg></div>
       <div class="m2left"><div class="m2box"><small>지금 위치</small><b>세계수 등반</b><p><b>${r.floor}</b> / ${ROWS}막</p><p>상점 ${M.shops} / ${SHOP_MAX}</p></div>
-        <div class="m2box legend m1leg">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
+        <div class="m2box legend m1leg">${['battle','elite','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
       <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5</span><span>10 · 11 정예</span><span>15 보스</span></div></div>
       <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p></div></div>`;
     const bx=$('#m2sel'),NOTE={battle:'싸워서 이기면 보상을 얻는다',elite:'강한 적이 길을 막고 있다',rest:'모닥불가에서 쉰다',shop:`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'무슨 일이 있을지 가 봐야 안다',boss:'이 장의 끝',rift:'길을 막은 자들이 있다'};
@@ -164,7 +164,7 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   const sc=openScreen('');
   sc.innerHTML=`<div class="panel mappanel">
     <div class="maphead"><div><div class="ptitle">세계수 등반 · 미드가르드</div><div class="psub">${r.floor} / ${ROWS}막 · ${`상점 ${M.shops} / ${SHOP_MAX}`} — 세 갈래 중 하나를 골라 위로 오른다</div></div>
-    <div class="legend">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
+    <div class="legend">${['battle','elite','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
     <div class="mapscroll" id="mapscroll"><svg viewBox="0 0 ${VW} ${VH}">${rowlbl}${edges}${nodes}${bossLbl}</svg></div></div>`;
   const ms=$('#mapscroll');
   requestAnimationFrame(()=>{const svgH=ms.scrollHeight;const yy=Y(Math.max(1,nr))/VH*svgH;ms.scrollTop=yy-ms.clientHeight*.55});
