@@ -35,6 +35,7 @@ const CARD_COND=[
   [/패에 (같은 카드|파편|다른 실 한 가닥)(이|가) 있으면/,otherSame],
   [/^없으면 모든 카드/,(c,C)=>!otherSame(c,C)],
   [/드러남 대상에게/,(c,C,E)=>pExpo(E)],
+  [/골절 상태의 대상에게/,(c,C,E)=>typeof eFracOn==='function'&&eFracOn(E)],
   [/표식이 있으면/,(c,C,E)=>!!(E.pmk&&E.pmk.lv>0)],
   [/노르드교에게/,(c,C,E)=>!!E.nord],
   [/대상의 현재 체력이 더 높으면/,(c,C,E,r)=>E.hp>r.hp],

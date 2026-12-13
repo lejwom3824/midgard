@@ -152,8 +152,8 @@ const MID_CARD={
   const fix=(id,f)=>{const d=CARDS[id];if(!d)return;const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return f(g.call(this))}})}else d.text=f(String(d.text||''))};
   if(CARDS.gap)CARDS.gap.name='기습';
   fix('e_curse',t=>t+'\n적중 시 노여움 1');fix('e_rend',t=>t+'\n적중 시 노여움 2');
-  if(CARDS.h_wall){CARDS.h_wall.shatter=0;CARDS.h_wall.flatFn=(C,E)=>eFracOn(E)?30:0;fix('h_wall',t=>t.split('\n')[0]+'\n상대가 골절 상태일 시 이 카드 위력 +30')}
-  fix('h_crush',t=>t.replace('골절 대상이면 깨짐 1단계','상대가 골절 상태일 시 불씨 +1'));
+  if(CARDS.h_wall){CARDS.h_wall.shatter=0;CARDS.h_wall.flatFn=(C,E)=>eFracOn(E)?30:0;fix('h_wall',t=>t.split('\n')[0]+'\n골절 상태의 대상에게 공격 시 이 카드 위력 +30')}
+  fix('h_crush',t=>t.replace('골절 대상이면 깨짐 1단계','골절 상태의 대상에게 공격 시 불씨 +1'));
   fix('h_bone',()=>'상대가 골절 상태라면 골절 +2턴');
   fix('h_pull',()=>'대상 남은 거리 -2\n거리 유지 1');
   if(CARDS.e_spin){const d=CARDS.e_spin;d.draw=0;d.type='atk';d.d=[A(20,30)];d.text='위력 20~30\n상대의 거리가 30% 초과일 시 불씨 +1\n30% 이하일 시 드로우 +1'}

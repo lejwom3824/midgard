@@ -58,7 +58,7 @@ const ACT={
   '행동-처형 집행':{k:'atk',d:[A(400,600)],cost:3,exec:1,ult:1,desc:'궁극기'},
   '뼈와 살의 해체학':{k:'atk',d:[A(360,540)],cost:3,burstOnly:1,desc:'특수 카드'},
   '으스러트리기':{k:'atk',d:[A(100,150)],cost:2,frac:1,neg:1,desc:'적중 시 골절'},
-  '박 살':{k:'atk',d:[A(140,210)],cost:2,fracX:.5,desc:'골절 대상에게 데미지 +50%'},
+  '박 살':{k:'atk',d:[A(140,210)],cost:2,fracX:.5,desc:'골절 상태의 대상에게 공격 시 데미지 +50%'},
   '뜯어지는 강타':{k:'atk',d:[A(80,120)],cost:1},
   '망치 돌리기':{k:'sup',cost:0,desc:'드로우 1',fx:async()=>{foeDraw(S.C.E,1)}},
   '명령-베기':{k:'cmd',cost:3,cmd:'명령 이행-베기',desc:'살아 있는 모든 에인헤랴르가 명령 이행-베기를 실행함'},
