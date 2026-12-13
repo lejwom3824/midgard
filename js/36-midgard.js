@@ -38,11 +38,11 @@ for(const w of Object.values(WEAPON)){if(!w)continue;const wd0=w.wd,hb0=w.hb;w.a
 
 /* ---------- 난이도: 기본 체력과 재능 ---------- */
 /* 난이도 배율: 받는 피해 dt · 가하는 피해 df (튜토리얼 · 훈련장 제외) */
-Object.assign(CDIFF.veasy,{hp:[500,600],tal:[30,30],em:1,dt:.2,df:2});
+Object.assign(CDIFF.veasy,{hp:[500,600],tal:[10,20],em:1,dt:.2,df:2});
 Object.assign(CDIFF.easy,{hp:[400,500],tal:[10,20],em:1,dt:.4,df:1.8});
-Object.assign(CDIFF.normal,{hp:[300,400],tal:[5,10],em:1,dt:.6,df:1.6});
-Object.assign(CDIFF.hard,{hp:[200,300],tal:[0,0],em:1,dt:.8,df:1.2});
-Object.assign(CDIFF.vhard,{hp:[150,200],tal:[0,0],em:1,dt:1,df:1});
+Object.assign(CDIFF.normal,{hp:[300,400],tal:[10,20],em:1,dt:.6,df:1.6});
+Object.assign(CDIFF.hard,{hp:[200,300],tal:[10,20],em:1,dt:.8,df:1.2});
+Object.assign(CDIFF.vhard,{hp:[150,200],tal:[10,20],em:1,dt:1,df:1});
 const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)};
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
 const diffDeal=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).df||1:1;
