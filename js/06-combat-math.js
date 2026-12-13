@@ -6,21 +6,26 @@ const hitChance=(acc,eva)=>Math.max(0,Math.round(acc-(eva-50)));
    거리 보정: 명중 +20 × (1 − 거리), 나와 그 적 모두 */
 function distOf(E){const C=S.C;if(!E||E.noAct||!E.apMax)return 1;if(C&&C.apBurst&&C.E===E)return 0;if(E.apMax<=1)return 0;return clamp((E.ap-1)/(E.apMax-1),0,1)}
 /* 거리 명중 보정: HIT +20 × (1 − 거리), 소수점 버림, 나와 적 모두 · 회피 보정 없음 */
-const distB=E=>Math.floor(20*(1-distOf(E))+1e-9);
+const distB=E=>Math.floor(10*(1-distOf(E))+1e-9);
 /* 현장 사수 (이단심문관): 어떤 효과로도 명중률과 회피가 변경되지 않음 */
 const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
 /* V2.41.93.29 창 거리 보정: 창을 쥐면 명중 거리 보정이 +10 × 거리 (멀수록 높음), 회피는 그대로
    필살의 집념: 그 대상에 쌓인 명중률 · 일점집중: 이번 턴 명중률 */
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
-const pAccD=E=>spearOn()?Math.floor(20*distOf(E)+1e-9):distB(E);
+const pAccD=E=>spearOn()?Math.floor(10*distOf(E)+1e-9):distB(E);
+/* 필중: DT 0에서 낸 공격(나와 적 모두) · 창은 DT 1에서 낸 공격 — HIT 100 */
+const sureOk=E=>!!(E&&!E.noAct&&E.apMax>0&&!E.tut&&E.key!=='connector'&&!(S.run&&(S.run.tutB||S.run.tut)));
+const sureP=E=>sureOk(E)&&(distOf(E)===0||(spearOn()&&E.apMax>1&&distOf(E)===1));
+const sureE=E=>sureOk(E)&&distOf(E)===0;
 const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.turn?C.spAccT.v:0)};
 /* 레벨 차이: 2당 1 — 명중률에 한 번만 더하고 뺌, 회피에는 넣지 않음 (주인공 기준 값, 양수면 주인공이 높음)
    야수의 심장: 낮은 레벨로 인한 차이 절반 감소(버림) · 하룻강아지: 절반 증가(버림) */
 function lvGap(E){const r=S.run;if(!E||E.lv==null||!r||E.key==='connector')return 0;const d=(r.lvl||1)-E.lv,n=d<0?-Math.floor(-d/2):Math.floor(d/2);
-  if(n>=0)return n;let p=-n;if(pt('beast'))p=p-Math.floor(p/2);if(pt('puppy'))p=p+Math.floor(p/2);return -p}
-const pHit=(E,add)=>E&&E.key==='connector'?100:hitChance(pAcc()+lvGap(E)+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-(E.numb||0));
+  /* 명중과 회피 양쪽에 걸려 한 공격에 LvD × 2 */
+  if(n>=0)return n*2;let p=-n;if(pt('beast'))p=p-Math.floor(p/2);if(pt('puppy'))p=p+Math.floor(p/2);return -p*2}
+const pHit=(E,add)=>E&&E.key==='connector'?100:sureP(E)?100:hitChance(pAcc()+lvGap(E)+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-(E.numb||0)-(S.C&&E.rushT===S.C.turn?20:0));
 const eAccNow=(E,add)=>holdF(E)?E.acc:enemyAcc()-lvGap(E)+(add||0)+distB(E);
-const eHit=(E,add,evX)=>E&&E.key==='connector'?100:hitChance(eAccNow(E,add),pEva()+(evX||0));
+const eHit=(E,add,evX)=>E&&E.key==='connector'?100:sureE(E)?100:hitChance(eAccNow(E,add),pEva()+(evX||0));
 /* 새 기획서 데미지: 위력 = 카드 위력 × 힘 (+ 위력 증가), DMG = ((위력 × PCC) + (위력 × XCC)) × 그 밖의 배율(치명타 등)
    PCC = 곱연산 외부효과(취약·깨짐), 서로 곱함, 없으면 1 · XCC = 합연산 외부효과(증기·열기·표식·허약·특성 % 등), 서로 더함, 없으면 0
    traits: {n,v,r} — r이 있으면 PCC(1 + v를 곱함), 없으면 XCC(v를 더함) · atk = 공격하는 쪽 힘 · def는 쓰지 않음 */
@@ -72,7 +77,7 @@ const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
 const pAtk=()=>STR((S.run&&S.run.lvl)||1),pDef=()=>1;
 const pDefR=()=>pDef();
 const pAcc=()=>S.run.acc+wpnAcc()+(pt('accUp')?10:0)-(pt('accDown')?10:0)+gs('acc');
-const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-5*(S.C.rot||0)-(S.C.pNumb||0):0);
+const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-(S.C.rushEvaT===S.C.turn?20:0)-5*(S.C.rot||0)-(S.C.pNumb||0):0);
 function rollDie(d,player){
   if(S.run&&S.run.tutB)return Math.round((d.a+d.b)/2);
   let a=d.a,b=d.b;

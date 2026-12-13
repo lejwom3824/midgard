@@ -1,58 +1,35 @@
 "use strict";
-/* ================= 새 기획서 1장 (midgard V1.0.0.0) =================
-   - 적: 레벨·기본 체력·명중·회피. 체력 = 기본 체력 × 힘², 위력 = 카드 위력 × 힘 (힘 = 3^((Lv−1)/34))
-   - 카드: 공격 위력 = 40 × (코스트 + 0.5) × 0.8~1.2, 방어 위력 = 공격 ÷ 2. 공격·방어만 하는 카드는 기준, 효과가 붙으면 × 0.8, 손해가 붙으면 × 1.2, 여러 번 치면 합이 기준
+/* ================= 새 기획서 1장 =================
+   - 힘 = Lv^0.25, 위력 = (카드 위력 + (Lv − 1)) × 힘 (레벨당 +1은 카드당 한 번, 방어 위력 포함)
+   - 체력 = 기본 체력 × (1 + 누적 LvHP% ÷ 100) + 10 × (Lv − 1), 적과 주인공 같은 식 · 추가 체력은 식 밖에서 더함
+   - 카드 값은 카드마다 따로 (아래 MID_CARD)
    - 갱신도(GL): 카드 사용마다 쌓이고 Lv×20+30 마다 레벨업
-   - 난이도: 기본 체력과 재능만 정함
-   - 1장까지만: 1장 보스 뒤에는 1장 끝 화면 */
+   - 난이도: 기본 체력과 재능만 정함 */
 
 /* ---------- 1장 적 ---------- */
 const MID1={
-  priest:{lv:[1,5],hp:[300,375],acc:50,eva:50},
-  cultist:{lv:[7,15],hp:[246,304],acc:55,eva:55},
-  inquisitor:{lv:25,hp:[249,295],acc:100,eva:0},
-  einherjar:{lv:25,hp:[125,148],acc:100,eva:0},
-  husk:{lv:25,hp:12,acc:100,eva:0},
-  nordJudge:{lv:35,hp:[213,250],acc:60,eva:40},
-  burner:{lv:45,hp:[53,63],acc:60,eva:-10},
-  bishop:{lv:45,hp:49,acc:50,eva:25},
+  priest:{lv:[1,5],hp:100,acc:50,eva:50},
+  cultist:{lv:[7,15],hp:125,acc:55,eva:55},
+  inquisitor:{lv:25,hp:220,acc:100,eva:0},
+  /* 새 기획서에 없는 적: 체력은 이전 값 그대로 */
+  einherjar:{lv:25,fix:[590,699],acc:100,eva:0},
+  husk:{lv:25,fix:57,acc:100,eva:0},
+  /* 번진 재: 회피 −25% */
+  nordJudge:{lv:35,hp:250,acc:60,eva:25},
+  burner:{lv:45,fix:[910,1083],acc:60,eva:-10},
+  /* 순수유물주의자: Lv85, 해금되지 않아 Lv45 기준, 체력만 Lv85 기준 · 갑주 추가 체력 450(제한됨, 800) · 슬레지해머 위력 +20(제한됨, +120) */
+  bishop:{lv:45,hpLv:85,hp:325,xhp:450,pw:20,acc:50,eva:25},
 };
 if(ENEMY.einherjar)ENEMY.einherjar.fieldHold=1;
 if(ENEMY.husk)ENEMY.husk.fieldHold=1;
 
-/* ---------- 카드 위력 ---------- */
-const MID_OLD_ATK=c=>c<=0?40:c===1?75:160+85*(c-2);
-const MID_OLD_DEF=c=>c<=1?42.5:110+67.5*(c-2);
-const midPW=c=>40*(Math.max(0,c)+.5);
-const midK=(t,c)=>{c=typeof c==='number'?c:1;return t==='def'?midPW(c)/2/MID_OLD_DEF(c):midPW(c)/MID_OLD_ATK(c)};
-const midRng=(t,c)=>{const p=t==='def'?midPW(c)/2:midPW(c);return[Math.round(p*.8),Math.round(p*1.2)]};
-(function scaleAll(){
-  const done=new WeakSet();
-  const scaleDice=(d,c)=>{for(const x of d||[]){if(!x||done.has(x)||(x.t!=='atk'&&x.t!=='def'))continue;done.add(x);const k=midK(x.t,c);x.a=Math.round(x.a*k);x.b=Math.round(x.b*k)}};
+/* ---------- 카드 글: 데미지 → 위력, 코스트 → 불씨 ---------- */
+const midPW=c=>40*(Math.max(0,c)+.5);/* 무기 비율 계산에만 남김 */
+(function wordAll(){
   const wordFix=t=>t.replace(/2배 데미지/g,'위력 2배').replace(/데미지 없음/g,'위력 없음').replace(/데미지/g,'위력').replace(/코스트 (\d)/g,'불씨 $1');
-  const scaleText=(t,c)=>wordFix(t).replace(/(공격|방어) (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,kind,a,b)=>{const k=midK(kind==='공격'?'atk':'def',c);return(kind==='공격'?'위력 ':'방어 위력 ')+Math.round(+a*k)+(b!=null?'~'+Math.round(+b*k):'')});
-  for(const[id,d] of Object.entries(CARDS)){scaleDice(d.d,d.cost);const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get,c=d.cost;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return scaleText(g.call(this),c)}})}else if(typeof d.text==='string')d.text=scaleText(d.text,d.cost)}
-  for(const[k,a] of Object.entries(ACT)){if(typeof a.cost!=='number')continue;scaleDice(a.d,a.cost);if(typeof a.desc==='string')a.desc=scaleText(a.desc,a.cost)}
-  /* 효과 없는 기본 카드는 공식 범위 그대로 */
-  const plain={stab:['atk',0],slash:['atk',1],smash:['atk',2],guard:['def',1],shield:['def',2]};
-  for(const[id,[t,c]] of Object.entries(plain)){const d=CARDS[id];if(!d)continue;const[a,b]=midRng(t,c);d.d=[{t,a,b}];d.text=(t==='atk'?'위력 ':'방어 위력 ')+a+'~'+b}
-  const plainA={'어설픈 베기':['atk',1],'내려찍기':['atk',2],'막기':['def',1],'명령 이행-내려찍기':['atk',2],'명령 이행-방패 세우기':['def',2]};
-  for(const[k,[t,c]] of Object.entries(plainA)){const a=ACT[k];if(!a)continue;const[lo,hi]=midRng(t,c);a.d=[{t,a:lo,b:hi}]}
-  /* 카드 글 속 수치 */
-  const fix=(id,f)=>{if(CARDS[id])CARDS[id].text=f(CARDS[id].text)};
-  fix('c_est',t=>t.replace('힘 +20','힘 +16'));
-  fix('c_stance',t=>t.replace('힘 +20','힘 +16'));
-  fix('mimic',t=>t.replace('방어도 100','방어 위력 45'));
-  fix('temper',t=>t.replace(/공격 카드 (?:데미지|위력) \+25/,'공격 카드 위력 +20'));
-  fix('f_yeon',t=>t.replace('버린 장수×10','버린 장수×8'));
-  fix('n_weak',t=>t.replace('추가타 15~25','추가타 12~20'));
-  if(CARDS.hardtack){CARDS.hardtack.heal=47;fix('hardtack',t=>t.replace('체력 14 회복','체력 47 회복'))}
-  if(CARDS.e_admon){CARDS.e_admon.admon=8;fix('e_admon',t=>t.replace('약화 10','약화 8'))}
-  if(ACT['훈계']){ACT['훈계'].desc='약화 8';ACT['훈계'].fx=async()=>{pWkAdd(8)}}
-  if(CARDS.weave2){CARDS.weave2.heal=84;fix('weave2',t=>t.replace('체력 25 회복','체력 84 회복'))}
-  fix('h_wall',t=>t.replace('깨뜨린 방어도 100마다','깨뜨린 방어도 60마다'));
+  const conv=t=>wordFix(t).replace(/(공격|방어) (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,kind,a,b)=>(kind==='공격'?'위력 ':'방어 위력 ')+a+(b!=null?'~'+b:''));
+  for(const d of Object.values(CARDS)){const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return conv(g.call(this))}})}else if(typeof d.text==='string')d.text=conv(d.text)}
   for(const a of Object.values(ACT))if(a&&typeof a.desc==='string')a.desc=wordFix(a.desc);
-  if(ACT['약점 노리기'])ACT['약점 노리기'].desc=ACT['약점 노리기'].desc.replace('추가타 15~25','추가타 12~20');
 })();
 
 /* 무기: 공격레벨은 새 기획서에 없어 보류(0), 무기 피해·방어도는 카드와 같은 비율로 */
@@ -129,7 +106,7 @@ function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
-  if(r.lvl>l0){const add=Math.round(r.base1*(STR(r.lvl)**2-STR(l0)**2));/* 체력 = 기본 체력 × 힘² */r.maxHp+=add;r.hp+=add;
+  if(r.lvl>l0){const add=hpAt(r.base1,r.lvl)-hpAt(r.base1,l0);/* 체력 식 */r.maxHp+=add;r.hp+=add;
     try{toast(`레벨 ${r.lvl}`,`힘 ${STR(r.lvl).toFixed(2)} · 최대 체력 +${add}`)}catch(e){}
     try{if(S.C)clog(`레벨 ${l0} → ${r.lvl} · 힘 ${STR(r.lvl).toFixed(2)} · 최대 체력 +${add}, 체력 +${add}`,'h')}catch(e){}}
   save()}
@@ -137,64 +114,82 @@ gainExp=function(){};
 
 /* ---------- 1장까지만 ---------- */
 
-/* ---------- 둔기 카드 위력 = 카드 위력 기준 × 1.3 ----------
-   이전 게임 둔기 기본 카드(때리기·치기) 위력이 새 기준 × 1.3이 되도록, 둔기 카드 전부 같은 비율로 맞춤 */
-(function hammerPower(){
-  const OLD_HAM=c=>c<=0?95:130+85*(c-1);
-  const f=c=>{c=typeof c==='number'?c:1;return 1.3*MID_OLD_ATK(c)/OLD_HAM(c)};
-  for(const[id,d] of Object.entries(CARDS)){if(!d||!d.hammer||!Array.isArray(d.d))continue;const k=f(d.cost);
-    for(const x of d.d){if(!x||x.t!=='atk')continue;x.a=Math.round(x.a*k);x.b=Math.round(x.b*k)}
-    const sc=t=>t.replace(/(^|\n)위력 (\d+)(?:~(\d+))?/g,(m,p,a,b)=>p+'위력 '+Math.round(+a*k)+(b!=null?'~'+Math.round(+b*k):''));
-    const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sc(g.call(this))}})}else if(typeof d.text==='string')d.text=sc(d.text)}
-  const plain={h_hit:1,h_strike:2};
-  for(const[id,c] of Object.entries(plain)){const d=CARDS[id];if(!d)continue;const p=midPW(c)*1.3,a=Math.round(p*.8),b=Math.round(p*1.2);d.d=[{t:'atk',a,b}];d.text=d.text.replace(/위력 \d+~\d+/,'위력 '+a+'~'+b)}
+/* ---------- 카드 값: 카드마다 따로 (새 기획서 카드 탭) — [불씨, 공격 위력, 방어 위력] ---------- */
+const MID_CARD={
+  e_rend:[2,[40,120]],e_curse:[2,[50,60],[5,5]],gap:[1,[20,70]],smash:[2,[110,160]],c_est:[1,[20,30]],hook:[1,[40,60]],e_charge:[2,[150,220]],e_rush:[3,[220,350]],e_strike:[1,[60,80]],
+  e_bash:[2,[120,210]],mimic:[2,[130,190]],e_crush:[2,[70,120]],e_shatter:[2,[100,150]],
+  guard:[1,null,[40,50]],prayer:[1,null,[25,35]],duck:[1,null,[10,20]],c_stance:[1,null,[40,40]],shield:[2,null,[100,130]],sw_guard:[2,null,[50,100]],
+  slash:[1,[50,60]],ms_slash:[1,[60,70]],stab:[0,[25,35]],double:[1,[25,35]],parry:[1,[45,60]],skew:[2,[130,170]],f_pi:[3,[120,300]],
+  sp_butt:[0,[30,45],[15,25]],sp_counter:[1,[100,140]],
+  h_break:[1,[40,70]],h_hit:[1,[45,85]],h_shield:[1,[45,60]],h_pierce:[2,[110,160]],h_double:[2,[120,170]],h_strike:[2,[150,200]],h_sweep:[2,[80,130]],h_sound:[2,[100,140]],
+  e_anat:[3,[200,360],[50,75]],h_wall:[3,[220,240]],h_crush:[3,[150,330]],
+  n_weak:[1,[50,60]],n_tear:[1,[35,75]],n_force:[1,[10,20]],
+  ms_split:[2,[120,170]],ms_flash:[0,[50,75]],ms_kendo:[1,[50,70],[5,40]],ms_kendo2:[1,[40,80]],f_ryeo:[3,[100,300]],f_dae:[5,[350,500]],f_shin:[5,[220,320]],
+  sp_push:[0,[25,40]],sp_first:[1,[50,75]],sp_focus:[1,[50,70]],sp_swirl:[1,[40,60]],sp_zone:[5,[230,330]],sp_tri:[3,[90,120]],sp_pierce:[3,[170,230]],sp_wave:[3,[100,150]],
+  hm_spin:[1,[55,85]],hm_lift:[1,[60,95]],hm_throw:[1,[50,80]],hm_drop:[2,[160,220]],hf_spin:[4,[210,300]],hf_big:[3,[220,320]],hf_inert:[3,[40,65]],hf_heavy:[4,[300,420]],
+  u_purge:[4,[36,40]],u_exec:[3,[300,500]],
+};
+(function cardValues(){
+  const rng=v=>v[0]===v[1]?''+v[0]:v[0]+'~'+v[1];
+  for(const[id,[cost,atk,def]] of Object.entries(MID_CARD)){const d=CARDS[id];if(!d)continue;
+    if(typeof d.cost==='number')d.cost=cost;d.d=d.d||[];
+    for(const x of d.d){if(!x)continue;if(x.t==='atk'&&atk){x.a=atk[0];x.b=atk[1]}if(x.t==='def'&&def){x.a=def[0];x.b=def[1]}}
+    const addDef=def&&!d.d.some(x=>x&&x.t==='def');if(addDef)d.d.push({t:'def',a:def[0],b:def[1]});
+    const sub=t=>{let o=t;if(atk)o=o.replace(/(?<!방어 )위력 \d+(?:~\d+)?/,'위력 '+rng(atk));if(def){if(/방어 위력 \d+/.test(o))o=o.replace(/방어 위력 \d+(?:~\d+)?/,'방어 위력 '+rng(def));else o+='\n방어 위력 '+rng(def)}return o};
+    const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sub(g.call(this))}})}else d.text=sub(String(d.text||''))}
+  /* 카드 글과 효과 수치 */
+  const fix=(id,f)=>{const d=CARDS[id];if(!d)return;const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return f(g.call(this))}})}else d.text=f(String(d.text||''))};
+  if(CARDS.gap)CARDS.gap.name='기습';
+  /* 처단: 노르드교·이단 표식에 위력 × 10, 방어도가 있으면 −90% (곱연산) */
+  if(CARDS.u_purge){CARDS.u_purge.xFn=(C,E)=>(E&&E.nord?10:1)*(E&&E.block>0?.1:1);fix('u_purge',t=>t.replace('노르드교에게 위력 +400%','노르드교에게 위력 × 10'))}
+  if(CARDS.duck){for(const x of CARDS.duck.d)if(x.t==='eva'){x.a=10;x.b=10}fix('duck',t=>t.replace(/회피 \d+~\d+/,'회피 10'))}
+  fix('c_est',t=>t.replace('힘 +20','위력 +20'));fix('c_stance',t=>t.replace('힘 +20','위력 +20'));
+  fix('mimic',t=>t.replace('방어도 100','방어 위력 100'));
+  fix('temper',t=>t.replace(/공격 카드 (?:데미지|위력) \+25/,'공격 카드 위력 +25 (중첩 불가)'));
+  fix('e_charge',t=>t.replace('명중률 -30%','명중률 -30%\n1턴간 회피 -20%'));
+  if(CARDS.hardtack){CARDS.hardtack.heal=13;fix('hardtack',t=>t.replace('체력 14 회복','체력 13 회복'))}
 })();
-
-/* ---------- 카드 위력 = 기준에 맞춤 ----------
-   기준 = 40 × (불씨 + 0.5), 둔기 × 1.3, 범위 ×0.8~1.2, 방어 = 공격 ÷ 2
-   공격·방어만 하는 카드 ×1, 효과가 붙으면 ×0.8, 손해(명중 감소 · 자신에게 취약·증기·냉매 · 사용 조건)가 붙으면 ×1.2, 둘 다면 ×1
-   여러 번 치는 카드와 공격+방어 카드는 합이 기준, 카드 안의 비율은 그대로. 고정값 카드는 고정값 그대로 */
-(function cardBase(){
-  const NUM='(\\d+)(?:~(\\d+))?(?![\\d.]|배)';
-  const PW=new RegExp('(방어 )?위력 '+NUM,'g');
-  const LOSS=/^(?:명중(?:률)? -|사용 후 자신에게)|혼자 쓰면 명중 -|자신에게 (?:취약|증기|냉매)|때 사용|중일 때만|에게만|포만감 \d 이상/;
-  const TAG=/^(?:둔기|검|창|검 ?· ?창|둔기 · 망치질|해석|방어)$/;
-  for(const[id,d] of Object.entries(CARDS)){
-    if(!d||!Array.isArray(d.d))continue;const dice=d.d.filter(x=>x&&(x.t==='atk'||x.t==='def')&&(x.a>0||x.b>0));if(!dice.length)continue;
-    const c=typeof d.cost==='number'?Math.max(0,d.cost):1,pw=midPW(c)*(d.hammer?1.3:1);
-    const ds=Object.getOwnPropertyDescriptor(d,'text'),raw=ds&&ds.get?ds.get.call(d):String(d.text||'');
-    const body=raw.replace(/^(?:유일|궁극)[^\n]*\n?/,'');
-    const segs=body.replace(new RegExp('(?:방어 )?위력 '+NUM+'(?: ?× ?\\d+)?','g'),'').split(/\n| \/ |, /).map(x=>x.replace(/^[ ·]+|[ ·,]+$/g,'').trim()).filter(x=>x&&!TAG.test(x));
-    let loss=(d.acc<0)||!!d.selfVuln,eff=!!d.vuln||!!d.draw;
-    for(const x of segs){if(LOSS.test(x))loss=true;else eff=true}
-    const f=1+(loss?.2:0)-(eff?.2:0);
-    const v=dice.reduce((s,x)=>s+(x.a+x.b)/2/(x.t==='def'?pw/2:pw),0);if(!(v>0))continue;const k=f/v;
-    const map=new Map();
-    for(const x of dice){const m=(x.a+x.b)/2*k;let a,b;if(x.a===x.b){a=b=Math.round(m)}else{a=Math.round(m*.8);b=Math.round(m*1.2)}
-      map.set(x.t+':'+x.a+':'+x.b,[a,b]);x.a=a;x.b=b}
-    const sub=t=>t.replace(PW,(m0,isDef,a0,b0)=>{const hit=map.get((isDef?'def':'atk')+':'+a0+':'+(b0!=null?b0:a0));if(!hit)return m0;return(isDef||'')+'위력 '+hit[0]+(b0!=null?'~'+hit[1]:'')});
-    if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return sub(g.call(this))}})}else d.text=sub(String(d.text||''))}
+/* 훈계 삭제(튜토리얼 전투에만 남음) · 새 카드 가격(임시) · 12~14막 성직자 덱도 새 덱으로 */
+(function removed(){
+  if(typeof CARD_PRICE!=='undefined'){delete CARD_PRICE.e_admon;Object.assign(CARD_PRICE,{e_strike:70,e_rush:300,sw_guard:80})}
+  if(typeof PRIEST3_DECK!=='undefined'){for(const k of Object.keys(PRIEST3_DECK))delete PRIEST3_DECK[k];Object.assign(PRIEST3_DECK,{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1})}
 })();
-/* ---------- 말뿐인 저주: 이전 게임에서도 보통 1불씨 공격의 약 1/10, 그 비율 그대로 ---------- */
-(function curseWeak(){const c=CARDS.e_curse;if(!c)return;c.d=[{t:'atk',a:5,b:8}];c.text='위력 5~8'})();
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
 (function cardShowStr(){
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
-  const mul=t=>{const s=k();if(s===1)return t;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>(p||'')+'위력 '+Math.round(+a*s)+(b!=null?'~'+Math.round(+b*s):''))};
+  const lv=()=>{try{return S&&S.run&&S.run.mode==='human'&&!S.run.tutB?lvAddOf(S.run.lvl):0}catch(e){return 0}};
+  /* 레벨당 +1은 카드당 한 번이라 첫 위력에만 더해 보여 줌 */
+  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>{const add=first?L:0;first=false;return(p||'')+'위력 '+Math.round((+a+add)*s)+(b!=null?'~'+Math.round((+b+add)*s):'')})};
   for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
     const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(g.call(this))}})}
     else{const base=String(d.text||'');Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(base)},set(v){Object.defineProperty(d,'text',{configurable:true,enumerable:true,writable:true,value:v})}})}}
 })();
 
-/* ---------- 적 카드 = 같은 카드인 내 카드와 같은 위력 ---------- */
+/* ---------- 적 카드 = 같은 카드인 내 카드와 같은 값, 적 덱 (새 기획서 캐릭터 탭) ---------- */
 (function enemySame(){
-  const same={'막기':'guard','말뿐인 저주':'e_curse','어설픈 베기':'slash','무리한 돌격':'e_charge','약점 노리기':'n_weak',
+  Object.assign(ACT,{
+    '강타':{k:'atk',d:[A(60,80)],cost:1},
+    '기습':{k:'atk',d:[A(20,70)],cost:1,vuln:1},
+    '몸 낮추기':{k:'def',d:[D(10,20)],cost:1,desc:'회피 10',fx:async()=>{const E=S.C.E;E.evaB=(E.evaB||0)+10;clog(`${E.name}: 회피 +10`,'e')}},
+    '검 들어 막기':{k:'def',d:[D(50,100)],cost:2},
+    '약점 확인':{k:'atk',d:[A(25,45)],cost:1,neg:1,desc:'적중 시 약점 노출',fx:async hit=>{if(!hit)return;const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('player','약점 노출','info');clog('약점 확인: 약점 노출','e')}},
+    '양손베기':{k:'atk',d:[A(40,60),A(40,60)],cost:2,neg:1,desc:'2번 공격, 둘 다 적중하면 표식 +1',fx:async()=>{const C=S.C,E=C.E,m=C.mk;if((E.hitN||0)<2)return;if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('player',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`,'e')}},
+  });
+  for(const k of ['말뿐인 저주','무리한 돌격','뜯어지는 강타'])if(ACT[k])ACT[k].cost=2;
+  const same={'막기':'guard','말뿐인 저주':'e_curse','어설픈 베기':'slash','무리한 돌격':'e_charge','약점 노리기':'n_weak','내려찍기':'smash',
     '명령 이행-베기':'ms_slash','명령 이행-내려찍기':'smash','명령 이행-처단':'u_purge','명령 이행-방패 세우기':'shield','명령 이행-빈틈 노리기':'gap',
-    '행동-약점 찢기':'n_tear','행동-표식 강제 부여':'n_force','행동-파쇄':'e_shatter','행동-처형 집행':'u_exec','꿰기':'skew','자루 치기':'sp_butt'};
+    '행동-약점 찢기':'n_tear','행동-표식 강제 부여':'n_force','행동-파쇄':'e_shatter','행동-처형 집행':'u_exec','꿰기':'skew','자루 치기':'sp_butt',
+    '뼈와 살의 해체학':'e_anat','으스러트리기':'e_crush','박 살':'e_bash','뜯어지는 강타':'e_rend'};
   for(const[k,id] of Object.entries(same)){const a=ACT[k],c=CARDS[id];if(!a||!c||!Array.isArray(c.d))continue;
     const t=a.k==='def'?'def':'atk';const d=c.d.filter(x=>x&&x.t===t).map(x=>({...x}));if(d.length)a.d=d}
-  /* 적에게만 있는 카드도 같은 기준: 효과가 붙으면 × 0.8, 사용 조건까지 붙으면 × 1 */
-  const own={'몰아세우기':[1,.8],'번제-밀어넣기':[3,1]};
-  for(const[k,[c,f]] of Object.entries(own)){const a=ACT[k];if(!a)continue;const m=midPW(c)*f;a.d=[{t:'atk',a:Math.round(m*.8),b:Math.round(m*1.2)}]}
-  if(ACT['자루 치기'])ACT['자루 치기'].desc='남은 거리 30% 이하일 때만 · 방어 위력 3~5';
+  if(ACT['말뿐인 저주'])ACT['말뿐인 저주'].fx=async()=>{const E=S.C.E,v=Math.floor(5*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`말뿐인 저주: 방어 위력 5 × 힘 → 방어도 +${v}`,'e')};
+  if(ACT['몰아세우기'])ACT['몰아세우기'].d=[A(45,60)];
+  if(ACT['번제-밀어넣기'])ACT['번제-밀어넣기'].d=[A(150,200)];
+  if(ACT['자루 치기'])ACT['자루 치기'].desc='남은 거리 30% 이하일 때만 · 방어 위력 15~25';
+  const deck=(k,o)=>{if(ENEMY[k])ENEMY[k].deck=o};
+  deck('priest',{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1});
+  deck('cultist',{'어설픈 베기':2,'무리한 돌격':1,'약점 노리기':2,'숨 고르기':1,'기습':1,'몸 낮추기':2});
+  deck('inquisitor',{'명령 이행-베기':2,'명령 이행-내려찍기':2,'명령 이행-처단':1,'검 들어 막기':2});
+  deck('nordJudge',{'행동-약점 찢기':2,'행동-표식 강제 부여':2,'행동-파쇄':1,'행동-처형 집행':1,'양손베기':1,'약점 확인':2});
+  if(ENEMY.nordJudge){ENEMY.nordJudge.passives=(ENEMY.nordJudge.passives||[]).filter(p=>p[0]!=='번진 재');ENEMY.nordJudge.passives.push(['번진 재','회피 -25%'])}
 })();
