@@ -25,6 +25,8 @@ function purgeDeleted(r){if(!r)return r;const okc=c=>c&&CARDS[c.id],LG={"g_lhood
 function heavySync(r){if(!r||r.mode!=='human')return;const n=pt('heavy')?Math.min(5,Math.floor((r.store||[]).length/10)):0,b0=r.heavyB||0,base=r.maxHp-b0,want=Math.round(base*.05*n),d=want-b0;if(!d)return;r.heavyB=want;r.maxHp=Math.max(1,r.maxHp+d);if(d>0)r.hp+=d;r.hp=Math.min(r.hp,r.maxHp)}
 function migrateRun(r){
   if(!r)return r;r.store=r.store||[];purgeDeleted(r);
+  /* 따뜻한 온기: 이미 얻은 판도 장비 보관함에 보이게 */
+  if(r.flags&&r.flags.warm){r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm')}
   /* 체력 5배 이전의 저장: 주인공 체력도 5배로 맞춤 */
   if(r.mode==='human'&&!r.hp5&&!r.tutB&&!r.train){r.base1=(r.base1||0)*5;r.maxHp=Math.round((r.maxHp||0)*5);r.hp=Math.round((r.hp||0)*5);r.hp5=1}
   /* V2.38.81.22: 아랫지형 송출관 삭제 — 저장된 전투에서도 뺌 */

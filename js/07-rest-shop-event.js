@@ -21,7 +21,7 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
 </div>`;
   $('#rHeal').onclick=()=>{r.hp=Math.min(r.maxHp,r.hp+amt);renderTop();const j=campJudge(r),ch=$('#rChat'),bx=$('#rChoices');let h='';
     if(j){const big=j.pw>=100;h=`<p>${j.name} · 위력 ${j.v}${j.k!==1?` × ${j.k}`:''} = ${j.pw} → <b>${big?'대성공':'성공'}</b></p>`;
-      if(big&&!(r.flags&&r.flags.warm)){r.flags=r.flags||{};r.flags.warm=true;h+='<p>모닥불가 사람과 대화</p><p>모닥불이 꺼졌다 · 따뜻한 온기 획득 (턴당 체력 2% 회복)</p>'}}
+      if(big&&!(r.flags&&r.flags.warm)){r.flags=r.flags||{};r.flags.warm=true;r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm');h+='<p>모닥불가 사람과 대화</p><p>모닥불이 꺼졌다 · 따뜻한 온기 획득 (턴당 체력 2% 회복)</p>'}}
     ch.hidden=false;ch.innerHTML=h;bx.innerHTML='<button class="choice" id="rGo"><b>떠난다</b></button>';$('#rGo').onclick=()=>showMap();save()};
   tutShow();
 }

@@ -84,4 +84,4 @@ EV1.spear={title:'창 사건',scene:'ash',nodes:{
 function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
 function spSpearGive(r){if(!ownWpn(r,'n_spear'))wbagOf(r).push('n_spear')}
 function spSparFoe(){const e=makeEnemy('cultist');e.name='노르드교 창비무파';e.rwNormal=1;e.spar1=1;return e}
-const KEEP_ITEM={spbook:{n:'창무의 비급서',t:'얻는 즉시 창 숙련도 +15회'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
+const KEEP_ITEM={warm:{n:'따뜻한 온기',t:'보유 시 턴당 체력 2% 회복'},spbook:{n:'창무의 비급서',t:'얻는 즉시 창 숙련도 +15회'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
