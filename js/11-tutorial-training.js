@@ -150,7 +150,7 @@ const TB1=[
   {m:'say',hl:()=>$('#modal .st-list')||$('#stsheet'),t:'턴이 끝나면 사라집니다.',post:tbClose},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'win'},
 ];
-/* 전투 2 — 적이 나를 때리는 방법 (필중 · 오른쪽부터 내기 · 노여움은 실제 규칙 그대로) */
+/* 전투 2 — 적이 나를 때리는 방법 (오른쪽부터 내기 · 노여움은 실제 규칙 그대로) */
 const TB2=[
   {m:'say',pre:()=>wait(400),hl:()=>$('#eplate .ecost'),t:'상대도 불씨가 있습니다. 카드를 낼 때마다 불씨가 재가 됩니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'이건 남은 거리입니다. 상대가 움직이기 전에 공격할 수 있는 횟수입니다.'},
@@ -163,8 +163,7 @@ const TB2=[
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'붉은 띠가 마지막입니다. 다음 카드를 내면 상대가 움직입니다.'},
-  {m:'say',hl:()=>TH.chip(/^필중/)||$('#gapLane'),t:'여기까지 붙으면 서로의 공격이 반드시 맞습니다.'},
-  {m:'play',hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
   {m:'say',pre:()=>wait(350),hl:()=>$('#gapLane'),t:'상대가 다가오면 남은 불씨로 카드를 몰아서 냅니다.',release:true},
   {m:'wait',w:'played'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.chip(/^노여움/)||$('#ppanel'),t:'노여움이 붙었습니다. 노여움 1당 약화 10입니다.'},

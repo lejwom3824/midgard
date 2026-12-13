@@ -210,7 +210,7 @@ async function enemyStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;
   if(C.palShield){C.palShield=false;await wait(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
   if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');sfx('reach');await wait(150);setTimeout(()=>en.classList.remove('lunge'),200)}
-  const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=E.tut&&!E.tbRight?1:ri(1,100);
+  const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=E.tut?1:ri(1,100);
   if(gm&&o.gim==='read')ch=gm.ok()?0:100;
   const her=!!(S.run.flags&&S.run.flags.heresy);if(o.exec||(o.purge&&her))ch=100;
   /* V2.41.93.29 해수면: 회피에 실패한 공격을 턴마다 한 번 흘려 넘김 — 회피 불가 공격은 제외 */

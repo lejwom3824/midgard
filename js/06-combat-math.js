@@ -13,8 +13,8 @@ const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
    필살의 집념: 그 대상에 쌓인 명중률 · 일점집중: 이번 턴 명중률 */
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
 const pAccD=E=>spearOn()?Math.floor(10*distOf(E)+1e-9):distB(E);
-/* 필중: DT 0에서 낸 공격(나와 적 모두) · 창은 DT 1에서 낸 공격 — HIT 100 */
-const sureOk=E=>!!(E&&!E.noAct&&E.apMax>0&&E.key!=='connector'&&!(S.run&&S.run.tut));
+/* 필중(DT 0에서 낸 공격 HIT 100)은 삭제 (12/13) — 거리 보정만 남음 */
+const sureOk=E=>false;
 const sureP=E=>sureOk(E)&&(distOf(E)===0||(spearOn()&&E.apMax>1&&distOf(E)===1));
 const sureE=E=>sureOk(E)&&distOf(E)===0;
 const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.turn?C.spAccT.v:0)};

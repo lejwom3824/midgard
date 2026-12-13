@@ -246,15 +246,14 @@ function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.h
 function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle==='function')ultSettle();hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}}
 
 
-/* 레벨 창 — 갱신도 · 킬 카운트 · 숙련도 · 카드별 사용 횟수 (상단 Lv를 누르면 열림) */
+/* 레벨 창 — 갱신도 · 경험도(킬) · 숙련도만, 서로 나눠서 (상단 Lv를 누르면 열림) · 카드별 숙련도는 카드 뒷면에 */
+function glRawOf(id,n){const d=CARDS[id];if(!d||!n)return 0;const fu=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id),cap=fu?2:5;n=Math.min(n,cap);
+  return d.rar==='mastery'?(fu?200:80)*n+(n>=cap?480:0):((typeof GL_GRADE!=='undefined'&&GL_GRADE[d.rar])||2)*n}
 function openLvPanel(){const r=S.run;if(!r||(S.tb&&!S.tb.paused))return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
   const need=lvNeed(r.lvl),exp=Math.floor(r.exp||0),pct=Math.min(100,Math.round(exp/need*100)),U=r.glUse||{};
-  const cls=[['검','ms'],['창','msP'],['둔기','msH']].filter(([,k])=>r[k]&&r[k].uses>0).map(([n,k])=>{const x=r[k],nx=typeof MS_STEP!=='undefined'&&x.step<4?MS_STEP[x.step]:null;return`<div><b>${n} 숙련도</b>카드 사용 ${x.uses}회 · 자세 ${Math.min(4,x.step)} / 4${nx?` · 다음 자세 ${nx}회`:x.step>=5?' · 합성 열림':' · 합성 25회'}</div>`}).join('');
-  const ids=[...new Set([...(r.deck||[]),...(r.store||[])].map(c=>c.id).concat(Object.keys(U)))].filter(id=>CARDS[id]);
-  const cap=id=>typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,ms=id=>CARDS[id].rar==='mastery';
-  ids.sort((a,b)=>(ms(b)-ms(a))||((U[b]||0)/cap(b)-(U[a]||0)/cap(a))||CARDS[a].name.localeCompare(CARDS[b].name,'ko'));
-  const rows=ids.map(id=>{const n=Math.min(cap(id),U[id]||0),c=cap(id),done=n>=c;return`<div style="display:flex;justify-content:space-between;gap:12px${done?';opacity:.6':''}"><span><b${ms(id)?' style="color:#ff9a3c"':''}>${CARDS[id].name}</b></span><span>${n} / ${c}${done?' · 완성':''}</span></div>`}).join('');
-  m.innerHTML=`<div class="panel" style="width:min(720px,100%);max-height:100%"><div class="maphead"><div><div class="psub">갱신</div><div class="ptitle">Lv ${r.lvl}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="plist" style="overflow:auto"><div><b>갱신도</b>${exp} / ${need} (${pct}%)</div><div><b>킬 카운트</b>${r.kl||1}</div>${cls}
-    <div><b>카드 사용</b>카드를 사용하면 숙련도가 오르고, 오른 숙련도는 갱신으로 이어진다 · 카드마다 5회, 합성 카드는 2회까지</div>${rows||'<div>아직 쓴 카드가 없다</div>'}</div></div>`;
+  const gl=Math.round(Object.keys(U).reduce((s,id)=>s+glRawOf(id,U[id]),0));
+  const box=(t,v,sub)=>`<div style="flex:1 1 0;min-width:0;border:1px solid #6a5a4466;border-radius:8px;padding:14px 12px;text-align:center"><div class="psub">${t}</div><div class="ptitle" style="margin:6px 0 4px">${v}</div><div style="color:var(--bone-dim);font-size:13px">${sub}</div></div>`;
+  m.innerHTML=`<div class="panel" style="width:min(720px,100%)"><div class="maphead"><div><div class="psub">갱신</div><div class="ptitle">Lv ${r.lvl}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+    <div style="border:1px solid #6a5a4466;border-radius:8px;padding:14px 12px;margin-bottom:10px"><div class="psub">갱신도</div><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><i style="flex:1;height:8px;border-radius:4px;background:#2a2f37;overflow:hidden;display:block"><i style="display:block;height:100%;width:${pct}%;background:#e4c48e"></i></i><b>${exp} / ${need}</b></div></div>
+    <div style="display:flex;gap:10px">${box('경험도',r.kl||1,'킬')}${box('숙련도',gl,'카드 사용')}</div></div>`;
   $('#mClose').onclick=closeModal}

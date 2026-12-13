@@ -395,3 +395,26 @@
 .bwpn span.off{opacity:.22}
 .bwpn svg{width:1.7em;height:1.7em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .bws{margin-top:.25em;font-size:1.1em;line-height:1.2;color:var(--bone)}
+
+/* 사건 판정: 카드 3장을 한 줄로 · 카드 묶음을 뜯으면 빛난 뒤 카드가 나옴 */
+.evchk-g{flex-wrap:nowrap!important;gap:14px;position:relative}
+.evchk-c{flex:1 1 0;min-width:0;max-width:300px}
+.evchk-v{font-size:14px;line-height:1.5;word-break:keep-all}
+.evchk-g.sealed .evchk-c{opacity:0;pointer-events:none;transform:translateY(46px) scale(.72) rotateY(80deg)}
+.evchk-g.deal .evchk-c{animation:evDeal .62s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i)*.17s)}
+@keyframes evDeal{0%{opacity:0;transform:translateY(46px) scale(.72) rotateY(80deg);filter:brightness(4)}55%{opacity:1;filter:brightness(2.2)}100%{opacity:1;transform:none;filter:none}}
+.evpack{position:relative;width:170px;height:236px;margin:6px auto -250px;z-index:3;cursor:pointer;display:grid;place-items:center;animation:pkIdle 1.5s ease-in-out infinite}
+.evpack b{position:relative;z-index:2;font-family:var(--serif,inherit);font-size:20px;color:#1a1408;background:#e4c48e;padding:6px 18px;border-radius:6px;box-shadow:0 0 18px #e4c48e88}
+.evpack .pk-h{position:absolute;left:0;right:0;height:50%;background:linear-gradient(135deg,#3a2f22,#15110c);border:2px solid #b8925a;box-shadow:inset 0 0 26px #000a}
+.evpack .pk-top{top:0;border-bottom:1px dashed #e4c48e;border-radius:10px 10px 0 0}.evpack .pk-bot{bottom:0;border-top:0;border-radius:0 0 10px 10px}
+.evpack .pk-glow{position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9b0 22%,#e4c48e66 46%,transparent 70%);opacity:0;transform:scale(.2);z-index:1;pointer-events:none}
+.evpack.open{animation:pkShake .3s linear}.evpack.open b{opacity:0;transition:opacity .15s}
+.evpack.open .pk-top{animation:pkTop .6s .28s ease-in forwards}.evpack.open .pk-bot{animation:pkBot .6s .28s ease-in forwards}
+.evpack.open .pk-glow{animation:pkGlow .75s .22s ease-out forwards}
+@keyframes pkIdle{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+@keyframes pkShake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-5px) rotate(-2deg)}80%{transform:translateX(5px) rotate(2deg)}}
+@keyframes pkTop{to{transform:translate(-30px,-150px) rotate(-24deg);opacity:0}}
+@keyframes pkBot{to{transform:translate(20px,130px) rotate(12deg);opacity:0}}
+@keyframes pkGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(3.2)}}
+@media (prefers-reduced-motion:reduce){.evpack{animation:none}}
+@media (max-width:640px){.evchk-c{zoom:.6}.evpack{zoom:.7}}
