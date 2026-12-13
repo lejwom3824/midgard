@@ -225,7 +225,8 @@ async function enemyStrike(die,o={}){
     if(o.expo&&expoOn()){M*=1+o.expo;tg.push(`약점 노출 +${o.expo*100}%`)}
     if(o.fracX&&fracOn()){M*=1+o.fracX;tg.push(`골절 +${o.fracX*100}%`)}
     if(o.purge){/* 노르드교·이단 표식이면 위력 × 10, 방어도가 있으면 −90% (곱연산) */const m2=(her||nordW()?10:1)*(C.block>0?.1:1);if(m2!==1){M*=m2;tg.push(`처단 ×${+m2.toFixed(2)}`)}}
-    if(M!==1){dmg=Math.round(dmg*M);txt=`[${tg.join(' · ')}] `+txt}}
+    if(M!==1){dmg=Math.round(dmg*M);txt=`[${tg.join(' · ')}] `+txt}
+    {const k=typeof diffTake==='function'?diffTake():1;if(k!==1){dmg=Math.round(dmg*k);txt=`[난이도 받는 피해 ×${k}] `+txt}}}
   const critE=!o.mercy&&!E.tut&&roll<=ch&&rnd()*100<Math.max(0,ch)/10;if(critE){dmg=Math.round(dmg*1.5);txt='[치명타 ×1.5] '+txt}
   {const hit=roll<=ch,bb=Math.min(C.block,dmg);await diceFocus({foe:true,lb:o.mercy?`${E.name} · 안 아프게 빨리`:`${E.name} · 공격 주사위${gm?` · ${gm.n} ${gm.ok()?'성공':'실패'}`:''}`,a:o.mercy?0:die.a,b:o.mercy?0:die.b,r0:o.mercy?'—':r0,pow:o.mercy?'남은 체력':v,hit,ch,dmg:hit?dmg-bb:0,bl:hit?bb:0})}
   if(C.ultFx&&!C.ultFx.hitDone){C.ultFx.hitDone=true;try{await C.ultFx.impact()}catch(e){}}

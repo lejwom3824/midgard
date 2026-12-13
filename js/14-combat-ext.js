@@ -28,7 +28,7 @@ function a2Give(k,n){const C=S.C;if(!C||n<=0)return;
 /* ── 간접 피해 (소각) ── */
 const phaseFoe=E=>!!(E.boss&&E.phase===1);
 function withE(E,fn){const C=S.C,prev=C.E;C.E=E;try{return fn()}finally{if(alive(prev)||!alive(C.E))C.E=alive(prev)?prev:C.E}}
-function pIndirect(n,lb){const C=S.C,r=S.run;if(n<=0)return 0;const b=Math.min(C.block,n);C.block-=b;const l=Math.min(n-b,Math.max(0,r.hp-1));r.hp-=l;
+function pIndirect(n,lb){const C=S.C,r=S.run;if(n>0&&typeof diffTake==='function')n=Math.round(n*diffTake());if(n<=0)return 0;const b=Math.min(C.block,n);C.block-=b;const l=Math.min(n-b,Math.max(0,r.hp-1));r.hp-=l;
   fxAt('player',`${lb} -${l}`,'self');clog(`자신의 ${lb} ${n} (간접 · 체력 1 아래로 내려가지 않음)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${l}`);return l}
 /* 턴 종료 (플레이어 턴 끝) — 소각 고정 피해 */
 function a2EndTick(){const C=S.C;
