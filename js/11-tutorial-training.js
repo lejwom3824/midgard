@@ -170,7 +170,7 @@ const TB2=[
   {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),t:'약화만큼 위력이 내려갑니다. 카드를 한 장 쓰면 노여움은 사라집니다.',post:()=>tbFlip('slash',false)},
   {m:'say',pre:()=>wait(200),hl:()=>$('#ppanel .gapbar'),t:'이건 모든 상대가 움직이기까지 남은 거리입니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다.'},
-  {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 줍니다.'},
+  {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 주고, 방어도가 있는 동안 받는 데미지가 30% 줄어듭니다.'},
   {m:'say',pre:async()=>{openMePanel();await wait(300)},hl:()=>TH.mp('eva'),t:'이건 회피입니다. 높을수록 적의 공격이 빗나갑니다.',post:tbClose},
   {m:'say',pre:()=>wait(200),hl:()=>$('#endTurn'),t:'턴 종료를 누르기 전까지는 내 행동과 상대 행동이 번갈아 옵니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'턴을 끝내면 상대는 그 자리에서 남은 불씨로 움직입니다.'},
