@@ -4,7 +4,7 @@
    고르는 순서: 부정적 키워드를 거는 카드 → (코스트가 넉넉하면) 자신에게 이로운 카드 → 공격 → 방어는 맨 마지막 */
 const FOE_FIN=new Set(['처단','삭제']);
 const FOE_NEG=new Set(['고해 강요','백색의 불꽃','미스틸테인','반려 서류','냉매 살포','해설','곡해','레바테인-타격','점화','정의 집행','낙인']);
-function actCost(n,E){if(E&&E.tut&&n==='말뿐인 저주')return 1;/* 튜토리얼 대본은 옛 불씨 그대로 */const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
+function actCost(n,E){const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
 function actCost0(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost;if(FOE_FIN.has(n))return 3;if(a.gim)return 2;return 1}
 function actType(n){const a=ACT[n];if(!a)return'atk';if(a.k==='cmd')return a.rally?'sup':ACT[a.cmd]&&ACT[a.cmd].k==='def'?'def':'atk';if(a.neg)return'atk';if(a.k==='def')return'def';if(a.k==='atk'||FOE_NEG.has(n)||n==='정정')return'atk';return'sup'}
 function actNeg(n){const a=ACT[n];return!!(a&&(a.vuln||a.pend||a.strip||a.neg||FOE_NEG.has(n)))}
@@ -56,7 +56,7 @@ function foeRefill(E){const C=S.C;if(E.noAct){E.c=0;E.cMax=0;E.ap=0;E.apMax=0;E.
 const FOE_DRAW=new Set(['숨 고르기','망치 돌리기']);const foeDrawOk=(E,n)=>!FOE_DRAW.has(n)||(E.fdeck||[]).length+(E.fdisc||[]).length>0;
 function foePick(E){if(E.key==='bishop')return bishopPick(E);const h=E.hand,c=E.c,isU=n=>!!(ACT[n]&&ACT[n].ult),ok=i=>(actCost(h[i],E)<=c||isU(h[i])&&c>0&&c>=Math.min(actCost(h[i],E),E.cMax||0))&&actReady(E,h[i])&&foeDrawOk(E,h[i]);const idx=h.map((_,i)=>i).filter(ok);if(!idx.length)return-1;
   /* 새 기획서: 패의 가장 오른쪽부터, 낼 수 있는 카드를 냄 (보스 등 특수 적은 패턴 따로) */
-  if(!E.tut&&!E.trDeck&&!E.tbDeck)return idx[idx.length-1];
+  if(E.tbRight||(!E.tut&&!E.trDeck&&!E.tbDeck))return idx[idx.length-1];
   /* V2.35.74.20 카드 내는 순서: 예고한 궁극기 → 나에게 거는 카드 → 이로운 카드(낸 뒤 공격 한 장 낼 코스트가 남을 때) → 공격 → 방어, 같은 종류는 코스트 큰 것부터, 같으면 패 왼쪽부터 */
   {const u=idx.find(i=>isU(h[i]));if(u!=null)return u}
   {const eg=ENEMY[E.key]&&ENEMY[E.key].eager;if(eg&&S.C&&S.C.apBurst){const j=idx.find(i=>h[i]===eg);if(j!=null)return j}}
@@ -210,7 +210,7 @@ async function enemyStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;
   if(C.palShield){C.palShield=false;await wait(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
   if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');sfx('reach');await wait(150);setTimeout(()=>en.classList.remove('lunge'),200)}
-  const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=E.tut?1:ri(1,100);
+  const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=E.tut&&!E.tbRight?1:ri(1,100);
   if(gm&&o.gim==='read')ch=gm.ok()?0:100;
   const her=!!(S.run.flags&&S.run.flags.heresy);if(o.exec||(o.purge&&her))ch=100;
   /* V2.41.93.29 해수면: 회피에 실패한 공격을 턴마다 한 번 흘려 넘김 — 회피 불가 공격은 제외 */

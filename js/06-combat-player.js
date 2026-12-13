@@ -314,7 +314,7 @@ async function pStrike(die,o={}){
   const tf=tutForce(),r0=o.r0!=null?o.r0:rollDie(die,true),gp=gapP(o.atk!=null?o.atk:pAtk(),E.def),sw=(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow()+pLvOnce(o),v0=o.nul?0:Math.max(0,r0+gp+sw),v=Math.round(v0*atkScale()*(o.scale||1));
   const vs=(o.nul?`${r0}→0 [무효]`:`${r0}${C.pStr?` + 위력 ${C.pStr}`:''}${C.pWkF?` − 약화 ${C.pWkF}`:''}${C.rage?` − 노여움 ${C.rage*10}`:''}${trPow()?` + 특성 ${trPow()}`:''}`)+(v!==v0&&!o.nul?` → ${v}`:'');
   const ch=o.sure?100:pHit(E,o.accAdd),roll=ri(1,100),lb=o.label||'공격';
-  const lz=leechOn(),hit=tf?tf.hit:r.tutB?true:roll<=ch,crit=hit&&!o.nul&&!tf&&!r.tutB&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
+  const lz=leechOn(),hit=tf?tf.hit:r.tutB&&S.tbN!==2?true:roll<=ch,crit=hit&&!o.nul&&!tf&&!r.tutB&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
   if(!C.yeonFast&&!o.quick){const rg=pDieRange(die);await diceFocus({lb:`${lb} 주사위 → ${E.name}`,a:rg[0],b:rg[1],r0,pow:v,hit,ch:E.key==='connector'?'???':ch,dmg:loss,bl})}
   if(C.over)return false;
   const CK=o.quick?null:await cardCut(hit),hp0=E.hp/Math.max(1,E.maxHp);if(C.over)return false;
@@ -413,7 +413,7 @@ async function endTurn(){
   if(await a2EndTurn()){S.busy=false;return}
   if(fleeResolve())return;
   await wait(380);
-  if(r.tutB&&S.tb)await tbPauseBox('이제 적의 차례입니다');
+  if(r.tutB&&S.tb)await tbPauseBox('상대가 행동합니다');
   for(const f of liveFoes()){if(C.over||r.hp<=0)break;if(f.noAct)continue;await withFoe(f,()=>enemyTurn())}
   C.fleeX=0;
   S.busy=false;

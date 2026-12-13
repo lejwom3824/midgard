@@ -116,7 +116,8 @@ const tbDmg=(v,tr)=>formula(v,0,1,tr||[],1).fin;
 const tbAvg=id=>{const x=CARDS[id]&&(CARDS[id].d||[]).find(x=>x.t==='atk');return x?Math.round((x.a+x.b)/2):0};
 function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,atk:1,def:1,acc:70,eva:50,tut:true,block:0,dmgMul:1,revenge:0,mid:false,strF:0});
   if(n===1){E.noAct=true;E.maxHp=tbDmg(tbAvg('slash'))+tbDmg(tbAvg('gap'))+tbDmg(tbAvg('slash')+20,[{n:'취약',v:.1,r:1}])}
-  else{E.tbDeck=['훈계','말뿐인 저주','말뿐인 저주','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주'];E.tbCost=3;E.tbDraw=5;E.apBase=4;E.apMax=4;E.maxHp=tbDmg(tbAvg('slash'))*4}
+  else{/* 노른교 성직자가 실제로 쓰는 카드 · 패의 오른쪽부터 냄 (첫 패: 말뿐인 저주 → 강타) */
+    E.tbDeck=['막기','막기','강타','강타','말뿐인 저주','강타','막기','강타','막기','말뿐인 저주'];E.tbRight=true;E.tbCost=3;E.tbDraw=5;E.apBase=4;E.apMax=4;E.maxHp=tbDmg(tbAvg('slash'))*4}
   E.hp=E.maxHp;return E}
 /* 전투 1 — 내가 때리는 법, 버프 */
 const TB1=[
@@ -145,33 +146,37 @@ const TB1=[
   {m:'say',pre:async()=>{await wait(300);await tbAim('slash')},hl:()=>[...document.querySelectorAll('#echips .chip')].find(x=>/^취약/.test(chipText(x)))||$('#eplate .ebar'),post:tbUnaim},
   {m:'say',pre:()=>wait(300),hl:()=>TH.card('c_stance'),t:'이 카드를 사용하면 위력이 오릅니다.'},
   {m:'play',hl:()=>[TH.card('c_stance'),$('#ppanel .pp-hp')],id:'c_stance',w:'played'},
-  {m:'click',pre:()=>wait(300),hl:()=>TH.chip(/^힘/),w:'sheet'},
+  {m:'click',pre:()=>wait(300),hl:()=>TH.chip(/^위력/),w:'sheet'},
   {m:'say',pre:()=>wait(150),hl:()=>$('#modal .st-list')||$('#stsheet'),t:'카드 위력에 20이 더해집니다.'},
   {m:'say',hl:()=>$('#modal .st-list')||$('#stsheet'),t:'위력이 높을수록 상대에게 가하는 데미지가 커집니다.'},
   {m:'say',hl:()=>$('#modal .st-list')||$('#stsheet'),t:'턴이 끝나면 사라집니다.',post:tbClose},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'win'},
 ];
-/* 전투 2 — 적이 나를 때리는 방법 */
+/* 전투 2 — 적이 나를 때리는 방법 (필중 · 오른쪽부터 내기 · 노여움은 실제 규칙 그대로) */
 const TB2=[
   {m:'say',pre:()=>wait(400),hl:()=>$('#eplate .ecost'),t:'상대도 불씨가 있습니다. 카드를 낼 때마다 불씨가 재가 됩니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'이건 남은 거리입니다. 상대가 움직이기 전에 공격할 수 있는 횟수입니다.'},
   {m:'say',pre:()=>{S.gapPre=1;gapRender();return wait(200)},hl:()=>$('#gapLane'),t:'이 카드를 내면 상대가 여기까지 다가옵니다.',post:()=>{S.gapPre=null;gapRender()}},
   {m:'play',hl:()=>[TH.card('guard'),$('#ppanel .pp-hp')],id:'guard',w:'played'},
   {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'카드를 낼 때마다 상대가 다가옵니다.'},
+  {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
+  {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
+  {m:'say',hl:()=>TH.mp('hand'),t:'적은 패의 오른쪽 카드부터 냅니다.'},
+  {m:'say',pre:()=>{foeCardZoom('말뿐인 저주');return wait(250)},hl:()=>$('#fczoom .fcz'),t:'적의 카드를 누르면 크게 보입니다. 이건 적의 공격 위력입니다.',post:()=>{const z=$('#fczoom');if(z){z.hidden=true;z.innerHTML=''}tbClose()}},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'붉은 띠가 마지막입니다. 다음 카드를 내면 상대가 움직입니다.'},
-  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
+  {m:'say',hl:()=>TH.chip(/^필중/)||$('#gapLane'),t:'여기까지 붙으면 서로의 공격이 반드시 맞습니다.'},
+  {m:'play',hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
   {m:'say',pre:()=>wait(350),hl:()=>$('#gapLane'),t:'상대가 다가오면 남은 불씨로 카드를 몰아서 냅니다.',release:true},
   {m:'wait',w:'played'},
-  {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),post:()=>tbFlip('slash',false)},
+  {m:'say',pre:()=>wait(300),hl:()=>TH.chip(/^노여움/)||$('#ppanel'),t:'노여움이 붙었습니다. 노여움 1당 약화 10입니다.'},
+  {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),t:'약화만큼 위력이 내려갑니다. 카드를 한 장 쓰면 노여움은 사라집니다.',post:()=>tbFlip('slash',false)},
   {m:'say',pre:()=>wait(200),hl:()=>$('#ppanel .gapbar'),t:'이건 모든 상대가 움직이기까지 남은 거리입니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 남은 거리가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
-  {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
-  {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
-  {m:'say',pre:()=>{foeCardZoom('말뿐인 저주');return wait(250)},hl:()=>$('#fczoom .fcz'),t:'적의 카드를 누르면 크게 보입니다. 이건 적의 공격 위력입니다.',post:()=>{const z=$('#fczoom');if(z){z.hidden=true;z.innerHTML=''}tbClose()}},
   {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 줍니다.'},
   {m:'say',pre:async()=>{openMePanel();await wait(300)},hl:()=>TH.mp('eva'),t:'이건 회피입니다. 높을수록 적의 공격이 빗나갑니다.',post:tbClose},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#endTurn'),t:'턴 종료를 누르기 전까지는 내 행동과 상대 행동이 번갈아 옵니다.'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'턴을 끝내면 상대는 그 자리에서 남은 불씨로 움직입니다.'},
   {m:'end',pre:()=>wait(250),hl:()=>$('#endTurn'),t:'이건 턴 종료입니다. 눌러야 턴이 끝납니다.',w:'end'},
   {m:'wait',w:'turn'},

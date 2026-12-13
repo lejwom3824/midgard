@@ -14,7 +14,7 @@ const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
 const pAccD=E=>spearOn()?Math.floor(10*distOf(E)+1e-9):distB(E);
 /* 필중: DT 0에서 낸 공격(나와 적 모두) · 창은 DT 1에서 낸 공격 — HIT 100 */
-const sureOk=E=>!!(E&&!E.noAct&&E.apMax>0&&!E.tut&&E.key!=='connector'&&!(S.run&&(S.run.tutB||S.run.tut)));
+const sureOk=E=>!!(E&&!E.noAct&&E.apMax>0&&E.key!=='connector'&&!(S.run&&S.run.tut));
 const sureP=E=>sureOk(E)&&(distOf(E)===0||(spearOn()&&E.apMax>1&&distOf(E)===1));
 const sureE=E=>sureOk(E)&&distOf(E)===0;
 const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.turn?C.spAccT.v:0)};

@@ -161,7 +161,7 @@ function renderPlayer(){
   if(C.evaB)chips.push(stChip('eva',`+${C.evaB}`,`회피 +${C.evaB}`));
   if(C.pWeak)chips.push(kwChip('frail',C.pWeak,`허약 ${C.pWeak}`));
   if(C.pWkF)chips.push(kwChip('weak',C.pWkF,`약화 ${C.pWkF} · 위력 -${C.pWkF}`));
-  if(C.pStr)chips.push(kwChip('str',C.pStr,`힘 ${C.pStr} · 위력 +${C.pStr}`));
+  if(C.pStr)chips.push(kwChip('str',C.pStr,`위력 +${C.pStr}`));
   if(C.freshN)chips.push(stChip('fresh',C.freshN,`${PTRAIT.fresh.n} ${C.freshN} · 위력 +${C.freshN*2}`));
   if(C.sameN)chips.push(stChip('same',C.sameN,`${PTRAIT.same.n} ${C.sameN} · 위력 +${C.sameN*2}`));
   if(C.noHurtN)chips.push(stChip('noHurt',C.noHurtN,`${PTRAIT.noHurt.n} ${C.noHurtN} · 위력 +${C.noHurtN*2}`));
