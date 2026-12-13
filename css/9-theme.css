@@ -219,3 +219,9 @@
 .foep .fpst{margin-top:26px;border-top:1px solid #3b434d;padding-top:14px}
 .foep .fpsth{font-size:13px;color:#8e8370;margin-bottom:4px;letter-spacing:1px}
 #stage.port .foep .fpp b{font-size:24px}#stage.port .foep .fpp p{font-size:22px}
+
+/* 키워드 설명 말풍선 */
+.foep .fpp p em{cursor:pointer}
+.foep .kwtip{position:absolute;z-index:20;max-width:340px;padding:10px 14px;border-radius:8px;background:#0d1014f8;border:1px solid #ff7a5a;box-shadow:0 8px 24px #000c;font-size:15px;line-height:1.5;color:#e9dfc8}
+.foep .kwtip b{display:block;color:#ff9a7a;font-size:15px;margin-bottom:2px}
+#stage.port .foep .kwtip{font-size:20px;max-width:520px}#stage.port .foep .kwtip b{font-size:20px}

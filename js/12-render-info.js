@@ -73,6 +73,10 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
   /* 카드를 누르면 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
   m.querySelectorAll('.fpm').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n)});
+  m.querySelectorAll('.fpp em').forEach(el=>el.onclick=e=>{e.stopPropagation();const pn=m.querySelector('.foep');pn.querySelectorAll('.kwtip').forEach(x=>x.remove());
+    const tip=statusRule(el.textContent);if(!tip)return;const r=el.getBoundingClientRect(),pr=pn.getBoundingClientRect(),sc=pr.width/pn.offsetWidth||1,d=document.createElement('div');d.className='kwtip';
+    d.innerHTML=`<b>${el.textContent}</b>${tip}`;pn.appendChild(d);d.style.left=Math.max(8,Math.min(pn.offsetWidth-d.offsetWidth-8,(r.left-pr.left)/sc))+'px';d.style.top=((r.bottom-pr.top)/sc+6)+'px'});
+  m.querySelector('.foep').addEventListener('click',()=>m.querySelectorAll('.kwtip').forEach(x=>x.remove()));
   $('#mClose').onclick=closeModal;tbEv('foePanel')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
 function openMePanel(first){const C=S.C,r=S.run;if(!C||drag)return;if(typeof first!=='string')first=null;

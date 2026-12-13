@@ -227,6 +227,7 @@ async function enemyStrike(die,o={}){
     if(o.expo&&expoOn()){M*=1+o.expo;tg.push(`약점 노출 +${o.expo*100}%`)}
     if(o.fracX&&fracOn()){M*=1+o.fracX;tg.push(`골절 +${o.fracX*100}%`)}
     if(o.purge){/* 노르드교·이단 표식이면 위력 × 10, 방어도가 있으면 −90% (곱연산) */const m2=(her||nordW()?10:1)*(C.block>0?.1:1);if(m2!==1){M*=m2;tg.push(`처단 ×${+m2.toFixed(2)}`)}}
+    if(expoOn()){M*=1.25;tg.push('약점 노출 +25%')}/* 약점 노출: 받는 피해량 +25% */
     if(M!==1){dmg=Math.round(dmg*M);txt=`[${tg.join(' · ')}] `+txt}
     {const k=typeof diffTake==='function'?diffTake():1;if(k!==1){dmg=Math.round(dmg*k);txt=`[난이도 받는 피해 ×${k}] `+txt}}
     /* 방어도가 있으면 받는 데미지 −30% (나와 적 모두 · 파쇄는 제외) */

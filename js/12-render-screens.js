@@ -191,7 +191,7 @@ function renderPlayer(){
   if(r.flags&&r.flags.warm)chips.push('<span class="chip good">따뜻한 온기 · 턴당 체력 2%</span>');
   if(C.E&&alive(C.E)&&typeof sureP==='function'&&sureP(C.E))chips.push('<span class="chip good">필중</span>');
   if(C.keepAp>0)chips.push('<span class="chip good">거리 유지</span>');
-  if(C.rage)chips.push(`<span class="chip bad">노여움 ${C.rage} · 약화 ${C.rage*10}</span>`);
+  if(C.rage)chips.push(`<span class="chip bad">노여움 ${C.rage} · 위력 −${C.rage*10}</span>`);
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
   if(C.pViewT>=C.turn)chips.push(`<span class="chip bad">감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가</span>`);
   const pct=clamp(r.hp/r.maxHp*100,0,100);
