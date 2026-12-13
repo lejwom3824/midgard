@@ -99,12 +99,14 @@ rewardCards=(f=>function(){const ids=f();return legendize(ids,x=>cardPrice(x)!=n
 shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=shopMul(),ids=legendize(o.cards.map(c=>c.id),x=>cardPrice(x)!=null);o.cards=ids.map(id=>({id,price:Math.round(cardPrice(id)*m)}));return o})(shopStock);
 
 /* ---------- 갱신도(GL)와 레벨 ---------- */
-const GL_GRADE={start:1,common:1,rare:2.5,adv:5,hero:10,ult:25,legend:25};/* 획득한 궁극기: 고유 등급, 1회 25 */
+/* 카드마다 최대 5회, 1회 갱신도는 두 배 (일반 2 · 희귀 5 · 고급 10 · 영웅 20 · 고유와 얻은 궁극기 50) */
+const GL_GRADE={start:2,common:2,rare:5,adv:10,hero:20,ult:50,legend:50};
 /* 합성 카드: 최대 5회, 1회 80, 5회 완성 보너스 480 */
 const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
-  r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=fu?5:10;if(n>=cap)return;r.glUse[id]=n+1;
-  let g=d.rar==='mastery'?(fu?80:40)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||1);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
+  r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=5;if(n>=cap)return;r.glUse[id]=n+1;
+  /* 숙련도 카드: 1회 80, 5회 완성 보너스 480 */
+  let g=d.rar==='mastery'?80/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||2);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
@@ -118,7 +120,7 @@ gainExp=function(){};
 
 /* ---------- 카드 값: 카드마다 따로 (새 기획서 카드 탭) — [불씨, 공격 위력, 방어 위력] ---------- */
 const MID_CARD={
-  e_rend:[2,[40,120]],e_curse:[2,[50,60],[5,5]],gap:[1,[20,70]],smash:[2,[110,160]],c_est:[1,[20,30]],hook:[1,[40,60]],e_charge:[2,[150,220]],e_rush:[3,[220,350]],e_strike:[1,[60,80]],
+  e_rend:[2,[40,120]],e_curse:[2,[50,60],[5,5]],gap:[1,[20,70]],smash:[2,[110,160]],c_est:[1,[20,30]],hook:[1,[40,60]],e_charge:[2,[80,130]],e_rush:[3,[220,350]],e_strike:[1,[60,80]],
   e_bash:[2,[120,210]],mimic:[2,[130,190]],e_crush:[2,[70,120]],e_shatter:[2,[100,150]],
   guard:[1,null,[40,50]],prayer:[1,null,[25,35]],duck:[1,null,[10,20]],c_stance:[1,null,[40,40]],shield:[2,null,[100,130]],sw_guard:[2,null,[50,100]],
   slash:[1,[50,60]],ms_slash:[1,[60,70]],stab:[0,[25,35]],double:[1,[25,35]],parry:[1,[45,60]],skew:[2,[130,170]],f_pi:[3,[120,300]],

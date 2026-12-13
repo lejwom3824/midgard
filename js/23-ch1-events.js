@@ -50,7 +50,7 @@ function ch1SpRow(r){const M=r.map||{};if(M.evSp==null){const L=[];for(let i=2;i
 const spLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('spear'));
 function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];let k=null;
   if(row===ch1SpRow(r)&&spLeft(r))k='spear';else if(row===ch1HomeRow(r)&&homeLeft(r))k='home';else
-  if(row>=12&&row<=14)k='whitefire';else{const L=ch1EvLeft(r);if(L.length)k=pick(L)}
+  if(row>=12&&row<=14)k='whitefire';else{const L=ch1EvLeft(r).filter(x=>x!=='extort'||row>=5);/* 단원이 나오는 사건은 5막부터 */if(L.length)k=pick(L)}
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
 const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};

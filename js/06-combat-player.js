@@ -236,7 +236,7 @@ async function playCardRaw(uid,o={}){
   if(U&&!C.over&&!C.dead&&r.hp>0&&C.E&&C.E.pendPhase&&C.phase==='player'){S.busy=false;await endTurn()}/* 순수유물주의자: 체력 0이면 즉시 턴 종료 후 회복 */
 }
 /* 숙련도: 레벨 1일 때만, 검 계열 사용 횟수를 합쳐서 셈 — 단계마다 별도의 공방렙 +1, 체력 값 +1% (히든 보너스, 알림 없음) */
-const MS_STEP=[10,20,30,40,50];
+const MS_STEP=[5,20,30,40,50];/* 첫 자세는 5회 */
 const STANCE=[{id:'ms_kendo2',k:'발도술',q:'목덜미를 세워 턱을 아래로 당겨 검을 뽑아낸다'},{id:'ms_kendo',k:'검도',q:'검을 비스듬히 하여 몸을 보호하게 검을 잡는다'},{id:'ms_flash',k:'일섬',q:'자세를 당장이라도 뛰쳐나갈수있게 다리에 힘을 준상태로 검을 역수로 쥔다'},{id:'ms_split',k:'갈라내기',q:'팔을 강하게 핀상태로 손잡이가 으스러질정도로 검을 강하게 잡는다'}];
 /* V2.43.97.32 숙련도는 무기 종류(검·창·둔기)마다 따로 쌓이고 같은 종류의 다른 무기로 바꿔도 이어짐 · 합성은 한 번 열리면 무기를 바꿔도 열려 있음 */
 const SP_STANCE=[{id:'sp_push',k:'밀어내기',q:''},{id:'sp_first',k:'선제격',q:''},{id:'sp_focus',k:'일점집중',q:''},{id:'sp_swirl',k:'휘감기',q:''}];
