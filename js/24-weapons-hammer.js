@@ -80,7 +80,8 @@ EV1.spear={title:'창 사건',scene:'ash',nodes:{
     C:[{b:'대련한다',tags:[['전투 · 대련 상대 1명','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
   win:{L:[['y','창무의 비급서와 노르드교 가공된 창을 얻었다'],['y','노르드교 창비무파를 알게 되었다']],fx(r){spBookGive(r);spSpearGive(r);r.flags.spSect=1},end:1},
   lose:{L:[['s','"자네는 강하다네 정진하게나"'],['y','아무것도 얻지 못했다']],end:1}}};
-function spBookGive(r){r.flags=r.flags||{};r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
+/* 창무의 비급서: 얻는 즉시 창 카드를 15회 쓴 만큼 창 숙련도가 오름 (한 번만) */
+function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
 function spSpearGive(r){if(!ownWpn(r,'n_spear'))wbagOf(r).push('n_spear')}
 function spSparFoe(){const e=makeEnemy('cultist');e.name='노르드교 창비무파';e.rwNormal=1;e.spar1=1;return e}
-const KEEP_ITEM={spbook:{n:'창무의 비급서',t:'창 숙련도 2배'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
+const KEEP_ITEM={spbook:{n:'창무의 비급서',t:'얻는 즉시 창 숙련도 +15회'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
