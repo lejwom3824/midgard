@@ -336,6 +336,7 @@ async function pStrike(die,o={}){
   if(loss>0&&pasOn('trance')){const tb=Math.round(loss*.1);if(tb>0)gainBlock(tb,0,'무아지경')}
   if(lz&&loss>0){const ex=Math.round(f.fin*.1/Math.max(.1,f.am)),h=Math.min(ex,loss);if(h>0){heal(h);clog(`${PTRAIT.leech.n}: 추가 피해 ${h} 회복`)}}
   if(gs('leech10')&&loss>0)heal(loss*.1);
+  if(pt('drain')&&loss>0)heal(loss*.1);/* 섭취, 포식, 재생: 가한 모든 피해의 10% 회복 */
   if(gs('drawHit')&&rnd()<.25)drawN(1);
   if(o.onHit)o.onHit(loss);
   if(pt('burnOn')){E.burn=Math.min(BURN_CAP,E.burn+5)}
@@ -370,7 +371,7 @@ function gainBlock(v,add,label,card){
 /* indirect: 출혈·소각 같은 간접 피해 — 체력 1 아래로 내려가지 않음 (체력 0에 페이즈가 바뀌는 보스는 예외) */
 function fixedDmg(n,label,trueD,indirect){
   const C=S.C,E=C.E;if(n>0&&typeof diffDeal==='function')n=Math.round(n*diffDeal());if(C.over||n<=0)return 0;
-  let b=0;if(!trueD){b=Math.min(E.block,n);E.block-=b}let l=n-b;if(indirect&&!phaseFoe(E))l=Math.min(l,Math.max(0,E.hp-1));E.hp-=l;if(E.hp<=0)E.dotKill=true;if(dagger()&&l>0)heal(l*.05);hurtFace(l);if(b)knightCheck();
+  let b=0;if(!trueD){b=Math.min(E.block,n);E.block-=b}let l=n-b;if(indirect&&!phaseFoe(E))l=Math.min(l,Math.max(0,E.hp-1));E.hp-=l;if(E.hp<=0)E.dotKill=true;if(dagger()&&l>0)heal(l*.05);if(pt('drain')&&l>0)heal(l*.1);hurtFace(l);if(b)knightCheck();
   clog(`${label} ${n} (${trueD?'트루 데미지':indirect?'간접 피해 · 체력 1까지':'고정 피해'} · 공식 없음)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${l}`);
   fxAt('enemy',`${label} ${l}`,'info');if(l>0){const o=L[S.orient];sparks(o.ex,o.efeet-o.eh*.55,8);sfx('fixed',.7)}hitEnemyAnim(false);renderCombat();checkEnemy();return l;
 }
