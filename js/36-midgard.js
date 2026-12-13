@@ -9,7 +9,7 @@
 /* ---------- 1장 적 ---------- */
 const MID1={
   priest:{lv:[1,5],hp:100,acc:50,eva:50},
-  cultist:{lv:[7,15],hp:125,acc:55,eva:55},
+  cultist:{lv:[7,15],hp:[75,120],acc:55,eva:55},
   inquisitor:{lv:25,hp:220,acc:100,eva:0},
   /* 새 기획서에 없는 적: 체력은 이전 값 그대로 */
   einherjar:{lv:25,fix:[590,699],acc:100,eva:0},
