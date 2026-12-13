@@ -164,3 +164,45 @@
 .cwt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .2em .3em #0009)}
 .cwt svg polygon{fill:#14171b;stroke:var(--fr,#c9a35e);stroke-width:7;stroke-linejoin:round}
 .cwt b{position:relative;z-index:1}
+
+/* ===== 적 상태창 (12/13): 왼쪽 큰 창 · 요약(작은 카드 목록) · 패 · 패시브 ===== */
+#enemy.aside,.ufoe.aside{translate:30% 0!important;scale:.9!important}
+.port #enemy.aside,.port .ufoe.aside{translate:0 -24%!important;scale:.8!important}
+#modal.side.fleft{justify-content:flex-start;align-items:stretch;background:linear-gradient(90deg,#000b 0,#0008 50%,#0003 100%)!important}
+#modal.side.fleft>.foep{position:relative;width:min(760px,50%);max-height:none;height:auto;margin:2.5% 0 2.5% 2%;padding:22px 28px 18px;display:flex;flex-direction:column;overflow:hidden}
+.foep .fpx{position:absolute;right:18px;top:16px}
+.foep .fphd .psub{letter-spacing:1px}
+.foep .fpnm{font-family:var(--f-display);font-size:38px;color:#f1e3c4;margin:2px 90px 10px 0;display:flex;align-items:baseline;gap:12px;line-height:1.1}
+.foep .fpnm small{font-family:inherit;font-size:18px;color:#e4a25a}
+.foep .fphp{display:flex;align-items:center;gap:14px}
+.foep .fphp .bar{flex:1;position:relative;height:14px;border-radius:7px;background:#231a17;box-shadow:inset 0 0 0 1px #000}
+.foep .fphp .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#7a2a1a,#c4452a 70%,#e88a4a)}
+.foep .fphp .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#ffd36a;box-shadow:0 0 6px #ffd36a}
+.foep .fphp .bar u em{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:#ffd36a;white-space:nowrap}
+.foep .fphp>span{font-size:15px;font-weight:700;color:#f1e3c4;white-space:nowrap}
+.foep .fpemb{display:flex;gap:3px}
+.foep .fpemb i{width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#3a2a20;box-shadow:inset 0 0 0 1px #6a4a30}
+.foep .fpemb i.on{background:radial-gradient(circle at 50% 70%,#ffe2a0,#ff8a2a 55%,#8a2a0a);box-shadow:0 0 8px #ff8a2a99}
+.foep .fp-tabs{margin:20px 0 14px}
+.foep .fpbody{flex:1;min-height:0;overflow:auto;padding:16px 6px 4px}
+.foep .fpdeck{display:flex;flex-wrap:wrap;gap:30px 36px;padding-top:14px}
+.foep .fpm{position:relative;width:120px;height:172px;cursor:pointer;flex:0 0 auto}
+.foep .fpm .scard{position:absolute;left:0;top:0;font-size:7.2px!important}
+.foep .fpm .lay{position:absolute;left:0;top:0;width:120px;height:170px;border-radius:9px;border:1px solid #b8925a;background:linear-gradient(#323843,#1a1e24);box-shadow:0 2px 6px #000a}
+.foep .fpm .lay.l2{transform:translate(10px,-8px)}.foep .fpm .lay.l3{transform:translate(20px,-16px)}
+.foep .fpm.dim{opacity:.38;filter:grayscale(.6)}
+.foep .fpm.nx .scard{filter:drop-shadow(0 0 9px #ff9a3c) drop-shadow(0 0 3px #ff9a3c)}
+.foep .fpm.ul .scard{filter:drop-shadow(0 0 12px #ffd36a) drop-shadow(0 0 4px #ffd36a)}
+.foep .fpm .rib{position:absolute;left:-4px;top:-12px;z-index:6;font-size:12px;font-weight:800;padding:1px 8px;border-radius:4px;background:#ff9a3c;color:#1a0d04}
+.foep .fpm.ul .rib{background:#ffd36a}
+.foep .fpnote{margin-top:14px;font-size:13px;color:#8e8370}
+.foep .fppas{margin-bottom:10px}
+.foep .fpchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.foep .fpc{font-size:13px;padding:2px 10px;border-radius:12px;border:1px solid #b8925a88;background:#0d1014;color:#e9dfc8}
+.foep .fpfoot{margin-top:12px;border-top:1px solid #3b434d;padding-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.foep .fpfoot div{display:flex;flex-direction:column}
+.foep .fpfoot span{font-size:12px;color:#8e8370}.foep .fpfoot b{font-size:20px;font-weight:800;color:#f1e3c4}
+.foep .fpfoot b.bad{color:#ee8a7c}.foep .fpfoot b.good{color:#8ed3a8}
+.port #modal.side.fleft{align-items:flex-end;justify-content:center;background:linear-gradient(0deg,#000b,#0004)!important}
+.port #modal.side.fleft>.foep{width:94%;margin:0 0 2%;max-height:62%}
+#stage.port .foep .fpnm{font-size:44px}#stage.port .foep .fpfoot b{font-size:28px}#stage.port .foep .fpfoot span{font-size:18px}

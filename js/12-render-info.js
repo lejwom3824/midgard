@@ -7,7 +7,7 @@ function openList(title,cards,note,f='전체'){
   bindStatic(m);$('#mClose').onclick=closeModal;$('#mClose').focus();
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>openList(title,cards,note,b.dataset.cf));
 }
-function closeModal(){const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
+function closeModal(){const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side','fleft');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
 
 /* 적 상태창 (V2.31.55.14) — 적을 누르면 림버스처럼 적이 옆으로 비켜서고 상태창이 열림 */
 /* V2.39.86.27 적 행동 포인트·코스트를 크게 — 행동 포인트는 남은 수를 큰 숫자와 둥근 게이지로, 코스트는 큰 불씨 구슬과 숫자로 */
@@ -32,31 +32,49 @@ function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='s
 /* 상태 목록 — 캐릭터 창 안에서 봄: 상태 칩을 눌러도 캐릭터를 눌러도 같은 창이 열림 (작은 칩을 정확히 누를 필요 없음) */
 function stRows(box,first){const all=box?[...box.querySelectorAll('.chip')]:[];if(!all.length)return'';const hit=first!=null&&all.find(x=>chipText(x)===first),sorted=hit?[hit,...all.filter(x=>x!==hit)]:all;
   return`<div class="st-list">${sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return`<div${x===hit?' class="on"':''}><b>${sv?sv.outerHTML:''}${t}</b><span>${statusRule(t)||'설명이 아직 없습니다.'}</span></div>`}).join('')}</div>`}
-function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
+/* 적 상태창 (12/13) — 왼쪽 큰 창: 머리(소속 · 등급 · 이름 · Lv · 체력 · 불씨) · 탭(요약 · 패 · 패시브) · 아래 수치
+   요약 = 적의 덱을 작은 카드로(설명 없이, 장수는 겹친 카드와 ×N) · 지금 패에 있는 카드는 밝게 · 다음에 낼 카드 / 궁극기 표시 */
+function foeMini(n,f,k,mark){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,nm=n.includes('-')?n.split('-').slice(1).join('-'):n;
+  return`<div class="fpm${mark?' '+mark:''}" data-n="${n}">${mark?`<span class="rib">${mark==='ul'?'궁극기':'다음'}</span>`:''}${k>=3?'<i class="lay l3"></i>':''}${k>=2?'<i class="lay l2"></i>':''}
+    <div class="scard${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,f)}</b></div><div class="cname"><span>${nm}${k>1?' ×'+k:''}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} <span class="rng">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('')||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div></div>`}
+function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key]||{};if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
-  tab=tab||C.foeTab||'card';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
-  const m=$('#modal');m.hidden=false;m.classList.add('side');
+  tab=tab||(S.tb?'hand':C.foeTab||'sum');if(f.noAct&&tab!=='pas')tab='pas';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
+  const m=$('#modal');m.hidden=false;m.classList.add('side','fleft');
+  const hid=f.key==='connector',Q=v=>hid?'???':v;
+  const fac=f.nord||d.nord?'노르드교':['priest','inquisitor','einherjar','bishop','burner','husk'].includes(f.key)?'노른교':'';
+  const tier=({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||'';
+  const pct=Math.max(0,Math.min(100,f.hp/Math.max(1,f.maxHp)*100));
+  const ticks=[];if((d.passives||[]).some(p=>p[0]==='점조직'))ticks.push([50,'도망']);if(f.boss&&(f.phase||1)===1)ticks.push([40,'2페이즈']);
   const pas=[...(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`),...(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`)];
-  const hid=f.key==='connector',Q=v=>hid?'???':v;/* 커넥터: 정보 전부 ??? */
-  const cardTab=`<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Q(`${Math.max(0,f.hp)} / ${f.maxHp}`)}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
-      ${f.noAct?'':`<div data-st="c"><span>불씨</span><b>${Q(`${f.c??0} / ${f.cMax??0}`)}</b></div><div data-st="ap"><span>남은 거리</span><b>${Q(`${f.ap??0} / ${f.apMax??0}`)}</b></div>`}
-      <div data-st="atk"><span>레벨</span><b>${Q(f.lv)}</b></div><div data-st="def"><span>힘</span><b>${Q((+f.atk||1).toFixed(2))}</b></div>
-      <div data-st="acc"><span>명중률</span><b>${Q(f.acc+'%')}</b></div><div data-st="eva"><span>회피</span><b>${Q(f.eva+(f.evaB||0)+'%')}</b></div>
-      ${f.noAct?'':`<div data-st="dist" class="wide"><span>거리 보정</span><b>${Q(`명중 +${Math.round(distB(f))} · 회피 −${Math.round(distB(f))}`)}</b></div>`}<div data-st="hit" class="wide"><span>내 적중률</span><b>${Q(pHit(f)+'%')}</b></div></div>
-    ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n,f)}">${actCost(n,f)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
-    ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>불씨 ${actCost(f.ultArmed,f)} · ${actText(f.ultArmed)}</span></div>`:''}`;
-  m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    ${stRows(stBox,first)}<div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
-    ${tab==='card'?cardTab:`<div class="plist">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>`}</div>`;
+  let nx=null;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0)nx=f.hand[k]}}catch(e){}
+  const mk=n=>f.ultArmed===n?'ul':n===nx?'nx':'';
+  let body='';
+  if(hid)body='<div class="hint">???</div>';
+  else if(tab==='sum'){const cnt={},src=[...(f.hand||[]),...(f.fdeck||[]),...(f.fdisc||[])];for(const n of src)cnt[n]=(cnt[n]||0)+1;if(!src.length&&d.deck)Object.assign(cnt,d.deck);
+    const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
+    body=`<div class="fpdeck">${L.map(n=>foeMini(n,f,cnt[n],mk(n)).replace('class="fpm',`class="fpm${(f.hand||[]).includes(n)?'':' dim'}`)).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
+  else if(tab==='hand')body=`<div class="fpdeck fphand" data-st="hand">${(f.hand||[]).map(n=>foeMini(n,f,1,mk(n))).join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 오른쪽 카드부터 냅니다</div>`;
+  else body=`<div class="plist fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stRows(stBox,first)}`;
+  const gap=lvGap(f),hit=pHit(f),db=Math.round(distB(f));
+  const tabs=f.noAct?'':`<div class="fp-tabs"><button class="${tab==='sum'?'on':''}" data-tab="sum">요약</button><button class="${tab==='hand'?'on':''}" data-tab="hand">패</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>`;
+  const chips=stBox?[...stBox.querySelectorAll('.chip')].map(x=>`<span class="fpc">${chipText(x)}</span>`).join(''):'';
+  m.innerHTML=`<div class="panel fpanel foep"><button class="btn-ghost fpx" id="mClose">닫기</button>
+    <div class="fphd"><div class="psub">${[fac,tier].filter(Boolean).join(' · ')}</div><div class="fpnm">${f.name}<small>Lv ${Q(f.lv)}</small></div>
+      <div class="fphp" data-st="hp"><div class="bar"><i style="width:${hid?100:pct}%"></i>${ticks.map(([v,l])=>`<u style="left:${v}%"><em>${l}</em></u>`).join('')}</div><span>${Q(`${Math.max(0,f.hp)} / ${f.maxHp}`)}</span>${f.noAct?'':`<span class="fpemb" data-st="c">${Array.from({length:f.cMax||0},(_,k)=>`<i class="${k<(f.c||0)?'on':''}"></i>`).join('')}</span>`}</div></div>
+    ${tabs}<div class="fpbody">${body}</div>
+    ${chips?`<div class="fpchips">${chips}</div>`:''}
+    <div class="fpfoot">
+      <div data-st="acc"><span>명중률</span><b>${Q(f.acc+'%')}</b></div><div data-st="eva"><span>회피</span><b>${Q(f.eva+(f.evaB||0)+'%')}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div><div data-st="def"><span>힘</span><b>${Q((+f.atk||1).toFixed(2))}</b></div>
+      <div data-st="hit"><span>내 적중률</span><b class="${hid?'':hit<50?'bad':'good'}">${Q(hit+'%')}</b></div>${f.noAct?'':`<div data-st="dist"><span>거리 보정</span><b>${Q('+'+db)}</b></div><div data-st="ap"><span>남은 거리</span><b>${Q(`${f.ap??0} / ${f.apMax??0}`)}</b></div>`}<div data-st="atk"><span>레벨 차이</span><b class="${hid||!gap?'':gap<0?'bad':'good'}">${Q((gap>0?'+':gap<0?'−':'')+Math.abs(gap))}</b></div></div></div>`;
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
-  /* 패의 카드를 누르면 그 카드가 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
-  m.querySelectorAll('.fh').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n)});
-  const up=m.querySelector('.ult-prev');if(up)up.onclick=e=>{e.stopPropagation();foeCardZoom(f.ultArmed)};
+  /* 카드를 누르면 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
+  m.querySelectorAll('.fpm').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n)});
   $('#mClose').onclick=closeModal;tbEv('foePanel')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
 function openMePanel(first){const C=S.C,r=S.run;if(!C||drag)return;if(typeof first!=='string')first=null;
-  const m=$('#modal');m.hidden=false;m.classList.add('side');
+  const m=$('#modal');m.hidden=false;m.classList.add('side');m.classList.remove('fleft');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   m.innerHTML=`<div class="panel fpanel mepanel"><div class="maphead"><div><div class="psub">Lv ${r.lvl}</div><div class="ptitle">일반인</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     ${stRows($('#ppanel'),first)}<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,r.hp)} / ${r.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${C.block||0}</b></div>
       <div data-st="atk"><span>레벨</span><b>${(S.run&&S.run.lvl)||1}</b></div><div data-st="def"><span>힘</span><b>${pAtk().toFixed(2)}</b></div>

@@ -348,7 +348,7 @@ function sitCheck(){const r=S.run,C=S.C;if(!r||!r.sit||!C||S.tb||!sitTutOn())ret
       {m:'click',hl:()=>f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${foes().indexOf(f)}"]`),w:'foePanel'},
       {m:'say',pre:()=>wait(300),hl:()=>TH.pas('점조직'),t:'이건 패시브입니다. 적마다 가진 능력입니다.',post:tbClose}],{kind:'sit'})},900)}}
 /* 도망 — 상태창의 점조직이 반짝이고 단원이 뒤돌아 화면 밖으로 */
-async function sitFlee(E){openFoePanel(E);await wait(250);const el=TH.pas('점조직');if(el){el.classList.add('pasflash');await wait(1500)}closeModal()}
+async function sitFlee(E){openFoePanel(E,'pas');await wait(250);const el=TH.pas('점조직');if(el){el.classList.add('pasflash');await wait(1500)}closeModal()}
 async function fleeAnim(E){const C=S.C,fig=E===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${foes().indexOf(E)}"]`);if(!fig||REDUCED)return;fig.classList.add('flee');await wait(900)}
 
 /* ================= V18 따로 나오는 튜토리얼 — 재능과 특성(세계수 등반 준비 화면) =================
