@@ -147,7 +147,7 @@ async function playCardRaw(uid,o={}){
   if(U&&!nul)spBefore(c.id);
   if(U&&c.id==='shpush'&&!nul){const v=Math.round((C.block||0)*.5);if(!lkShield)C.block-=v;dice=[{...A(v,v),lb:'공격'}];fxAt('player',lkShield?'방패 연계':`방어도 ${v} 소모`,'info');clog(lkShield?`방패 밀기: 방패 세우기 연계 — 방어도를 소모하지 않고 ${v}로 공격`:`방패 밀기: 방어도 ${v} 소모 → 공격 ${v}`);renderCombat()}
   let shinAcc=0;if(U&&c.id==='f_shin'&&!nul){shinAcc=C.block||0;C.block=0;fxAt('player',`방어도 ${shinAcc} 소모`,'info');{const sb=shinAcc;shinAcc=Math.floor(sb/2);clog(`신검합일: 방어도 ${sb} 소모 → 명중률 +${shinAcc}%, 크리티컬 피해량 +25%`);renderCombat();await shinSuck(sb)}}
-  if(U&&c.id==='f_yeon'&&!nul){const rest=C.hand.slice(),n=rest.length;tossCards(rest);tutEvent('toss');const v=60+(n>=3?30:0);/* 연속절단: 위력 60, 3장 이상 버리면 +30 */dice=[];for(let i=0;i<=n;i++)dice.push({...A(v,v),lb:i?'재사용':'공격'});clog(`연속절단: 패 ${n}장 버림 · 공격 ${v} · 재사용 ${n}번`);C.yeonFast={n,i:0,dt:500/Math.max(1,n)}}
+  if(U&&c.id==='f_yeon'&&!nul){const rest=C.hand.slice(),n=rest.length;tossCards(rest);tutEvent('toss');const v=65+(n>=3?30:0);/* 연속절단: 위력 65, 3장 이상 버리면 +30 — 패 4장을 버렸을 때 대절단(가중치 +50% 포함)의 75% */dice=[];for(let i=0;i<=n;i++)dice.push({...A(v,v),lb:i?'재사용':'공격'});clog(`연속절단: 패 ${n}장 버림 · 공격 ${v} · 재사용 ${n}번`);C.yeonFast={n,i:0,dt:500/Math.max(1,n)}}
   const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 데미지 2배')}
   const ultFx=U&&d.rar==='ult'&&!nul;C.ultCut=ultFx;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
