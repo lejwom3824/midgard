@@ -418,3 +418,6 @@
 @keyframes pkGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(3.2)}}
 @media (prefers-reduced-motion:reduce){.evpack{animation:none}}
 @media (max-width:640px){.evchk-c{zoom:.6}.evpack{zoom:.7}}
+/* 상점 음식 (새 기획서: 소모형 회복 아이템) */
+.shopitems{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.shopitem{flex:1 1 180px;display:flex;flex-direction:column;gap:6px;padding:10px 14px;border:1px solid var(--t-line,#3b434d);border-radius:var(--t-r,8px);background:var(--t-panel2,#151a20)}.shopitem b{font-size:17px;color:#e8e2d4}.shopitem p{margin:0;color:#9aa3ad;font-size:14px;flex:1}
+.gb-c.item b{color:#e8b87a}

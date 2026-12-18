@@ -116,6 +116,7 @@ async function playCardRaw(uid,o={}){
   if(U)sfx('card');
   if(U&&c.id!=='ornament')C.discount=false;
   if(U&&pt('brand')){r.hp-=3;fxAt('player','낙인 -3','self')}
+  if(U&&C.pBleed>0&&typeof pBleedTick==='function')pBleedTick(!!d.heal);/* 출혈 */
   if(U){C.cardsT=(C.cardsT||0)+1;if(pt('greed')&&C.cardsT>=4){const l=Math.ceil(r.maxHp*.02);r.hp-=l;fxAt('player',`${PTRAIT.greed.n} -${l}`,'self');clog(`${PTRAIT.greed.n}: 체력 ${l} 소모`);stillCheck()}
     C.distT=C.distT||[];if(!C.distT.includes(c.id))C.distT.push(c.id);if(pt('picky')&&C.distT.length>=4&&!C.pickyT){C.pickyT=true;C.drawPen=(C.drawPen||0)+1;clog(`${PTRAIT.picky.n}: 다음 턴 드로우 -1`)}
     const ce=k.e!=null?k.e:(k.pct||0);C.climaxNow=pt('climax')&&d.type==='atk'&&C.lastCost!=null&&ce>C.lastCost?15:0;if(C.climaxNow)clog(`${PTRAIT.climax.n}: 공격 위력 +15`);C.lastCost=ce;
@@ -184,6 +185,8 @@ async function playCardRaw(uid,o={}){
       case'ornament':C.discount=true;break;
       case'temper':C.temper=1;break;
       case'ms_kendo2':C.keepAp=(C.keepAp||0)+1;break;
+      case'p_drive':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;C.E.bleed=(C.E.bleed||0)+3;fxAt('enemy','드러남 · 출혈 3','info');clog(`몰아세우기: ${C.E.name} 드러남 · 출혈 3 (${C.E.bleed})`)}break;
+      case'p_deep':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('enemy','드러남','info');clog(`깊게 찌르기: ${C.E.name} 드러남`)}break;
       case'n_check':if(hitAny&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('enemy','드러남','info');clog(`약점 확인: ${C.E.name} 드러남`)}break;
       case'n_twin':if((C.cardHits||0)>=2&&C.E&&alive(C.E)){const m=pmkOf(C.E);if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('enemy',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`)}break;
       case'e_curse':if(hitAny&&C.E&&alive(C.E)){C.E.rage=Math.min(3,(C.E.rage||0)+1);fxAt('enemy',`노여움 ${C.E.rage}`,'info');clog(`말뿐인 저주: ${C.E.name}에게 노여움 ${C.E.rage} (약화 ${C.E.rage*10})`)}break;
@@ -246,7 +249,9 @@ const MS_CLS={'검':{key:'ms',st:()=>STANCE,fz:'갈라내기×3은 해체 검식
   '둔기':{key:'msH',st:()=>HM_STANCE,fz:'회전 견제×3은 진회전, 들어 올리기×3은 대강타, 던져 찍기×3은 관성 연타, 내려부수기×3은 천근추'}};
 const msOf=(r,cls='검')=>{const k=MS_CLS[cls].key;return r[k]||(r[k]={uses:0,step:0,got:[],stance:null})};
 const msCls=d=>{const w=S.run&&WCLS[S.run.weapon];if(!w)return null;if(w==='검'&&d.sword)return'검';if(w==='창'&&(d.spear||(CARD_WPN[d.id]||[]).includes('창')))return'창';if(w==='둔기'&&d.hammer)return'둔기';return null};
-async function masteryUse(cls,id){const r=S.run;if(!cls||r.mode!=='human')return;if(r.tutB||r.train)return;const m=msOf(r,cls);m.uses+=1;
+/* 새 기획서: 창·둔기 숙련도 카드 획득 조건 = 그 계열 비급서 (창무의 비급서를 읽어야 창 자세·합성이 열림 · 둔기 비급서는 아직 없음) */
+const msBookOk=(r,cls)=>cls==='검'||(cls==='창'&&typeof spBookRead==='function'&&spBookRead(r))||(cls==='둔기'&&!!(r.flags&&r.flags.hmRead));
+async function masteryUse(cls,id){const r=S.run;if(!cls||r.mode!=='human')return;if(r.tutB||r.train)return;if(!msBookOk(r,cls))return;const m=msOf(r,cls);m.uses+=1;
   while(m.step<5&&m.uses>=MS_STEP[m.step]){m.step++;save();
     if(m.step<=4){await sitTry('1-7');await stanceWindow(m.step,cls)}else{const first=!fusionOpen0();r.fuseOpen=1;save();if(first)await sitTry('1-8');await fuseOpenWindow(cls)}if(S.C&&!S.C.over)renderCombat()}}
 /* V2.32.64.15: 자세를 고르면 그 자세 카드 3장이 덱에 새로 추가되고, 이전 자세 카드는 덱에 그대로 남음 */

@@ -63,25 +63,57 @@ function inertiaEnd(){const C=S.C;if(!pasOn('inertia'))return;const n=C.hdT&&C.h
 const HM_PAS={hf_spin:['rot','회전률'],hf_big:['chainF','연쇄골절'],hf_inert:['inertia','관성의 법칙'],hf_heavy:['heavy','천근']};
 STATUS_INFO.push([/^회전률/,'둔기 공격 적중마다 회전 1 · 회전 1당 공격 +10% · 회피 -5 · 최대 5 · 전투 동안 유지'],[/^회전 /,'회전 1당 공격 +10% · 회피 -5 · 최대 5'],[/^연쇄골절/,'둔기 공격 적중 시 골절 · 전투 동안 유지'],[/^관성의 법칙/,'턴 종료 시 그 턴 적중한 공격 주사위 수 × 25 피해 · 전투 동안 유지'],[/^천근/,'둔기 공격 적중 시 깨짐 1단계 · 전투 동안 유지']);
 
-/* ---------- 창 사건 (1장 1~9막 중 무작위 한 막) ---------- */
+/* ---------- 창 사건 (1장 1~9막 중 무작위 한 막) — 새 기획서 장별 내용 ----------
+   말을 걸어 본다(판정): 제자로 받아 달라고 한다(성공 이상) → 창무의 비급서
+     창을 쥐어 보고 싶다고 한다(성공 이상) → 멋지다고 하고 자신도 가지고 싶다고 한다(대성공) → 창무의 비급서 · 노르드교 가공된 창
+     대련 신청을 한다 → 노르드교 창비무파 전투
+       궁극기를 맞음: 체력 1 이하 후 회복, 살아남음 → 노르드교 가공된 창 · 창무의 비급서 · 일창필살
+       궁극기 전 승리 → 노르드교 가공된 창 · 창무의 비급서 · 궁극기 전 패배 → 없음 */
 EV1.spear={title:'창 사건',scene:'ash',nodes:{
   start:{L:[['p','창의 깃대에 붉은 천을 감은 3명이 있다.']],C:[{b:'말을 걸어 본다',tags:[['판정 · 카드 3장 중 1장','roll']],roll:50,ok:'talk',ng:'talk',great:'talk'},{b:'그냥 지나간다',go:'pass'}]},
   pass:{L:[['y','아무 일도 일어나지 않았다']],end:1},
-  /* V3.7.16.11 (소유자 12월 11일) 말을 걸 때 판정 — min:1 은 성공부터, min:2 는 대성공에서만 뜨는 선택지. 대련 신청은 언제나 */
+  /* min:1 은 성공부터, min:2 는 대성공에서만 뜨는 선택지. 대련 신청은 언제나 */
   talk:{L:[['y','판정 {roll} / 기준 {need} — {res}'],['s','"대련 신청인가? 아니면 우리 분파에도 드디어 관심이? 뭐 어찌 됐든 무슨 용건이지?"']],
     C:[{b:'제자로 받아 달라고 한다',go:'pupil',min:1},{b:'창을 쥐어 보고 싶다고 한다',go:'hold',min:1},{b:'대련 신청을 한다',go:'duel'}]},
   pupil:{L:[['s','"스승님의 허락은 없지만 그럼 막내 제ㅈ"'],['s','"아 아픕니다 사형!!"'],['s','"아야.. 아무래도 안 될 것 같구나 내 이 비공식으로라도 제자로 삼게 비급서라도 주마"'],['y','창무의 비급서를 받았다']],fx(r){spBookGive(r)},end:1},
   hold:{L:[['s','"어때? 가볍지? 특제로 가공한 창이다 생각보다 다루기 힘들지만 잘 쓰면 나처럼 강하지"']],
-    C:[{b:'하나 달라고 한다',go:'ask'},{b:'멋지다고 하고 자신도 가지고 싶다고 한다',go:'praise',min:2}]},
+    C:[{b:'멋지다고 하고 자신도 가지고 싶다고 한다',go:'praise',min:2},{b:'하나 달라고 한다',go:'ask'}]},
   ask:{L:[['s','"응? 으음.."'],['s','"대련해서 이기면 내 권한으로 하나 주지"']],
-    C:[{b:'대련한다',tags:[['전투 · 대련 상대 1명','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
+    C:[{b:'대련한다',tags:[['전투 · 노르드교 창비무파','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
   praise:{L:[['s','"크으으 드디어 알아보는 자가 나타났군 자 가지세나 자네도 연습하면 우리의 동포가 될 수 있다네!"'],['y','창무의 비급서와 노르드교 가공된 창을 얻었다']],fx(r){spBookGive(r);spSpearGive(r)},end:1},
   duel:{L:[['s','"어디 한번 싸워 보세나 자네의 검과 우리의 창은 어디까지 닮아 있을지!"']],
-    C:[{b:'대련한다',tags:[['전투 · 대련 상대 1명','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
+    C:[{b:'대련한다',tags:[['전투 · 노르드교 창비무파','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
   win:{L:[['y','창무의 비급서와 노르드교 가공된 창을 얻었다'],['y','노르드교 창비무파를 알게 되었다']],fx(r){spBookGive(r);spSpearGive(r);r.flags.spSect=1},end:1},
+  ultWin:{L:[['p','창끝이 멈춘 자리에서 겨우 숨을 몰아쉰다.'],['s','"그걸 맞고도 서 있다니! 자네, 그 창을 기억해 두게나"'],['y','체력 1까지 버틴 뒤 회복했다'],['y','노르드교 가공된 창 · 창무의 비급서 · 일창필살을 얻었다']],
+    fx(r){spBookGive(r);spSpearGive(r);r.flags.spSect=1;r.ults=r.ults||[];if(!r.ults.includes('u_ilchang')){r.ults.push('u_ilchang');addToDeck('u_ilchang')}},end:1},
   lose:{L:[['s','"자네는 강하다네 정진하게나"'],['y','아무것도 얻지 못했다']],end:1}}};
-/* 창무의 비급서: 얻는 즉시 창 카드를 15회 쓴 만큼 창 숙련도가 오름 (한 번만) */
-function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
+/* 창무의 비급서: 사용 = 읽기, 1회 · 6장 중 1장을 골라 얻음 · 읽은 뒤에도 보관함에 남음 (장비 보관함에서 읽음) */
+const SP_BOOK_IDS=['sp_butt','sp_counter','sp_push','sp_first','sp_focus','sp_swirl'];
+function spBookGive(r){r.flags=r.flags||{};r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
+const spBookRead=r=>!!(r&&r.flags&&r.flags.spRead);
+async function spBookUse(){const r=S.run;if(!r||spBookRead(r)||!(r.keep||[]).includes('spbook'))return false;
+  const pick0=await pickCardModal('창무의 비급서','읽는다 · 아래 6장 중 1장을 골라 카드 보관함에 넣습니다 (한 번만)',SP_BOOK_IDS.filter(id=>CARDS[id]).map(id=>({uid:UID++,id})),'나중에 읽는다');
+  if(!pick0)return false;r.flags.spRead=1;addToDeck(pick0.id);toast('창무의 비급서',`「${CARDS[pick0.id].name}」 — 카드 보관함으로`);save();return true}
 function spSpearGive(r){if(!ownWpn(r,'n_spear'))wbagOf(r).push('n_spear')}
-function spSparFoe(){const e=makeEnemy('cultist');e.name='노르드교 창비무파';e.rwNormal=1;e.spar1=1;return e}
-const KEEP_ITEM={warm:{n:'따뜻한 온기',t:'보유 시 턴당 체력 2% 회복'},spbook:{n:'창무의 비급서',t:'얻는 즉시 창 숙련도 +15회'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
+function spSparFoe(){const e=makeEnemy('sect');e.rwNormal=1;e.spar1=1;return e}
+const KEEP_ITEM={warm:{n:'따뜻한 온기',t:'보유 시 턴당 체력 2% 회복'},spbook:{n:'창무의 비급서',get t(){return spBookRead(S.run)?'읽었다 · 창 숙련도 카드를 얻는 조건 · 일창필살 위력 50%':'사용 = 읽기, 1회 · 자루 치기 · 맞찌르기 · 밀어내기 · 선제격 · 일점집중 · 휘감기 중 1장을 골라 얻음 · 읽은 뒤에도 보관함에 남음'}},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
+/* ---------- 노르드교 창비무파 (새 기획서 캐릭터 탭) — Lv65, 해금되지 않아 Lv25 기준 · 체력만 Lv65 기준 (36-midgard.js MID1) ---------- */
+ENEMY.sect={name:'노르드교 창비무파',sub:'',tier:'normal',lv:25,hp1:75,acc:55,eva:55,ap:[3,5],art:'cultist',nord:1,
+  deck:{'무영창':2,'관천창':2,'파진격':1,'백화난창':1,'회룡퇴':1,'일창필살':1},
+  passives:[['제한','해금되지 않아 Lv25 기준으로 싸움 · 체력만 Lv65 기준 · 창 기술 위력 제한됨'],['대련','궁극기 일창필살에 맞으면 체력 1까지 버틴 뒤 회복하고 대련이 끝남']]};
+ENEMY_IMG.sect=ENEMY_IMG.cultist;
+Object.assign(ACT,{
+  '무영창':{k:'atk',d:[A(80,110)],cost:1,sure:1,desc:'회피 불가 · 위력 400~550 (제한됨)'},
+  '회룡퇴':{k:'atk',d:[A(60,80)],cost:1,desc:'적중 시 자신의 남은 거리 +2 · 위력 300~400 (제한됨)',fx:async hit=>{const E=S.C.E;if(hit&&E.apMax>0){E.ap=Math.min(E.apMax,E.ap+2);clog(`${E.name}: 회룡퇴 — 남은 거리 +2`,'e')}}},
+  '파진격':{k:'atk',d:[A(130,170)],cost:2,shatter:1,desc:'파쇄 · 위력 650~850 (제한됨)'},
+  '관천창':{k:'atk',d:[A(180,240)],cost:2,desc:'위력 900~1200 (제한됨)'},
+  '백화난창':{k:'atk',d:[A(45,60),A(45,60),A(45,60),A(45,60),A(45,60)],cost:3,desc:'5번 공격 · 위력 225~300 (제한됨)'},
+  '일창필살':{k:'atk',d:[A(1200,2000)],cost:4,ult:1,spare:1,desc:'궁극기 · 맞으면 체력 1까지 버틴 뒤 회복 (대련)',ultIf:E=>(E.cMax||0)>=4,
+    pre(E){E._hp0=S.run.hp},fx:async hit=>{const C=S.C,E=C.E;if(hit&&C.atInfo&&C.atInfo.ev1&&C.atInfo.ev1.spar1)await spUltEnd(E)}},
+});
+/* 일창필살에 맞음 → 체력 1까지 버틴 뒤 회복, 대련 끝 (사건의 궁극기를 맞음 결과로) */
+async function spUltEnd(E){const C=S.C,r=S.run;if(!C||C.over)return;await wait(500);C.over=true;C.phase='over';S.busy=false;
+  r.hp=Math.max(1,Math.min(r.maxHp,E&&E._hp0!=null?E._hp0:r.maxHp));toast('살아남았다','체력 1까지 버틴 뒤 회복');clog('일창필살을 맞고 살아남음 — 대련 끝','h');
+  a2CombatEnd(C);hideCombatUI();r.at={kind:'ev1',ev:C.atInfo.ev1.ev,node:'ultWin',shown:1,hist:[]};r.next=null;save();transition(resumeAt)}
+/* 일창필살 (주인공): 비급서를 읽으면 위력 50% (3장 재회 후 지도를 받으면 100% — 3장은 아직 없음) */
+CARDS.u_ilchang={name:'일창필살',cost:4,type:'atk',rar:'ult',ult:1,d:[A(1200,2000)],xFn:()=>spBookRead(S.run)?.5:0,canFn:()=>spBookRead(S.run)?null:'창무의 비급서를 읽어야 쓸 수 있습니다',text:'공격 1200~2000\n창무의 비급서를 읽으면 위력 50%',flavor:''};

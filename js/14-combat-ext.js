@@ -24,7 +24,10 @@ function a2Give(k,n){const C=S.C;if(!C||n<=0)return;
   if(k==='burn'){C.pBurn=Math.min(BURN_CAP,(C.pBurn||0)+n);fxAt('player',`소각 +${n}`,'info');return}
   if(k==='weak'){C.pWeak=Math.min(10,C.pWeak+n);fxAt('player',`허약 ${n}`,'info');badFx();return}
   if(k==='vuln'){C.pVuln=Math.min(10,C.pVuln+n);fxAt('player',`취약 ${n}`,'info');badFx();return}
+  if(k==='bleed'){C.pBleed=(C.pBleed||0)+n;fxAt('player',`출혈 ${n}`,'info');badFx();return}
 }
+/* 출혈 (새 기획서): 대상이 카드를 쓸 때마다 출혈만큼 고정 피해(간접), 행동할 때마다 출혈 +1, 턴이 지나도 줄지 않음 · 회복 카드를 쓰면 그 사용의 출혈 피해를 받은 뒤 사라짐 */
+function pBleedTick(healCard){const C=S.C;if(!C||!(C.pBleed>0))return;const n=C.pBleed;pIndirect(n,'출혈');if(healCard){C.pBleed=0;clog('회복 카드 — 출혈 소멸');fxAt('player','출혈 소멸','info')}else C.pBleed++}
 /* ── 간접 피해 (소각) ── */
 const phaseFoe=E=>!!(E.boss&&E.phase===1);
 function withE(E,fn){const C=S.C,prev=C.E;C.E=E;try{return fn()}finally{if(alive(prev)||!alive(C.E))C.E=alive(prev)?prev:C.E}}
