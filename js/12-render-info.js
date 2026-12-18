@@ -126,6 +126,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','드러남'));
   if(E.delay||(E.delayQ||[]).some(x=>x>0)){const q=(E.delayQ||[]).reduce((a,b)=>a+b,0);chips.push(`<span class="chip" title="유예 ${E.delay||0} · 예약 ${q} · 시한 기폭으로 터뜨림">유예 ${E.delay||0}${q?'+'+q:''}</span>`)}
   if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
+  if(E.bleed)chips.push(kwChip('bleed',E.bleed,`출혈 ${E.bleed} · 카드를 쓸 때마다 출혈만큼 고정 피해, 행동할 때마다 +1`));
   if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);
   if(E.gearHp)chips.push(`<span class="chip" title="${(ENEMY[E.key].gear||[]).map(g=>g.n).join(' · ')}">장비 체력 +${E.gearHp}</span>`);
   if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));

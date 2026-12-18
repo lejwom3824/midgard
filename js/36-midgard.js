@@ -17,7 +17,10 @@ const MID1={
   husk:{lv:25,fix:285,acc:100,eva:0},
   /* 번진 재: 회피 −25% */
   nordJudge:{lv:35,hp:1250,acc:60,eva:25},
-  burner:{lv:45,fix:[4550,5415],acc:60,eva:-10},
+  /* 번제 구도자: Lv40, 기본 체력 1400 (새 기획서) */
+  burner:{lv:40,hp:1400,acc:60,eva:-10},
+  /* 노르드교 창비무파: Lv65, 해금되지 않아 Lv25 기준, 체력만 Lv65 기준 · 기본 체력 1000 */
+  sect:{lv:25,hpLv:65,hp:1000,acc:55,eva:55},
   /* 순수유물주의자: Lv85, 해금되지 않아 Lv45 기준, 체력만 Lv85 기준 · 갑주 추가 체력 2250(제한됨, 4000) · 슬레지해머 위력 +20(제한됨, +120) */
   bishop:{lv:45,hpLv:85,hp:1625,xhp:2250,pw:20,acc:50,eva:25},
 };
@@ -106,8 +109,8 @@ rewardCards=(f=>function(){const ids=f();return legendize(ids,x=>cardPrice(x)!=n
 shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=shopMul(),ids=legendize(o.cards.map(c=>c.id),x=>cardPrice(x)!=null);o.cards=ids.map(id=>({id,price:Math.round(cardPrice(id)*m)}));return o})(shopStock);
 
 /* ---------- 갱신도(GL)와 레벨 ---------- */
-/* 카드마다 최대 5회, 1회 갱신도는 두 배 (일반 2 · 희귀 5 · 고급 10 · 영웅 20 · 고유와 얻은 궁극기 50) */
-const GL_GRADE={start:2,common:2,rare:5,adv:10,hero:20,ult:50,legend:50};
+/* 나머지 카드: 카드마다 최대 5회, 1회 갱신도 일반 2 · 고급 5 · 희귀 10 · 영웅 20 · 고유와 얻은 궁극기 50 (내부 이름: 고급 adv · 희귀 rare) */
+const GL_GRADE={start:2,common:2,adv:5,rare:10,hero:20,ult:50,legend:50};
 /* 합성 카드: 최대 2회, 1회 200, 2회 완성 보너스 480 (합계 880) */
 const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
@@ -172,12 +175,11 @@ const MID_CARD={
   fix('e_charge',t=>t.replace('명중률 -30%','명중률 -30%\n1턴간 회피 -20%'));
   if(CARDS.hardtack){CARDS.hardtack.heal=13;fix('hardtack',t=>t.replace('체력 14 회복','체력 13 회복'))}
 })();
-/* 훈계 삭제(튜토리얼 전투에만 남음) · 새 카드 가격(임시) · 12~14막 성직자 덱도 새 덱으로 */
+/* 훈계 삭제(튜토리얼 전투에만 남음) · 상점과 보상에 나오는 카드 */
 (function removed(){
   if(typeof CARD_PRICE!=='undefined'){delete CARD_PRICE.e_admon;Object.assign(CARD_PRICE,{e_strike:70,e_rush:300,sw_guard:80,duck:60,parry:85,gasp:30,n_check:70,n_twin:160})}
   /* 궁극기 말고는 전부 상점과 전투 보상에 나옴 · 약점 확인과 양손베기는 노르드교 무기 전용 */
   if(typeof NORD_IDS!=='undefined'){NORD_IDS.add('n_check');NORD_IDS.add('n_twin')}
-  if(typeof PRIEST3_DECK!=='undefined'){for(const k of Object.keys(PRIEST3_DECK))delete PRIEST3_DECK[k];Object.assign(PRIEST3_DECK,{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1})}
 })();
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
 (function cardShowStr(){
@@ -219,12 +221,9 @@ const MID_CARD={
   /* 적의 파문 선고: 대상 패에서 가장 가격이 낮은 카드 1장 낙인, 중첩 불가 */
   excommunicate=function(){const C=S.C;if(C.brand.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)','e');return}
     const src=(C.hand.length?C.hand:C.draw.length?C.draw:C.disc).filter(c=>CARDS[c.id]);if(!src.length){clog('파문 선고: 낙인을 찍을 카드가 없다','e');return}
-    const c=shuffle(src.slice()).sort((a,b)=>(CARDS[a.id].cost||0)-(CARDS[b.id].cost||0))[0];C.brand.push(c.uid);toast('파문 선고',`「${CARDS[c.id].name}」 1장에 낙인`);clog(`파문 선고: 「${CARDS[c.id].name}」 1장에 낙인`,'e');try{renderCombat()}catch(e){}};
+    const pr=id=>{const p=typeof cardPrice==='function'?cardPrice(id):null;return p==null?Infinity:p};/* 가격이 없는 카드(숙련도·궁극기)는 맨 뒤 */const c=shuffle(src.slice()).sort((a,b)=>pr(a.id)-pr(b.id)||(CARDS[a.id].cost||0)-(CARDS[b.id].cost||0))[0];C.brand.push(c.uid);toast('파문 선고',`「${CARDS[c.id].name}」 1장에 낙인`);clog(`파문 선고: 「${CARDS[c.id].name}」 1장에 낙인`,'e');try{renderCombat()}catch(e){}};
   if(ACT['파문 선고'])ACT['파문 선고'].ready=()=>!(S.C&&S.C.brand&&S.C.brand.length);/* 낙인이 이미 있으면 내지 않음 */
   if(ACT['파문 선고'])ACT['파문 선고'].desc='대상 패에서 가장 가격이 낮은 카드 1장에 낙인 (중첩 불가)';
-  if(ACT['몰아세우기'])ACT['몰아세우기'].d=[A(45,60)];
-  if(ACT['번제-밀어넣기'])ACT['번제-밀어넣기'].d=[A(150,200)];
-  if(ACT['자루 치기'])ACT['자루 치기'].desc='남은 거리 30% 이하일 때만 · 방어 위력 15~25';
   const deck=(k,o)=>{if(ENEMY[k])ENEMY[k].deck=o};
   deck('priest',{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1});
   deck('cultist',{'어설픈 베기':2,'무리한 돌격':1,'약점 노리기':2,'숨 고르기':1,'기습':1,'몸 낮추기':2});
@@ -241,7 +240,7 @@ const MID_CARD={
     rest:{L:[['y','판정 {roll} — 성공'],['y','최대 체력의 25% 회복']],fx:rest,end:1},
     warm:{L:[['y','판정 {roll} — 대성공'],['y','최대 체력의 25% 회복']],fx:rest,C:[{b:'모닥불 사람에게 말을 걸어본다',go:'talk'}]},
     talk:{L:[['s','"왜 모닥불에 몸을 쬐고 계신가요?"'],['s','"추워서."'],['s','"이렇게나 더운데도요?"'],['s','"그래도 마음속 어딘가가 시리고 굳어 가서."'],['s','"그렇다면 꼭 모닥불일 필요는 없지 않나요?"'],['s','"그런가?"'],
-      ['s','"꺼지지 않는 불이 아닌 이상, 모닥불이 늘 따뜻하지는 않으니까요. 꺼지면 따뜻했을 때보다 더 차갑게 느껴지고요."'],['s','"모닥불 말고, 따뜻한 마음을 받는 건 어때요? 예를 들어, 인간의 미덕 같은 거요."'],['s','"미덕이라..."'],
+      ['s','"꺼지지 않는 불이 아닌 이상, 모닥불이 늘 따뜻하지는 않으니까요. 꺼지면 따뜻했을 때보다 더 차갑게 느껴지고요."'],['s','"모닥불 말고, 따뜻한 걸 받는 건 어때요? 예를 들어, 사람의 따뜻한 마음 같은 거요."'],['s','"친절이라…"'],
       ['p','그 사람이 일어나 모닥불을 끈다'],['y','따뜻한 온기 획득 · 턴당 체력 2% 회복']],fx:r=>{r.flags=r.flags||{};r.flags.warm=true;r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm')},end:1}}};
 })();
 

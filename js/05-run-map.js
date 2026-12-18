@@ -100,11 +100,6 @@ const ROWS=15,ELITE_ROWS=[10],BOSS_ROW=15,SHOP_MAX=3;/* 새 기획서: 10막 이
 const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
 const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
-/* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
-const PRIEST3_DECK={'막기':3,'내려찍기':3,'훈계':3,'파문 선고':1};
-function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
-  pr=o=>{const e=makeEnemy('priest');if(o)e.deckO=PRIEST3_DECK;return e};
-  const k=ri(0,3);return k===0?[pr(1),pr(1),pr(1)]:k===1?[ein(),pr(),pr()]:k===2?[ein(),pr()]:[ein(),ein()]}
 function genOpts(r,row){
   if(row>BOSS_ROW)return[];
   if(row===BOSS_ROW)return['boss'];
@@ -184,8 +179,7 @@ function enterNode(i){
   const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);
   let at;
-  if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
-  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?'priest':pick(['priest','cultist','cultist']))/* 새 기획서: 1~4막 성직자, 5막부터 단원 */}}
+  if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?'priest':'cultist')/* 새 기획서 1장 배치: 1~4막 노른교 성직자, 5막부터 노르드교 단원 (12~14막 포함) */}}
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
   else if(t==='boss')at={kind:'combat',enemy:makeEnemy('bishop')};

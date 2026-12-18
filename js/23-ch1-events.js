@@ -3,6 +3,8 @@
    사건 화면: 문단은 누를 때마다 하나씩 아래에서 올라옴 · 화면 어디를 눌러도 넘어감 · SKIP은 장면 그림 오른쪽 아래
    선택지는 문단을 다 읽은 뒤 마지막 문단 바로 밑에 나옴 · 결과 표시(판정·전투·비용)는 선택지 옆 작은 표시
    줄 종류: p 서술 · s 대사 · i 속마음 · y 시스템 문구 */
+/* 백색불의 기사 — 번제 구도자를 이긴 뒤 결말 (가만히 있는다 · 도망 실패 공통) */
+const WF_END=[['p','말릴 새도 없이 두 명의 사람은 불 속으로 걸어 들어갔다.'],['p','그 둘의 표정은 어딘가 결연하고 안심되어 보인다.'],['p','그 표정이 무표정으로 바뀌기에는 얼마 걸리지 않았다.'],['s','"..사...살려 주셔서 감사합니다.."'],['p','고맙다고 하면서 도망가는 한 사람을 나는 붙잡지 않았다.']];
 const EV1={
   burnnight:{title:'불타오르는 한 밤',scene:'ember',nodes:{
     start:{L:[['p','저 멀리 마을 하나가 불타오른다. 마을 전체가 익어 녹아버린 듯한 모습이다. 들어가볼까?']],
@@ -22,12 +24,13 @@ const EV1={
       C:[{b:'숨는다',go:'hide'}]},
     hide:{L:[['s','"이번 번제는... 총 3분 이시네요 뭐 간단합니다 불에 들어가셨다 나오시면 됩니다. 네.. 동시에 들어가시죠"'],['s','"자..잠시만요.. 조..조금만 마음..마음의 준비를"'],['s','"에인헤랴르- 밀어."'],['s','"꺄악!"'],['p','...'],['i','보면 안될걸 본거같다'],['s','"거기 누굽니까!"']],
       C:[{b:'도망간다',tags:[['판정 · 회피','roll'],['실패 시 전투','fight']],eva:1,ok:'fled',ng:'caught'},
-         {b:'가만히 있는다',tags:[['전투 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner')],after:'stayWin'}]},
+         {b:'가만히 있는다',tags:[['전투 · 번제 구도자 1대 1','fight']],fight:()=>[makeEnemy('burner')],after:'stayWin'}]},
     fled:{L:[['y','회피 {need}% · 굴림 {roll} — 성공'],['y','도주']],end:1},
     caught:{L:[['y','회피 {need}% · 굴림 {roll} — 실패']],
-      C:[{b:'전투',tags:[['불완전한 에인헤랴르 ×3 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner'),ch1Husk(),ch1Husk(),ch1Husk()],after:'fleeWin'}]},
-    stayWin:{L:[['p','2명은 스스로 불에 뛰어 들었고 1명은 감사하다고 한후 도망간다']],end:1},
-    fleeWin:{L:[['p','전부 제압했으니깐 인형처럼 앉아 아무것도 하지않는다.'],['i','이게 번제인걸까.']],end:1}}},
+      C:[{b:'전투',tags:[['전투 · 번제 구도자 1대 1','fight']],fight:()=>[makeEnemy('burner')],after:'fleeWin'}]},/* 새 기획서: 도망 실패 → 번제 구도자 1대 1 */
+    /* 가만히 있는다 · 도망 실패 — 이긴 뒤 결말은 같음 */
+    stayWin:{L:WF_END,end:1},
+    fleeWin:{L:WF_END,end:1}}},
 };
 /* 돌아간 고향 (웹게임new 1장 사건, 1~9막 중 무작위 한 막) — "5년"은 소유자 지시로 "2년" (12월 11일) */
 EV1.home={title:'돌아간 고향',scene:'ash',nodes:{
@@ -115,47 +118,49 @@ function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
     const tick=()=>{if(!el.isConnected)return;if(REDUCED||n++>=10){el.innerHTML=`${nm} <b>${roll}</b> · 기준 ${T} · ${c.great&&roll>=(c.greatAt||T*2)?'대성공':roll>=T?'성공':'실패'}`;el.classList.add(roll>=T?'ok':'ng');return setTimeout(()=>done(roll,T),REDUCED?300:800)}el.innerHTML=`${nm} <b>${ri(v[0],v[1])}</b>`;try{sfx('diceTick',.3)}catch(e){}setTimeout(tick,50+n*8)};tick()});
   if($('#evchkNo'))$('#evchkNo').onclick=()=>done(0,K.T.atk)}
 
-/* ===== 번제 구도자 (정예) · 불완전한 에인헤랴르 — 웹게임 문서: 장별 내용 1장 적, 특성과 패시브, 카드 ===== */
-ENEMY.burner={name:'번제 구도자',sub:'주교',tier:'elite',lv:45,hp1:75,st:{hp:[75,75],atk:[25,25],def:[25,25]},acc:90,eva:10,ap:[6,8],art:'priest',
-  deck:{'몰아세우기':2,'꿰기':1,'자루 치기':1,'백색불의 아름다움':1,'번제-밀어넣기':1},
-  passives:[['정중한 예고','몰아세우기와 번제-밀어넣기는 예고 후 사용 — 예고하면 자신의 남은 거리가 1이 됨'],
-    ['빠른 일처리를 위한 2보 후퇴','상대가 카드를 3번 사용할 때마다 자신의 최대 남은 거리 +1, 최대 +4'],
-    ['백색 불의 창병','체력이 50% 이하가 되면 50%에서 멈추고 2페이즈 — 창을 불에 달궈 위력 ×1.5'],
-    ['에인헤랴르 명령 입력기','불완전한 에인헤랴르와 함께일 때 — 예고 때 살아 있는 불완전한 에인헤랴르 1명이 보조, 보조가 붙은 몰아세우기는 소각 +10, 보조를 맡은 에인헤랴르가 피해를 받으면 보조 취소']]};
+/* ===== 번제 구도자 (정예) — 새 기획서: 장별 내용 1장 적 · 특성과 패시브 · 캐릭터 =====
+   Lv40 · 기본 체력 1400 (36-midgard.js MID1) · 덱: 몰아세우기 2 · 자루 치기 2 · 밀어 넣기 2 · 깊게 찌르기 1 · 익투스 1
+   정중한 예고: 낼 카드와 가진 카드를 나눠 보여 줌 (적 상태창의 다음 카드)
+     몰아세우기를 쓰면 → 밀어 넣기 · 이전 턴에 밀어 넣기·자루 치기를 썼으면 → 깊게 찌르기
+     깊게 찌르기를 쓰면 → 다음 턴 익투스 코스트 −2 후 익투스 · 조건 밖이면 → 패 오른쪽부터 */
+ENEMY.burner={name:'번제 구도자',sub:'주교',tier:'elite',lv:40,hp1:75,st:{hp:[75,75],atk:[25,25],def:[25,25]},acc:60,eva:-10,ap:[6,8],art:'priest',
+  deck:{'몰아세우기':2,'자루 치기':2,'밀어 넣기':2,'깊게 찌르기':1,'익투스':1},
+  passives:[['정중한 예고','낼 카드와 가진 카드를 나눠 보여 줌 · 몰아세우기를 쓰면 다음은 밀어 넣기 · 이전 턴에 밀어 넣기나 자루 치기를 썼으면 깊게 찌르기 · 깊게 찌르기를 쓰면 다음 턴 익투스 코스트 −2 후 익투스 · 조건 밖이면 패 오른쪽부터']]};
+/* 불완전한 에인헤랴르: 새 기획서에는 없는 적 — 예전 저장과 정의만 남김 (전투에는 나오지 않음) */
 ENEMY.husk={name:'불완전한 에인헤랴르',sub:'',tier:'normal',lv:25,hp1:75,acc:100,eva:0,art:'inquisitor',deck:{},
-  passives:[['명령 입력','행동 포인트와 카드 없음 · 스스로 공격하지 않음 · 번제 구도자의 에인헤랴르 명령 입력기로만 행동']]};
+  passives:[['명령 입력','행동 포인트와 카드 없음 · 스스로 공격하지 않음']]};
 ENEMY_IMG.burner=ENEMY_IMG.priest;ENEMY_IMG.husk=ENEMY_IMG.einherjar;
 function ch1Husk(){const k=makeEnemy('husk');k.traits=[];k.hp=k.maxHp;k.noAct=1;k.c=0;k.cMax=0;k.ap=0;k.apMax=0;k.hand=[];k.used=[];k.rwNormal=1;return k}
+/* 주인공에게 드러남 (약점 확인과 같은 방식: 이번 턴 받는 피해 +25%) */
+function pExposeBy(lb){const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('player','드러남','info');clog(`${lb}: 드러남`,'e')}
 Object.assign(ACT,{
-  '몰아세우기':{k:'atk',d:[A(90,120)],cost:1,desc:'적중 시 대상에게 소각 15',fx:async hit=>{if(!hit)return;const E=S.C.E,n=15+(E._assistOn?10:0);a2Give('burn',n);clog(`몰아세우기: 소각 ${n}${E._assistOn?' (보조 +10)':''}`,'e')}},
-  '꿰기':{k:'atk',d:[A(130,180)],cost:2},
-  '자루 치기':{k:'atk',d:[A(60,90)],cost:0,desc:'남은 거리 30% 이하일 때만 · 방어 위력 7~11',ready:E=>distOf(E)<=.3,fx:async()=>{const E=S.C.E,v=Math.floor(ri(3,5)*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block')}},
-  '백색불의 아름다움':{k:'sup',neg:1,cost:1,desc:'데미지 없음 · 대상에게 소각 5 · 자신에게 힘 3',fx:async()=>{const E=S.C.E;a2Give('burn',5);E.strF=(E.strF||0)+3;fxAt('enemy','힘 3','info');clog(`${E.name}: 힘 3`,'e')}},
-  '번제-밀어넣기':{k:'atk',d:[A(200,260)],cost:3,ult:1,desc:'궁극기 · 대상 소각 60 이상일 때 · 대상 소각만큼 위력 추가 · 적중 시 대상 소각 전부 없앰',
-    pre(E){E.actFlat=(S.C.pBurn||0)},fx:async hit=>{const C=S.C;if(hit&&C.pBurn){C.pBurn=0;fxAt('player','소각 소멸','info');clog('번제-밀어넣기: 대상의 소각을 전부 없앰','e')}}},
+  '몰아세우기':{k:'atk',d:[A(45,60)],cost:1,neg:1,desc:'적중 시 드러남 · 출혈 3',fx:async hit=>{if(!hit)return;pExposeBy('몰아세우기');a2Give('bleed',3);clog('몰아세우기: 출혈 3','e')}},
+  '밀어 넣기':{k:'atk',d:[A(50,70)],cost:1},
+  '깊게 찌르기':{k:'atk',d:[A(120,160)],cost:2,desc:'적중 시 드러남',fx:async hit=>{const C=S.C,E=C.E;if(E.key==='burner'){E.ixT=C.turn+1;clog(`${E.name} · 정중한 예고: 다음 턴 익투스 코스트 −2`,'e')}if(hit)pExposeBy('깊게 찌르기')}},
+  '자루 치기':{k:'atk',d:[A(30,45)],cost:0,desc:'남은 거리 30% 이하일 때만 · 방어 위력 15~25',ready:E=>distOf(E)<=.3,
+    fx:async()=>{const E=S.C.E,v=Math.floor((ri(15,25)+eLvAdd(E))*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`자루 치기: 방어 위력 × 힘 → 방어도 +${v}`,'e')}},
+  /* 익투스 (궁극기): 드러남 대상에게 필중 · 깊게 찌르기 다음 턴에만, 그 턴 코스트 −2 */
+  '익투스':{k:'atk',d:[A(220,300)],cost:5,ult:1,desc:'궁극기 · 드러남 대상에게 필중 · 깊게 찌르기를 쓴 다음 턴에 코스트 −2로 사용',
+    costAdj:E=>E&&S.C&&E.ixT===S.C.turn?-2:0,ultIf:E=>!!(S.C&&E.ixT===S.C.turn),sureIf:()=>expoOn()},
 });
-/* 정중한 예고 — 몰아세우기를 고르면 바로 쓰지 않고 예고, 남은 거리 1 (다음 카드 한 장 뒤에 실행) */
-function ch1Declare(E,name){const C=S.C;if(E.key!=='burner'||name!=='몰아세우기'||E._firing)return false;
-  const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()};E.fdisc.push(name);E.intent=name;E.used.push({t:C.turn,n:name});
-  E.pendAct=name;E.ap=1;
-  const hs=liveFoes().filter(f=>f.key==='husk');E.assistK=null;
-  if(hs.length){const k=pick(hs);E.assistK=k;E.assistHp=k.hp;k.assisting=true;clog(`에인헤랴르 명령 입력기: ${k.name}이(가) 보조를 맡음 — 피해를 주면 보조 취소`,'e')}
-  toast('정중한 예고',`몰아세우기${E.assistK?' · 에인헤랴르 보조':''}`);clog(`${E.name} · 정중한 예고: 몰아세우기 — 남은 거리 1`,'e');fxAt('enemy','예고','info');
-  try{costSpendFx(E)}catch(e){}renderCombat();return true}
-async function ch1Fire(E,name){const k=E.assistK;E._firing=1;
-  E._assistOn=!!(k&&alive(k)&&k.hp>=E.assistHp);if(k&&!E._assistOn)clog('보조를 맡은 에인헤랴르가 피해를 받아 보조 취소','e');
-  try{await execAct(name)}finally{E._firing=0;E._assistOn=0;if(k)k.assisting=false;E.assistK=null}}
-function ch1Polite(E,u){E.ap=Math.min(E.ap,1);toast('정중한 예고',u);clog(`${E.name} · 정중한 예고: ${u} — 남은 거리 1`,'e')}
-/* 빠른 일처리를 위한 2보 후퇴 — 상대(주인공)가 카드를 3번 쓸 때마다 최대 남은 거리 +1 (최대 +4), 뒤로 두 걸음 물러나는 모션 */
-function ch1CardTick(){for(const E of liveFoes()){if(E.key!=='burner')continue;E.cardN=(E.cardN||0)+1;
-  if(E.cardN%3===0&&(E.retreat||0)<4){E.retreat=(E.retreat||0)+1;E.apMax++;if(!E.pendAct&&!E.ultArmed)E.ap++;
-    clog(`${E.name} · 빠른 일처리를 위한 2보 후퇴: 최대 남은 거리 +1 (${E.retreat}/4)`,'e');toast('2보 후퇴',`최대 남은 거리 +1 (${E.retreat}/4)`);ch1StepFx(E)}}}
-function ch1StepFx(E){if(REDUCED)return;const C=S.C;let el=null;
-  if(C.E===E)el=$('#enemy');else{const i=figFoes().indexOf(E);el=document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`)}
-  if(!el)return;el.classList.remove('ch1step');void el.offsetWidth;el.classList.add('ch1step');setTimeout(()=>el.classList.remove('ch1step'),900)}
-/* 백색 불의 창병 — 체력 50%에서 멈추고 2페이즈 (위력 ×1.5) */
-function ch1Guard(f){if(f.key!=='burner'||f.phase>=2)return;let _hp=f.hp;
-  Object.defineProperty(f,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){const lim=Math.ceil(f.maxHp*.5);
-    if(!f.phase2&&v<lim&&_hp>=lim){_hp=lim;f.phase2=1;f.phase=2;f.atk=f.atk*1.5;
-      setTimeout(()=>{if(!S.C||S.C.over)return;toast('백색 불의 창병','창을 불에 달궈 위력 ×1.5');clog(`${f.name} · 백색 불의 창병: 체력 50%에서 멈춤, 2페이즈 · 위력 ×1.5 (힘 ${f.atk.toFixed(2)})`,'e');try{sfx('ult')}catch(e){}renderCombat()},60);return}
-    _hp=v}})}
+/* 정중한 예고 — 번제 구도자의 카드 고르기 (적 상태창의 '다음 카드'도 이 순서로 보임) */
+function burnerPick(E,idx){const C=S.C,h=E.hand,used=E.used||[],now=used.filter(u=>u.t===C.turn),prev=used.filter(u=>u.t===C.turn-1),find=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};
+  {const u=idx.find(i=>ACT[h[i]]&&ACT[h[i]].ult);if(u!=null)return u}
+  if(now.length&&now[now.length-1].n==='몰아세우기'){const i=find('밀어 넣기');if(i>=0)return i}
+  if(prev.some(u=>u.n==='밀어 넣기'||u.n==='자루 치기')&&!now.some(u=>u.n==='깊게 찌르기')){const i=find('깊게 찌르기');if(i>=0)return i}
+  return idx[idx.length-1]}
+/* 예전 정중한 예고(예고 후 실행)는 없어짐 — 다른 파일에서 부르는 이름만 남김 */
+function ch1Declare(){return false}
+async function ch1Fire(E,name){await execAct(name)}
+function ch1Polite(E,u){toast('정중한 예고',`「${u}」 준비`);clog(`${E.name} · 정중한 예고: 「${u}」`,'e')}
+function ch1CardTick(){}
+function ch1Guard(){}
+/* 새 기획서 카드 탭: 범용 공격 몰아세우기 · 밀어 넣기, 검·창 깊게 찌르기, 궁극기 익투스 (번제 구도자에게 맞고 살아남으면 획득) */
+Object.assign(CARDS,{
+  p_drive:{name:'몰아세우기',cost:1,type:'atk',rar:'common',d:[A(45,60)],text:'공격 45~60\n적중 시 드러남, 출혈 3',flavor:''},
+  p_push:{name:'밀어 넣기',cost:1,type:'atk',rar:'common',d:[A(50,70)],text:'공격 50~70',flavor:''},
+  p_deep:{name:'깊게 찌르기',cost:2,type:'atk',rar:'adv',d:[A(120,160)],text:'공격 120~160\n적중 시 드러남',flavor:''},
+  u_ichthys:{name:'익투스',cost:5,type:'atk',rar:'ult',ult:1,d:[A(220,300)],sureFn:(C,E)=>pExpo(E),text:'공격 220~300\n드러남 대상에게 필중',flavor:''},
+});
+CARD_WPN.p_deep=['검','창'];
+Object.assign(CARD_PRICE,{p_drive:1,p_push:1,p_deep:1});

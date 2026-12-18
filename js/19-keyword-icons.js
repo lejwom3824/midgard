@@ -58,9 +58,10 @@ Object.assign(KW_SVG,{
  full:'<path d="M3 13h18a9 8 0 0 1-18 0z"/><path d="M5.5 13c0-3.3 3-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M9 5.5q1.2-1.7 0-3.4M15 5.5q1.2-1.7 0-3.4"/>',
  erode:'<path d="M4 21l3-9 4.5-3.5 5 2 3 6 1 4.5z"/><path d="M2 5h7M5 2.5h8M14 5.5h7" stroke-dasharray="2.2 1.8"/><path d="M9 15l2 1.5M14 14.5l1.5 2"/>',
  defer:'<circle cx="12" cy="13.5" r="8"/><path d="M12 9v4.5l3 2M9.5 2.5h5M12 2.5v3"/><path d="M19 4.5l1.5 1.5"/>',
+ bleed:'<path d="M12 2.5C9 7.5 6 10.6 6 14.5a6 6 0 0 0 12 0C18 10.6 15 7.5 12 2.5z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/>',
  overload:'<path d="M12 2.5l10 18H2z"/><path class="f" d="M12.9 8 9.3 14.2h3.1l-1 4.6 3.9-6.7h-3.1z"/>'
 });
-{const N={crit:'치명타',shatter:'파쇄',forge:'단조',freezeKw:'빙결',frozen:'냉동',thread:'실',weave:'실 엮기',lore:'고증',watch:'관망',drain:'고갈',master:'걸작',eat:'먹기',full:'포만감',erode:'풍화',defer:'유예',overload:'과부하'},Cn={crit:'#f4d35e',shatter:'#e0a35a',forge:'#ff7a45',freezeKw:'#8fe3ff',frozen:'#cdeffd',thread:'#d9c2f0',weave:'#d9c2f0',lore:'#e8dcc4',watch:'#b3aca0',drain:'#9aa0a8',master:'#ffd76a',eat:'#e8b87a',full:'#f0a35e',erode:'#c8b89a',defer:'#b6a4e6',overload:'#ff5f57'};delete N.freezeKw;delete Cn.freezeKw;Object.assign(KW_NAME,N);Object.assign(KW_COL,Cn);KW_NAME.freeze='빙결';for(const k in N)if(!KW_ORDER.includes(k))KW_ORDER.push(k)}
+{const N={crit:'치명타',shatter:'파쇄',forge:'단조',freezeKw:'빙결',frozen:'냉동',thread:'실',weave:'실 엮기',lore:'고증',watch:'관망',drain:'고갈',master:'걸작',eat:'먹기',full:'포만감',erode:'풍화',defer:'유예',overload:'과부하',bleed:'출혈'},Cn={crit:'#f4d35e',shatter:'#e0a35a',forge:'#ff7a45',freezeKw:'#8fe3ff',frozen:'#cdeffd',thread:'#d9c2f0',weave:'#d9c2f0',lore:'#e8dcc4',watch:'#b3aca0',drain:'#9aa0a8',master:'#ffd76a',eat:'#e8b87a',full:'#f0a35e',erode:'#c8b89a',defer:'#b6a4e6',overload:'#ff5f57',bleed:'#c8433b'};delete N.freezeKw;delete Cn.freezeKw;Object.assign(KW_NAME,N);Object.assign(KW_COL,Cn);KW_NAME.freeze='빙결';for(const k in N)if(!KW_ORDER.includes(k))KW_ORDER.push(k)}
 const KW_KEY=Object.fromEntries(Object.entries(KW_NAME).map(([k,n])=>[n,k]));
 const kwSvg=(k,body,col,cls='')=>`<svg class="kwi${cls}" viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${body}</svg>`;
 function kwIcon(k){return KW_SVG[k]?kwSvg(k,KW_SVG[k],KW_COL[k]):''}
