@@ -30,9 +30,9 @@ function linkDeepNext(id){const C=S.C;if(!C)return null;const L=linkS();return L
 const linkGlow=c=>{const C=S.C;if(!C||C.over||C.phase!=='player')return'';return link2Of(c.id)?'lk-on':linkDeepNext(c.id)?'lk-deep':''};
 const linkShieldFree=()=>!!link2Of('shpush');
 /* 카드를 낼 때 — 남은 거리를 줄이지 않으면 true. 피해 배율은 L.x, 나머지 효과는 카드가 끝난 뒤 linkAfter */
-function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post={};
+function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post={};L.nodisc=0;
   const add=(r,why)=>{if(r.x)L.x*=r.x;if(r.free)free=true;for(const k of['blk','push'])if(r[k])L.post[k]=(L.post[k]||0)+r[k]};
-  const p=link2Of(id);if(p){add(p[3]);fxAt('player',p[0],'info');clog(`연계 「${p[0]}」: ${CARDS[p[1]].name} → ${d.name} — ${p[4]}`,'h');linkOpen('2:'+p[0],p[0])}
+  const p=link2Of(id);if(p){add(p[3]);if(p[3].nodisc)L.nodisc=1;fxAt('player',p[0],'info');clog(`연계 「${p[0]}」: ${CARDS[p[1]].name} → ${d.name} — ${p[4]}`,'h');linkOpen('2:'+p[0],p[0])}
   for(const x of LINK_DEEP){if(L.done[x.k])continue;const st=L.step[x.k]||0;if(x.s[st]!==id)continue;L.step[x.k]=st+1;
     if(st+1<x.s.length){clog(`심화 연계 ${st+1} / ${x.s.length}`);continue}
     L.done[x.k]=1;if(x.r.free)L.freeT=C.turn;else add(x.r);
