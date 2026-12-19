@@ -54,7 +54,8 @@ if(typeof EV1!=='undefined'&&EV1.spear)EV1.spear.nodes.ult={L:[['s','"...내 궁
 function foeFace(n,E){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,nm=n.includes('-')?n.split('-').slice(1).join('-'):n;
   const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
   return`<div class="scard fcz${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,E)}</b></div><div class="cname"><span>${nm}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div>`}
-function foeHandDraw(){const C=S.C,E=C&&C.E,box=$('#intent');if(!box)return;if(!E||!alive(E)||!E.hand||E.noAct||E.key==='connector'){box.innerHTML='';return}
+const FOE_HAND_SHOW=false;/* 적 패를 화면에 늘 띄우는 것은 보류 (소유자 12월 20일) — 적을 누르면 상태창에서 봄 */
+function foeHandDraw(){const C=S.C,E=C&&C.E,box=$('#intent');if(!box)return;if(!FOE_HAND_SHOW){if(box.innerHTML)box.innerHTML='';return}if(!E||!alive(E)||!E.hand||E.noAct||E.key==='connector'){box.innerHTML='';return}
   const h=E.hand,now=Date.now();let k=-1;try{k=foePick(E)}catch(e){}let off=k<0;if(k<0)k=h.length-1;
   {const ui=h.findIndex(n=>ACT[n]&&ACT[n].ult&&(E.ultArmed===n||ACT[n].gen));if(ui>=0){k=ui;off=false}}/* 예고한 궁극기 · 생긴 카드가 다음에 나옴 */
   const el=E._drawAt?now-E._drawAt:9e9,dr=el<900&&!REDUCED,gen=E._genAt&&now-E._genAt<900&&!REDUCED;let html='';
@@ -78,3 +79,5 @@ async function foePlayFx(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t=
 {const _ex=execAct;execAct=async function(name){const C=S.C,a=ACT[name];
     if(a&&!a.ult&&!REDUCED&&C&&!C.over&&C.E&&C.E.hand!==undefined&&!(S.run&&S.run.tutB)){try{await foePlayFx(name)}catch(e){console.error(e)}}
     return _ex.apply(this,arguments)}}
+/* 적의 흐름은 상태 칸에 표시 */
+{const _fc=foeChipsOf;foeChipsOf=function(E){const out=_fc.apply(this,arguments);try{const fu=E&&ENEMY[E.key]&&ENEMY[E.key].flowUlt;if(fu&&Array.isArray(out)){const f=E.hand&&E.hand.includes(fu)?6:Math.min(6,E.flow||0);out.push(stChip('flow',`${f}/6`,`흐름 ${f}/6 · 공격 적중 시 +1 (턴당 최대 2회) · 6이 되면 일창필살이 패에 생김`,'steel'))}}catch(e){}return out}}

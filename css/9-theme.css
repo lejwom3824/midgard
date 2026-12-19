@@ -316,5 +316,3 @@
 /* 적 머리 위는 위쪽 정보 줄과 겹치므로 적의 오른쪽에 둠 (가로 · 세로 같음) */
 #stage #intent{left:100%;bottom:auto;top:4%;translate:6px 0;align-items:flex-start}
 #stage.port #intent .fhfl{flex-wrap:wrap;max-width:130px}
-/* 내 패: 글씨 크기를 배치 계산(cfs)과 같게 — 세로에서 17px로 그려 배치와 어긋나던 것 */
-#stage.port #hand .card{font-size:calc(15px*var(--uip,1))}
