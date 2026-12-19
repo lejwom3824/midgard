@@ -19,3 +19,12 @@ function keepPick(id,fin,back){const x=wlGet(WL_A(id)),d=x&&x.data,pool=d?[...(d
     $('#kpGo').onclick=()=>{if(sel.size)keepCardsAdd([...sel].map(i=>pool[i].id));fin();if(sel.size)toast('남긴 카드',`${sel.size}장 — 새 등반의 보관함에 들어 있다`)};
     m.querySelectorAll('.keepcell').forEach(el=>el.onclick=e=>{e.stopPropagation();const i=+el.dataset.i;if(sel.has(i))sel.delete(i);else{if(sel.size>=KEEPC_N)return toast('남길 카드',`${KEEPC_N}장까지 고를 수 있다`);sel.add(i)}const sc=m.querySelector('.keepgrid').scrollTop;draw();m.querySelector('.keepgrid').scrollTop=sc})};
   draw()}
+/* 남긴 카드를 덱에 넣을 수 있는 때 (소유자 12월 20일): 그 카드를 얻을 수 있는 지점까지 도달하면
+   일반 카드(전투 보상 · 상점에 나오는 카드) = 1막 / 처단 = 10막(이단심문관) / 처형 집행 = 11막(노르드교 이행자)
+   숙련도 자세 카드 = 이번 등반에서 그 무기 계열 카드를 5회 사용(첫 자세를 고르는 지점)
+   keptNeed(c): 아직 못 넣으면 까닭(버튼 글), 넣을 수 있으면 null */
+const KEEP_ROW={u_purge:10,u_exec:11};
+const KEEP_MS=[[/^ms_/,'검'],[/^sp_(push|first|focus|swirl)$/,'창'],[/^hm_/,'둔기']];
+function keptNeed(c){const r=S.run;if(!c||!c.kept||!r||r.mode!=='human')return null;const d=CARDS[c.id];if(!d)return null;
+  if(d.rar==='mastery'){const m=KEEP_MS.find(x=>x[0].test(c.id));if(m){let u=0;try{u=msOf(r,m[1]).uses||0}catch(e){}return u>=5?null:`${m[1]} 숙련도 ${Math.min(u,5)}/5`}}
+  const need=KEEP_ROW[c.id]||1,row=(r.map&&r.map.row)||0;return row>=need?null:`${need}막부터`}
