@@ -6,9 +6,9 @@ const KEEPC_KEY='midgard-n1-keepcards-v1',KEEPC_N=5;
 function keepCards(){try{const a=JSON.parse(localStorage.getItem(KEEPC_KEY)||'[]');return Array.isArray(a)?a.filter(id=>CARDS[id]):[]}catch(e){return[]}}
 function keepCardsAdd(ids){try{localStorage.setItem(KEEPC_KEY,JSON.stringify(keepCards().concat(ids)))}catch(e){}}
 /* 새 등반: 남긴 카드를 보관함에 넣음 */
-{const _nr=newRun;newRun=function(hero){const r=_nr.apply(this,arguments);try{if(r&&r.mode==='human'&&!S.tutRun&&!(hero&&hero.tut)){r.store=r.store||[];for(const id of keepCards())r.store.push({uid:UID++,id})}}catch(e){}return r}}
+{const _nr=newRun;newRun=function(hero){const r=_nr.apply(this,arguments);try{if(r&&r.mode==='human'&&!S.tutRun&&!(hero&&hero.tut)){r.store=r.store||[];for(const id of keepCards())r.store.push({uid:UID++,id,kept:1})}}catch(e){}return r}}/* kept: 이미 남긴 카드 — 다시 고를 수 없음 */
 /* 세계선 삭제 → 카드 고르기. fin = 삭제 진행, back = 취소 */
-function keepPick(id,fin,back){const x=wlGet(WL_A(id)),d=x&&x.data,pool=d?[...(d.store||[])].filter(c=>c&&CARDS[c.id]&&CARDS[c.id].rar!=='ult'):[];
+function keepPick(id,fin,back){const x=wlGet(WL_A(id)),d=x&&x.data,pool=d?[...(d.store||[])].filter(c=>c&&CARDS[c.id]&&CARDS[c.id].rar!=='ult'&&!c.kept):[];
   if(!pool.length)return fin();
   pool.sort((p,q)=>(CARDS[p.id].name>CARDS[q.id].name?1:-1));const sel=new Set(),m=$('#modal');m.hidden=false;
   const draw=()=>{m.innerHTML=`<div class="panel" style="width:min(820px,100%);max-height:100%"><div class="maphead"><div><div class="psub">세계선 삭제</div><div class="ptitle">남길 카드 ${sel.size} / ${Math.min(KEEPC_N,pool.length)}</div></div><button class="btn-ghost" id="kpBack">취소</button></div>
