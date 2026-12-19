@@ -59,6 +59,7 @@ const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
    읽는 방식: 그 칸의 글이 차례로 저절로 나옴 (한 줄씩 누르지 않음). 누르거나 Enter · Space 면 한 번에 다 나옴. 지난 칸의 글은 치우고, 방금 고른 선택지만 맨 위에 남김
    줄 모양: [종류, 문장, 화자] — s 대사(화자가 바뀔 때만 이름) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색)
    선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 번호 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키로도 고름. 글이 선택지에 밀리지 않음
+   선택지는 한 칸에 3개까지 (소유자 12월 19일) — 더 필요하면 칸을 나눠 단계로 묶음. 넘으면 콘솔에 경고
    세로 화면에서는 선택지가 글 아래로 내려감 */
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
   at.hist=at.hist||[];at.fxd=at.fxd||[];
@@ -71,6 +72,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
       return`<p class="ev1-l l-${l[0]}${i>=from?' new':''}"${i>=from?` style="animation-delay:${(i*STEP).toFixed(2)}s"`:''}>${name}${fill(l[1])}</p>`}).join('');
     const wait=anim?total*STEP:0;
     const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
+    if(opts&&opts.length>3)console.warn('사건 선택지는 한 화면에 3개까지:',at.ev,at.node,opts.length);
     const ch=opts?opts.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[];
         return`<button class="ev1-c" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}><i class="ev1-n">${n+1}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;

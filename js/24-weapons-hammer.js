@@ -77,9 +77,13 @@ EV1.spear={title:'창 사건',scene:'ash',nodes:{
     C:[{b:'대련한다',tags:[['전투 · 노르드교 창비무파','fight']],fight:()=>[spSparFoe()],after:'win',spar1:1}]},
   win:{L:[['s','"역시 수배된 이유가 있군! 마음에 들었어 가져가세나 자네 정도의 실력자라면 익히는덴 오래 걸리지 않을 거라네 우리의 창술을 사용하면서 널리 퍼트려 주시게"','창비무파'],['y','노르드교 가공된 창을 받았다']],fx(r){spSpearGive(r);r.flags.spSect=1},end:1},
   lose:{L:[['s','"...수배가 되어 있길래 기대했건만, 그다지 강력하진 않구만.."','창비무파'],['y','아무것도 얻지 못했다']],end:1}}};
-/* 말을 걸었을 때의 선택지 — 소개 · 창 질문을 고른 뒤에도 같은 선택지로 돌아감 */
-{const SP_ASK=[{b:'소개를 부탁한다',go:'intro'},{b:'창이 어떤 무기인지 궁금하다고 한다',go:'what'},{b:'제자로 받아 달라고 한다',go:'pupil',min:1},{b:'창을 쥐어 보고 싶다고 한다',go:'hold',min:1},{b:'대련 신청을 한다',go:'duel'}];
-  for(const k of['talk','intro','what'])EV1.spear.nodes[k].C=SP_ASK}
+/* 말을 걸었을 때의 선택지 — 소개 · 창 질문을 들은 뒤에도 같은 선택지로 돌아감 */
+/* 선택지는 한 화면에 3개까지 (소유자 12월 19일) — 다섯 갈래를 두 단계로 묶음: 물어본다(소개 · 창 질문) / 부탁한다(제자 · 창 쥐기, 판정 성공 이상) / 대련 */
+{const N=EV1.spear.nodes,SP_ASK=[{b:'이것저것 물어본다',go:'ask'},{b:'부탁을 해 본다',go:'beg',min:1},{b:'대련 신청을 한다',go:'duel'}],SP_BACK={b:'다른 이야기를 한다',go:'again'};
+  N.ask={L:[['i','무엇을 물어볼까?']],C:[{b:'소개를 부탁한다',go:'intro'},{b:'창이 어떤 무기인지 궁금하다고 한다',go:'what'},SP_BACK]};
+  N.beg={L:[['i','무엇을 부탁할까?']],C:[{b:'제자로 받아 달라고 한다',go:'pupil'},{b:'창을 쥐어 보고 싶다고 한다',go:'hold'},SP_BACK]};
+  N.again={L:[['p','창비무파가 다음 말을 기다린다.']],C:SP_ASK};
+  for(const k of['talk','intro','what'])N[k].C=SP_ASK}
 /* 창무의 비급서: 얻는 즉시 창 카드를 15회 쓴 만큼 창 숙련도가 오름 (한 번만) */
 function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
 function spSpearGive(r){if(!ownWpn(r,'n_spear'))wbagOf(r).push('n_spear')}
