@@ -54,26 +54,46 @@ function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   if(k!=='campfire')r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
 const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
-function ev1Line(l,at,isNew){const t=l[1].replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');return`<p class="ev1-l l-${l[0]}${isNew?' new':''}">${t}</p>`}
-/* 사건 화면 — 레터박스 컷신식 (12월 19일, 소유자: 1장 컷신처럼 하던 방식으로)
-   한 칸(node)의 줄을 그대로 cutScene(32-cutscene.js) 컷으로 바꿔 돌림 — 위아래 검은 띠 · 아래 가운데 자막 · 화자 이름 · 기록 · 건너뛰기 모두 컷신과 같음
-   줄을 다 보면 컷신 선택지 판이 뜨고, 고르면 컷신이 닫힌 뒤 ev1Pick · 끝 칸이면 컷신이 끝나고 지도로
-   선택지 꼬리표(판정 · 전투 · 비용)는 버튼 안에 · 실링이 모자라면 눌리지 않음 */
-const evClose=()=>{const L=$('#cutlayer');if(L&&L.classList.contains('ev'))L.remove()};
-function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){evClose();r.at=null;save();return showMap()}
-  at.hist=at.hist||[];at.shown=1;at.fxd=at.fxd||[];
+/* 사건 화면 (12월 19일, 소유자: 원래 형식 그대로 · 읽는 방식과 선택지만 바꿈)
+   글 판(왼쪽) + 장면 칸(오른쪽). 스토리 컷신(32-cutscene.js)과는 따로 — 사건은 그림 작업 없이 scene 값(ash · ember · white)만으로 나옴
+   읽는 방식: 그 칸의 글이 차례로 저절로 나옴 (한 줄씩 누르지 않음). 누르거나 Enter · Space 면 한 번에 다 나옴. 지난 칸의 글은 치우고, 방금 고른 선택지만 맨 위에 남김
+   줄 모양: [종류, 문장, 화자] — s 대사(화자가 바뀔 때만 이름) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색)
+   선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 번호 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키로도 고름. 글이 선택지에 밀리지 않음
+   세로 화면에서는 선택지가 글 아래로 내려감 */
+function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
+  at.hist=at.hist||[];at.fxd=at.fxd||[];
   if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}
-  S.screen='event';renderTop();viewFor('map');openScreen('',{dim:true});
-  const art='ev_'+at.ev;/* 임시 도형 장면 — 32-cutscene.js SC_ART.ev_사건키 */
+  S.screen='event';renderTop();viewFor('map');
+  const sc=openScreen('',{dim:true}),total=N.L.length,STEP=.42;let tmr=0;
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
-  const steps=N.L.map(l=>({art,text:fill(l[1]),who:l[0]==='s'?(l[2]||''):''}));let pick=null;
-  if(N.C)steps.push({choice:N.C.filter(c=>!(c.min&&at.res!=null&&at.res<c.min)).map(c=>{const poor=c.cost&&r.gold<c.cost,tg=c.tags||[];
-    return{t:`${c.b}${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}`,off:!!poor,fx:()=>{pick=c}}})});
-  SC_CUT._ev={lb:true,steps};
-  cutScene('_ev',()=>{if(pick)return ev1Pick(at,pick);r.at=null;save();showMap()});
-  const L=$('#cutlayer');if(L)L.classList.add('ev')}
+  const draw=anim=>{clearTimeout(tmr);const from=anim?0:total;let prev=null;
+    const lines=N.L.map((l,i)=>{const w=l[0]==='s'?(l[2]||''):'',name=w&&w!==prev?`<b class="ev1-who">${w}</b>`:'';prev=l[0]==='s'?w:null;
+      return`<p class="ev1-l l-${l[0]}${i>=from?' new':''}"${i>=from?` style="animation-delay:${(i*STEP).toFixed(2)}s"`:''}>${name}${fill(l[1])}</p>`}).join('');
+    const wait=anim?total*STEP:0;
+    const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
+    const ch=opts?opts.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[];
+        return`<button class="ev1-c" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}><i class="ev1-n">${n+1}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')
+      :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
+    sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em></div><div class="ev1-title">${ev.title}</div>
+      <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div></div></div>
+      <div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div><div class="ev1-ch">${ch}</div></div>`;
+    const box=$('#ev1'),tx=box.querySelector('.ev1-text'),all=()=>{at.read=at.node;save();draw(false)};
+    if(anim){/* 글이 길어 넘치면 나오는 줄을 따라 내려감 */const iv=setInterval(()=>{if(!tx.isConnected||!box.classList.contains('wait'))return clearInterval(iv);const els=[...tx.querySelectorAll('.ev1-l.new')].filter(e=>getComputedStyle(e).opacity>0);const e=els[els.length-1];if(e&&e.offsetTop+e.offsetHeight>tx.scrollTop+tx.clientHeight)tx.scrollTop=e.offsetTop+e.offsetHeight-tx.clientHeight},120);
+      tmr=setTimeout(()=>{if(!box.isConnected)return;at.read=at.node;save();box.classList.remove('wait')},wait*1000+200)}
+    else tx.scrollTop=tx.scrollHeight;
+    const pick=i=>{clearTimeout(tmr);const c=N.C[i];at.pick=c.b;at.read=null;ev1Pick(at,c)},end=()=>{clearTimeout(tmr);r.at=null;save();showMap()};
+    box.onclick=e=>{if(e.target.closest('button'))return;if(box.classList.contains('wait'))all()};
+    box.onkeydown=e=>{const waiting=box.classList.contains('wait');
+      if(e.key==='Enter'||e.key===' '){if(e.target.closest('button')&&!waiting)return;e.preventDefault();if(waiting)all();else if(!N.C)end();return}
+      if(!waiting&&opts&&/^[1-9]$/.test(e.key)){const b=box.querySelectorAll('.ev1-c[data-c]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();pick(+b.dataset.c)}}};
+    box.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.c)});
+    const en=box.querySelector('[data-end]');if(en)en.onclick=e=>{e.stopPropagation();end()};
+    try{box.focus({preventScroll:true})}catch(e){}
+  };
+  draw(at.read!==at.node&&!REDUCED);
+}
+
 function ev1Pick(at,c){const r=S.run;
-  if(c.fight||c.roll!=null)evClose();
   if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,noFlee:!!c.spar1,ev1:c.after?{ev:at.ev,node:c.after,spar1:!!c.spar1}:null};save();return transition(resumeAt)}
   if(c.eva){/* 회피 판정: 회피 값 = 성공 확률 */const need=Math.max(0,Math.min(100,Math.round(pEva()))),roll=ri(1,100),ok=roll<=need;at.roll=roll;at.need=need;at.res=ok?1:0;at.hist.push(at.node);at.node=ok?c.ok:c.ng;at.shown=1;try{sfx(ok?'diceOk':'diceNg',.6)}catch(e){}save();return showEv1(at)}
   if(c.roll!=null)return ev1Check(at,c);

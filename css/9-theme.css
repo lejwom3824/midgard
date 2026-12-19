@@ -226,7 +226,45 @@
 .foep .kwtip b{display:block;color:#ff9a7a;font-size:15px;margin-bottom:2px}
 #stage.port .foep .kwtip{font-size:20px;max-width:520px}#stage.port .foep .kwtip b{font-size:20px}
 
-/* ===== 사건 화면 — 레터박스 컷신식 (12월 19일) — 그림은 사건 장면, 나머지는 컷신 그대로 ===== */
-#cutlayer.ev .cut-ask .plate-btn{display:flex;flex-direction:column;align-items:center;gap:6px}
-#cutlayer.ev .cut-ask .plate-btn:disabled{opacity:.5}
-#cutlayer.ev .cut-ask .ev1-tags{justify-content:center}
+/* ===== 사건 화면 (12월 19일) — 원래 형식(8-ui-design.css .ev1)에서 읽는 방식과 선택지만 바꿈 =====
+   글 판 왼쪽 · 장면 칸 오른쪽 · 선택지는 장면 칸 위에 알약 모양으로 쌓임 */
+.ev1{grid-template-columns:minmax(0,1fr) minmax(0,40%);grid-template-rows:minmax(0,1fr);cursor:default}
+.ev1.wait{cursor:pointer}
+.ev1-body{grid-column:1;grid-row:1;gap:12px;padding:38px 48px 34px}
+.ev1-scene{grid-column:2;grid-row:1;border-right:0;border-left:1px solid #2b323b}
+.ev1-scene::after{content:"";position:absolute;inset:0;background:#07090b99;opacity:1;transition:opacity .4s}
+.ev1.wait .ev1-scene::after{opacity:0}
+.ev1-text{flex:1;height:auto;min-height:0;display:block;overflow-y:auto;-webkit-mask-image:none;mask-image:none;scrollbar-width:thin;scrollbar-color:#3b434d transparent;padding-right:8px}
+.ev1-flow{gap:10px;font-family:'Nanum Myeongjo','Song Myung',serif;font-size:20px;line-height:1.7;word-break:keep-all}
+.ev1-l{color:#e7e0d2}
+.ev1-l.l-s{margin-left:0;padding-left:16px;border-left:2px solid #7a5c3099;color:#f6eeda}
+.ev1-who{display:block;font-family:'Gothic A1',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--t-gold2);line-height:1.5}
+.ev1-l.l-i{margin:0;color:#a9a194}
+.ev1-l.l-y{font-family:'Gothic A1',sans-serif;font-size:15px;letter-spacing:.04em;color:var(--t-gold);margin-top:2px}
+.ev1-l.l-pick{font-family:'Gothic A1',sans-serif;font-size:14px;color:#8d8678;padding-bottom:8px;border-bottom:1px solid #2b323b;margin-bottom:2px}
+.ev1-l.l-pick::before{content:"› ";color:var(--t-gold2)}
+.ev1-l.new{animation:ev1in .45s ease both}@keyframes ev1in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ev1-ch{grid-column:2;grid-row:1;z-index:2;align-self:center;justify-self:center;width:86%;gap:10px}
+.ev1.wait .ev1-ch{pointer-events:none}
+.ev1-c{position:relative;justify-content:flex-start;gap:12px;min-height:52px;padding:7px 18px 7px 8px;border-radius:999px;background:#12151af5;border:2px solid #454c56;color:#f1e6cc;font-size:16px;line-height:1.3;box-shadow:0 8px 20px #0009;transition:transform .16s ease,background .16s,border-color .16s,color .16s;animation:ev1c .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes ev1c{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+.ev1-c b{flex:1;min-width:0;font-weight:700}
+.ev1-n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#262b33;color:var(--t-gold);font-style:normal;font-family:'Gothic A1',sans-serif;font-weight:800;font-size:15px;transition:background .16s,color .16s}
+.ev1-c .ev1-tags{flex:none;flex-wrap:nowrap;gap:4px}
+.ev1-c .ev1-tag{border-radius:999px;padding:3px 10px;white-space:nowrap;background:#0c0e12}
+.ev1-c:hover:not(:disabled),.ev1-c:focus-visible{background:var(--t-gold);border-color:#fff3d6;color:#17130a;transform:translateX(-10px);outline:none}
+.ev1-c:hover:not(:disabled) .ev1-n,.ev1-c:focus-visible .ev1-n{background:#17130a;color:var(--t-gold)}
+.ev1-c:hover:not(:disabled) .ev1-tag,.ev1-c:focus-visible .ev1-tag{background:#17130a}
+.ev1-c:active:not(:disabled){transform:translateX(-10px) scale(.98)}
+.ev1-c:disabled{color:#7d776b;border-color:#2b323b;background:#0d0f13f5;box-shadow:none;cursor:default}.ev1-c:disabled .ev1-n{color:#6b6558;background:#1a1d22}/* 등장 애니메이션이 opacity 를 잡고 있어 색으로 흐림 */
+.ev1-end{width:auto;align-self:flex-end;padding-right:28px}
+#stage.port .ev1{grid-template-columns:minmax(0,1fr);grid-template-rows:300px minmax(0,1fr) auto}
+#stage.port .ev1-scene{grid-column:1;grid-row:1;border-left:0}#stage.port .ev1-scene::after{opacity:0}
+#stage.port .ev1-body{grid-column:1;grid-row:2;padding:32px 40px 20px;gap:18px}
+#stage.port .ev1-text{height:auto}
+#stage.port .ev1-flow{font-size:30px;gap:16px}#stage.port .ev1-who{font-size:21px}#stage.port .ev1-l.l-y{font-size:24px}#stage.port .ev1-l.l-pick{font-size:22px}
+#stage.port .ev1-ch{grid-column:1;grid-row:3;width:auto;justify-self:stretch;align-self:end;padding:0 40px 128px;gap:14px}/* 아래 덱 · AUTO 버튼에 가려지지 않게 띄움 */
+#stage.port .ev1-end{align-self:stretch}
+#stage.port .ev1-c{flex-direction:row;align-items:center;font-size:27px;min-height:84px;padding:10px 28px 10px 12px;gap:18px}
+#stage.port .ev1-n{width:58px;height:58px;font-size:25px}#stage.port .ev1-c .ev1-tag{font-size:19px;padding:5px 14px}
+@media (prefers-reduced-motion:reduce){.ev1-l.new,.ev1-c{animation:none}.ev1-c{transition:none}}

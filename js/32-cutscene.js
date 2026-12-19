@@ -20,29 +20,12 @@ const SC_ART={
 };
 /* ---- 임시 그림 (소유자 12월 19일: 스토리에서는 완성 그림을 모두 빼고 도형 그림으로만 — 연출부터 잡는다) ----
    SC_FIG: 컷에 세우는 인물(st). 전에는 ENEMY_IMG 의 완성 일러스트였음. 완성 그림으로 돌리려면 cutScene 의 인물 그리는 줄만 바꾸면 됨
-   사건 장면: SC_ART.ev_사건키 — 사건 화면(23-ch1-events.js showEv1)이 씀 */
+   사건은 컷신을 쓰지 않음 — 23-ch1-events.js showEv1 의 원래 형식 */
 const SC_FIG={
   bishop:`<svg viewBox="0 0 40 90"><rect x="34" y="16" width="1.6" height="74" fill="#c8a25a"/><rect x="31" y="77" width="8" height="9" rx="1" fill="#c8a25a"/><path d="M13 21 L20 3 L27 21Z" fill="#c8a25a"/><ellipse cx="20" cy="25" rx="5.5" ry="6.5" fill="#e2d8b4"/><path d="M7 90 Q9 33 20 33 Q31 33 33 90Z" fill="#d2c69c"/><rect x="12" y="47" width="16" height="3" fill="#c8a25a"/></svg>`,
   cultist:`<svg viewBox="0 0 40 90"><path d="M7 90 Q9 34 20 34 Q31 34 33 90Z" fill="#4a1a12"/><ellipse cx="20" cy="26" rx="5.5" ry="6.5" fill="#1a1210"/><path d="M11 30 Q20 6 29 30 L29 36 Q20 30 11 36Z" fill="#6a2516"/></svg>`,
   inquisitor:`<svg viewBox="0 0 40 90"><rect x="35" y="30" width="1.6" height="52" fill="#c9ced6"/><rect x="32.5" y="40" width="6.6" height="1.6" fill="#c9ced6"/><path d="M5 90 L8 42 Q20 31 32 42 L35 90Z" fill="#6b717c"/><ellipse cx="20" cy="25" rx="6" ry="7" fill="#9aa0ab"/><path d="M14 22 L26 22 L26 24 L14 24Z" fill="#2a2d35"/><path d="M19 18 L21 18 L21 10 L19 10Z" fill="#9aa0ab"/></svg>`
 };
-{const P=(x,y,k,f,o)=>`<g fill="${f}"${o?` opacity="${o}"`:''}><ellipse cx="${x}" cy="${y-30*k}" rx="${5*k}" ry="${6*k}"/><path d="M${x-8*k} ${y} Q${x-6*k} ${y-24*k} ${x} ${y-24*k} Q${x+6*k} ${y-24*k} ${x+8*k} ${y}Z"/></g>`,
-  W=b=>`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${b}</svg>`,D='#24262d',G='#3a3e48',
-  F=(x,y,k,c)=>`<path d="M${x} ${y-18*k} Q${x+8*k} ${y-6*k} ${x+5*k} ${y} Q${x} ${y+4*k} ${x-5*k} ${y} Q${x-8*k} ${y-6*k} ${x} ${y-18*k}Z" fill="${c}"/>`;
-  Object.assign(SC_ART,{
-  /* 창 사건: 건물에 기댄 셋 + 붉은 천을 감은 창 */
-  ev_spear:W(`<rect width="160" height="90" fill="#0b0a0c"/><rect x="92" y="6" width="68" height="76" fill="#17171c"/><rect x="128" y="46" width="14" height="36" fill="#0d0d10"/><ellipse cx="78" cy="80" rx="76" ry="8" fill="#131318"/>${[58,76,94].map(x=>`<rect x="${x+8}" y="20" width="1" height="60" fill="#4a4f5a"/><rect x="${x+7}" y="24" width="3" height="7" fill="#7a2a16"/>`).join('')}${P(58,80,1,D)}${P(76,80,1.05,G)}${P(94,80,1,D)}`),
-  /* 깽판치는 노르드교: 좌판 앞, 큰 단원이 작은 노인을 내려다봄 */
-  ev_extort:W(`<rect width="160" height="90" fill="#0b0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><rect x="98" y="46" width="44" height="34" fill="#17171c"/><path d="M92 46 L148 46 L142 36 L98 36Z" fill="#2a1512"/>${P(64,80,1.3,G)}<rect x="56" y="56" width="16" height="3" fill="#7a2a16"/>${P(88,80,.78,D)}<circle cx="110" cy="52" r="1.6" fill="#c8a25a"/><circle cx="115" cy="53" r="1.6" fill="#c8a25a"/>`),
-  /* 백색불의 기사: 나무 없이 타는 하얀 불, 번제를 기다리는 셋, 기사 */
-  ev_whitefire:W(`<defs><radialGradient id="evwf" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#efe9dc" stop-opacity=".35"/><stop offset="1" stop-color="#efe9dc" stop-opacity="0"/></radialGradient></defs><rect width="160" height="90" fill="#0a0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#15151a"/><ellipse cx="80" cy="56" rx="44" ry="36" fill="url(#evwf)"/>${F(80,72,1.7,'#efe9dc')}${F(80,73,.9,'#ffffff')}${P(28,80,.9,D)}${P(41,80,.9,D)}${P(54,80,.9,D)}${P(116,80,1.1,'#6b717c')}<rect x="126" y="50" width="1.2" height="30" fill="#c9ced6"/>`),
-  /* 돌아간 고향: 고아원, 주교가 된 핀터, 낯선 아이들 */
-  ev_home:W(`<rect width="160" height="90" fill="#0b0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><path d="M40 36 L80 12 L120 36Z" fill="#1d1d23"/><rect x="48" y="36" width="64" height="44" fill="#17171c"/><rect x="56" y="46" width="9" height="9" fill="#c8a25a" opacity=".7"/><rect x="95" y="46" width="9" height="9" fill="#c8a25a" opacity=".35"/><rect x="74" y="56" width="12" height="24" fill="#0d0d10"/>${P(96,80,1,'#cfc39a')}<path d="M92 44 L96 35 L100 44Z" fill="#c8a25a"/>${P(26,80,.55,D)}${P(36,80,.6,D)}${P(130,80,.55,D)}`),
-  /* 모닥불: 뿌리 아래, 불가에 앉은 둘 */
-  ev_campfire:W(`<defs><radialGradient id="evcf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d8742a" stop-opacity=".4"/><stop offset="1" stop-color="#d8742a" stop-opacity="0"/></radialGradient></defs><rect width="160" height="90" fill="#0b0a0c"/><path d="M0 0 L160 0 L160 22 Q124 14 98 30 Q70 46 40 34 Q16 26 0 42Z" fill="#17120f"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><ellipse cx="80" cy="70" rx="40" ry="26" fill="url(#evcf)"/><rect x="72" y="78" width="16" height="2" fill="#2a1d14"/>${F(80,78,.9,'#d8742a')}${F(80,78,.45,'#f0c27a')}${P(56,82,.8,G)}${P(104,82,.8,D)}`),
-  /* 불타오르는 한 밤: 멀리 불타는 마을 */
-  ev_burnnight:W(`<rect width="160" height="90" fill="#140807"/><ellipse cx="80" cy="66" rx="90" ry="26" fill="#7a2a16" opacity=".55"/><ellipse cx="80" cy="68" rx="50" ry="12" fill="#c2551f" opacity=".35"/>${[[30,9],[48,12],[66,8],[84,13],[102,9],[120,11]].map(([x,h])=>`<path d="M${x} 70 L${x} ${70-h} L${x+7} ${63-h} L${x+14} ${70-h} L${x+14} 70Z" fill="#070606"/>`).join('')}${F(38,58,.6,'#d8742a')}${F(74,56,.8,'#d8742a')}${F(92,56,.5,'#f0c27a')}${F(126,57,.65,'#d8742a')}<rect y="70" width="160" height="20" fill="#070606"/>${P(18,88,.9,'#050505')}`)
-  })}
 
 const SC_CUT={
   open:{lb:true,steps:[{art:'sky'},{art:'window'},{art:'window',snd:'knock'},
