@@ -3,7 +3,7 @@
    큰 장면: 위아래 검은 띠 + 가운데 자막 + 금색 화자 이름, 대사 없는 컷으로 호흡 (cutScene)
    지도 위 독백: 누르지 않음, 칸에 도착하면 한 줄, 3~6초 뒤 사라짐 (mapMono)
    전투 중 한마디: 말한 쪽 근처에 2.5초, 조작을 막지 않음 (battleSay)
-   건너뛰기는 가운데에서 한 번 더 묻는다. 대사는 문서(카드구상) 문장 그대로 — 고치지 않는다.
+   건너뛰기는 가운데에서 한 번 더 묻는다. 대사는 새 기획서 「시나리오 작성안」 문장 그대로 — 고치지 않는다.
    그림은 실제 그림이 올 때까지 회색 실루엣 자리 그림. */
 const SC_ART={
   sky:`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fb5"/><stop offset="1" stop-color="#a9d2ee"/></linearGradient></defs><rect width="160" height="90" fill="url(#s)"/><ellipse cx="40" cy="62" rx="34" ry="7" fill="#fff" opacity=".55"/><ellipse cx="118" cy="48" rx="28" ry="5" fill="#fff" opacity=".4"/><ellipse cx="84" cy="74" rx="46" ry="8" fill="#fff" opacity=".35"/></svg>`,
@@ -20,18 +20,18 @@ const SC_ART={
 };
 const SC_CUT={
   open:{lb:true,steps:[{art:'sky'},{art:'window'},{art:'window',snd:'knock'},
-    {art:'door',who:'성직자',text:'"전달드릴게 있어서 왔습니다 계세요오오???"'},
-    {art:'door',who:'성직자',text:'"안타까운 소식이지만 이번 전투로 에인헤랴르이신 부모님이 돌아가셧네요오..."'},
-    {art:'door',who:'성직자',text:'"그동안 수고많으셧기에 기도를..."'},
-    {art:'door',who:'성직자',text:'"이번이 마지막 번제비입니다아~"'},
-    {art:'door',who:'성직자',text:'"...그런데.. 저 칼은.."'},
-    {art:'door',who:'성직자',text:'"그 검. 이단이네요?"',dim:true,snd:'low'},
-    {art:'door',who:'성직자',text:'"하아.. 어쩜 이리 대단한 두분 사이에서.. 이단이"',dim:true},
-    {art:'door',who:'성직자',text:'"뭐 어찌됐든, 이단은 처형입니다"',dim:true,punch:true,snd:'low'}]},
+    {art:'door',who:'성직자',text:'"전달드릴 게 있어 왔습니다"'},
+    {art:'door',who:'성직자',text:'"안타까운 소식이지만 이번 이단과의 접전으로 인해"'},
+    {art:'door',who:'성직자',text:'"부모님이 돌아가셨습니다"'},
+    {art:'door',who:'성직자',text:'"기사로서 마지막까지 자리를 지키셨기에 기도를..."'},
+    {art:'door',who:'성직자',text:'"이번이 마지막 번제비입니다."'},
+    {art:'door',who:'성직자',text:'"그런데 저 칼은...."'},
+    {art:'door',who:'성직자',text:'"이단이군요?"',dim:true,snd:'low'},
+    {art:'door',who:'성직자',text:'"거두절미하고, 이단은 처형입니다"',dim:true,punch:true,snd:'low'}]},
   win:{lb:true,steps:[{art:'fallen'},
-    {art:'fallen',who:'성직자',text:'"저를 살려놔도.."'},
-    {art:'fallen',who:'성직자',text:'"이미 낙인이 찍히셧답니다..?"'},
-    {art:'fallen',who:'성직자',text:'"큰일나신거에요 당신..."'},/* 세 번 나눠 한 줄씩 (소유자 12월 11일) */
+    {art:'fallen',who:'성직자',text:'"저를 살려 놓으셔도"'},
+    {art:'fallen',who:'성직자',text:'"이미 낙인이 찍히셨답니다...?"'},
+    {art:'fallen',who:'성직자',text:'"돌이키실 수 없다는 거예요"'},
     {art:'fallen',dim:true,snd:'low'}]},
   fall:{lb:true,steps:[{art:'tower'},{art:'pushed',snd:'low'},{art:'watch'}]},
   /* 아래는 예시안 v5 (소유자 확인 12월 11일) — 전투 앞 컷은 칸을 눌렀을 때, 전투 화면보다 먼저 */
@@ -48,24 +48,25 @@ const SC_CUT={
     {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"진정? 지금 회복 불가능한 귀중한 전력 두 개체가 파괴에 가까워졌는데 진정?"'},
     {art:'council',who:'???',text:'"자네가 이렇게까지 감정적인 건 처음 보는 듯하군. 유독 에인헤랴르를 아끼는 건 잘 알지만-"'},
     {art:'council',dim:true,who:'교황 레겔',text:'"정숙"',punch:true}]},
-  judge:{lb:true,steps:[{art:'corridor',st:'nordJudge',sil:true,snd:'step',mono:'기...사?'},
-    {art:'corridor',st:'nordJudge',mono:'이런 건 본 적 없는데.'}]},
-  flash:{lb:true,steps:[{art:'corridor',st:'nordJudge',mono:'그때 그 기괴한 생명체를 도축하던 사람이구나.'},
+  flash:{lb:true,steps:[{art:'corridor',st:'nordJudge',mono:'저 모습, 어딘가에서 본 적 있다'},
     {art:'butcher',dim:true,snd:'flesh'},
-    {art:'butcher',dim:true,who:'노르드교 이행자',text:'"이번 식량 생성, 완료"',snd:'flesh'},
-    {art:'butcher',dim:true,who:'???',text:'"수고가 많아, 아 이런 말 굳이 하지 말라고 게스트가 했는데, 뭐 어쨌든 받아 간다"'},
+    {art:'butcher',dim:true,who:'이행자',text:'"도축 완료. 분배 시작"',snd:'flesh'},
+    {art:'butcher',dim:true,who:'???',text:'"항상 수고가 많아."'},
+    {art:'butcher',dim:true,who:'???',text:'"아 게스트가 굳이 말하지 말라고 했는데"'},
+    {art:'butcher',dim:true,who:'???',text:'"뭐 상관없겠지 받아 갈게."'},
     {art:'butcher',st:'nordJudge',stpos:'r',dim:true,snd:'low'}]},
   sortie:{lb:true,steps:[{art:'towerdoor'},
     {art:'council',dim:true,who:'???',text:'"이젠 정말로..."'},
     {art:'council',dim:true,who:'빌헬름',text:'"누군가가 나서야겠군"'},
     {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"제가 하죠, 망치의 해금을 요청합니다"'},
     {art:'council',dim:true,who:'레겔',text:'"안 돼, 그러면 죽여 버릴 거잖니"'},
-    {art:'council',dim:true,who:'레겔',text:'"망치는 써도 돼, 하지만 해금은 안 된단다"'},
-    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"...네"'},
+    {art:'council',dim:true,who:'레겔',text:'"망치는 써도 돼, 하지만 해금은 안 돼"'},
+    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"... 네"'},
     {art:'corridor',st:'bishop',snd:'step'}]}
 };
-const SC_MONO=['보육원을 나온순간부터 사라진 꿈','꿈은 2년전과 달라진게 없다','주교님은 그 하늘이 저 세계수 꼭대기에 있다고 했었지'];
-const SC_MONO_ROWS=[2,3,4];/* 2~4막 (예시안 v5) */
+/* 1장 지도 독백 없음 (새 기획서 시나리오 적용안) */
+const SC_MONO=[];
+const SC_MONO_ROWS=[];
 /* 전투 중 지문 · 외침 */
 const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아!"'};
 /* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
@@ -125,7 +126,6 @@ const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&!
 function cutBefore(r){const at=r.at;if(!cutCh1(r)||!at||at.kind!=='combat'||!at.enemy)return null;const f=r.flags=r.flags||{},k=at.enemy.key;
   if(k==='cultist'&&!f.cutCult){f.cutCult=1;return'cultist'}
   if(k==='inquisitor'){const n=f.cutKn||0;if(n<2){f.cutKn=n+1;return n?'knight2':'knight1'}}
-  if(k==='nordJudge'&&!f.cutJudge){f.cutJudge=1;return'judge'}
   if(k==='bishop'&&!f.cutSortie){f.cutSortie=1;return'sortie'}
   return null}
 {const _ra=resumeAt;resumeAt=function(){const r=S.run,k=r&&cutBefore(r);if(k){save();return cutScene(k,()=>_ra())}return _ra()}}
