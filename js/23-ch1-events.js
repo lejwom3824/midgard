@@ -54,12 +54,14 @@ function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   if(k!=='campfire')r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
 const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
+/* 선택지 왼쪽 아이콘 — 종류 구분 */
+const EV1_ICON={talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z" fill="currentColor"/></svg>',go:'<svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="currentColor"/></svg>',fight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 4l11 11M13 18l5-5M18 20l-2.5-2.5M19 4L8 15M11 18l-5-5M6 20l2.5-2.5"/></svg>'};
 /* 사건 화면 (12월 19일, 소유자: 원래 형식 그대로 · 읽는 방식과 선택지만 바꿈)
    글 판(왼쪽) + 장면 칸(오른쪽). 스토리 컷신(32-cutscene.js)과는 따로 — 사건은 그림 작업 없이 scene 값(ash · ember · white)만으로 나옴
    읽는 방식: 그 칸의 글이 차례로 저절로 나옴 (한 줄씩 누르지 않음). 누르거나 Enter · Space 면 한 번에 다 나옴. 지난 칸의 글은 치우고, 방금 고른 선택지만 맨 위에 남김
    줄 모양: [종류, 문장, 화자] — s 대사(화자가 바뀔 때만 이름) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색)
-   선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 번호 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키로도 고름. 글이 선택지에 밀리지 않음
-   선택지는 두 묶음 (소유자 12월 19일): 대화(talk:1 — 듣고 같은 선택지로 돌아옴, 작은 테두리 버튼, 들은 것은 흐리게 남고 다시 들을 수 있음 — 위쳐 3 방식) · 진행(알약 버튼, 번호)
+   선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 아이콘 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키(위에서부터 1, 2, 3…)로도 고름. 글이 선택지에 밀리지 않음
+   대화와 진행의 구분은 호요버스식 (소유자 12월 19일): 모양은 전부 같고 왼쪽 아이콘만 다름 — 말풍선 = 대화(talk:1, 듣고 같은 선택지로 돌아옴) · 마름모 = 진행 · 칼 = 전투. 들은 대화는 회색 (다시 들을 수 있음)
    진행 선택지는 한 칸에 3개까지 — 넘으면 콘솔에 경고
    세로 화면에서는 선택지가 글 아래로 내려감 */
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
@@ -75,10 +77,8 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
     const talks=opts?opts.filter(x=>x.c.talk):[],acts=opts?opts.filter(x=>!x.c.talk):[];at.heard=at.heard||[];
     if(acts.length>3)console.warn('사건 진행 선택지는 한 화면에 3개까지:',at.ev,at.node,acts.length);
-    const ch=opts?(talks.length?`<div class="ev1-talks">${talks.map((x,n)=>{const heard=at.heard.includes(x.c.go);
-        return`<button class="ev1-t${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s"${heard?' title="이미 들은 이야기"':''}><i aria-hidden="true"></i><b>${x.c.b}</b></button>`}).join('')}</div>`:'')
-      +acts.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[];
-        return`<button class="ev1-c" data-c="${x.i}" style="animation-delay:${(wait+(talks.length+n)*.06).toFixed(2)}s" ${poor?'disabled':''}><i class="ev1-n">${n+1}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')
+    const ch=opts?opts.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[],heard=c.talk&&at.heard.includes(c.go),kind=c.talk?'talk':c.fight||c.icon==='fight'?'fight':'go';/* icon:'fight' — 다음 칸에서 전투가 되는 선택지에도 칼 아이콘 */
+        return`<button class="ev1-c k-${kind}${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}${heard?' title="이미 들은 이야기"':''}><i class="ev1-n" aria-hidden="true">${EV1_ICON[kind]}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
     sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em></div><div class="ev1-title">${ev.title}</div>
       <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div></div></div>

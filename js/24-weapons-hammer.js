@@ -78,8 +78,8 @@ EV1.spear={title:'창 사건',scene:'ash',nodes:{
   win:{L:[['s','"역시 수배된 이유가 있군! 마음에 들었어 가져가세나 자네 정도의 실력자라면 익히는덴 오래 걸리지 않을 거라네 우리의 창술을 사용하면서 널리 퍼트려 주시게"','창비무파'],['y','노르드교 가공된 창을 받았다']],fx(r){spSpearGive(r);r.flags.spSect=1},end:1},
   lose:{L:[['s','"...수배가 되어 있길래 기대했건만, 그다지 강력하진 않구만.."','창비무파'],['y','아무것도 얻지 못했다']],end:1}}};
 /* 말을 걸었을 때의 선택지 — 소개 · 창 질문을 들은 뒤에도 같은 선택지로 돌아감 */
-/* 대화 선택지(talk:1 — 듣고 같은 선택지로 돌아옴)와 진행 선택지는 따로 (소유자 12월 19일). 진행은 한 화면에 3개까지: 제자 · 창 쥐기(판정 성공 이상) · 대련 */
-{const SP_ASK=[{b:'소개를 부탁한다',go:'intro',talk:1},{b:'창이 어떤 무기인지 궁금하다고 한다',go:'what',talk:1},{b:'제자로 받아 달라고 한다',go:'pupil',min:1},{b:'창을 쥐어 보고 싶다고 한다',go:'hold',min:1},{b:'대련 신청을 한다',go:'duel'}];
+/* 대화 선택지(talk:1 — 듣고 같은 선택지로 돌아옴)와 진행 선택지는 아이콘으로 구분 (소유자 12월 19일). 진행은 한 화면에 3개까지: 제자 · 창 쥐기(판정 성공 이상) · 대련 */
+{const SP_ASK=[{b:'소개를 부탁한다',go:'intro',talk:1},{b:'창이 어떤 무기인지 궁금하다고 한다',go:'what',talk:1},{b:'제자로 받아 달라고 한다',go:'pupil',min:1},{b:'창을 쥐어 보고 싶다고 한다',go:'hold',min:1},{b:'대련 신청을 한다',go:'duel',icon:'fight'}];
   for(const k of['talk','intro','what'])EV1.spear.nodes[k].C=SP_ASK}
 /* 창무의 비급서: 얻는 즉시 창 카드를 15회 쓴 만큼 창 숙련도가 오름 (한 번만) */
 function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
