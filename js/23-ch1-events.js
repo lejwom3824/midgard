@@ -61,8 +61,10 @@ const EV1_ICON={talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z
    읽는 방식: 그 칸의 글이 차례로 저절로 나옴 (한 줄씩 누르지 않음). 누르거나 Enter · Space 면 한 번에 다 나옴. 지난 칸의 글은 치우고, 방금 고른 선택지만 맨 위에 남김
    줄 모양: [종류, 문장, 화자] — s 대사(화자가 바뀔 때만 이름) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색)
    선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 아이콘 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키(위에서부터 1, 2, 3…)로도 고름. 글이 선택지에 밀리지 않음
-   대화와 진행의 구분은 호요버스식 (소유자 12월 19일): 모양은 전부 같고 왼쪽 아이콘만 다름 — 말풍선 = 대화(talk:1, 듣고 같은 선택지로 돌아옴) · 마름모 = 진행 · 칼 = 전투. 들은 대화는 회색 (다시 들을 수 있음)
-   진행 선택지는 한 칸에 3개까지 — 넘으면 콘솔에 경고
+   대화와 진행 (소유자 12월 20일 확정 — 사이버펑크 · 림버스 · 스타레일 · 젠레스를 참고해 잡은 우리 방식): 한 화면에 3개까지, 대화가 먼저 · 진행은 그다음
+   대화(talk:1, 듣고 같은 선택지로 돌아옴) = 회청색 말풍선 · 진행 = 금색 마름모 · 전투 = 금색 칼. 들은 대화는 회색 (다시 들을 수 있음)
+   합쳐서 3개 이하면 한 화면에 다 나옴. 넘으면 저절로 두 단계: 1단계 대화 + 넘어가기(칸의 gate 문구, 없으면 '용건을 꺼낸다') → 2단계 진행 + '다시 이야기를 나눈다'. 사건을 쓸 때는 talk:1 만 붙이면 됨
+   한 단계에 3개를 넘으면 콘솔에 경고
    세로 화면에서는 선택지가 글 아래로 내려감 */
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
   at.hist=at.hist||[];at.fxd=at.fxd||[];
@@ -76,9 +78,13 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     const wait=anim?total*STEP:0;
     const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
     const talks=opts?opts.filter(x=>x.c.talk):[],acts=opts?opts.filter(x=>!x.c.talk):[];at.heard=at.heard||[];
-    if(acts.length>3)console.warn('사건 진행 선택지는 한 화면에 3개까지:',at.ev,at.node,acts.length);
-    const ch=opts?opts.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[],heard=c.talk&&at.heard.includes(c.go),kind=c.talk?'talk':c.fight||c.icon==='fight'?'fight':'go';/* icon:'fight' — 다음 칸에서 전투가 되는 선택지에도 칼 아이콘 */
-        return`<button class="ev1-c k-${kind}${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}${heard?' title="이미 들은 이야기"':''}><i class="ev1-n" aria-hidden="true">${EV1_ICON[kind]}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')
+    /* 한 화면에 3개까지: 합쳐서 3개 이하면 한꺼번에, 넘으면 두 단계 — 1단계 대화 + 넘어가기(gate), 2단계 진행 + 돌아가기 */
+    const split=!!opts&&opts.length>3&&talks.length>0,phase=split?(at.phase==='act'?'act':'talk'):'',shown=!opts?null:!split?opts:phase==='act'?acts:talks;
+    if(shown&&shown.length+(phase==='talk'?1:0)>3)console.warn('사건 선택지가 한 화면에 3개를 넘음:',at.ev,at.node,phase,shown.length);
+    const gate=phase==='talk'?`<button class="ev1-c k-go" data-gate="1" style="animation-delay:${(wait+shown.length*.06).toFixed(2)}s"><i class="ev1-n" aria-hidden="true">${EV1_ICON.go}</i><b>${N.gate||ev.gate||'용건을 꺼낸다'}</b></button>`:'',
+      back=phase==='act'?`<button class="ev1-back" data-back="1">‹ 다시 이야기를 나눈다</button>`:'';
+    const ch=opts?shown.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[],heard=c.talk&&at.heard.includes(c.go),kind=c.talk?'talk':c.fight||c.icon==='fight'?'fight':'go';/* icon:'fight' — 다음 칸에서 전투가 되는 선택지에도 칼 아이콘 */
+        return`<button class="ev1-c k-${kind}${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}${heard?' title="이미 들은 이야기"':''}><i class="ev1-n" aria-hidden="true">${EV1_ICON[kind]}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')+gate+back
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
     sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em></div><div class="ev1-title">${ev.title}</div>
       <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div></div></div>
@@ -87,12 +93,13 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     if(anim){/* 글이 길어 넘치면 나오는 줄을 따라 내려감 */const iv=setInterval(()=>{if(!tx.isConnected||!box.classList.contains('wait'))return clearInterval(iv);const els=[...tx.querySelectorAll('.ev1-l.new')].filter(e=>getComputedStyle(e).opacity>0);const e=els[els.length-1];if(e&&e.offsetTop+e.offsetHeight>tx.scrollTop+tx.clientHeight)tx.scrollTop=e.offsetTop+e.offsetHeight-tx.clientHeight},120);
       tmr=setTimeout(()=>{if(!box.isConnected)return;at.read=at.node;save();box.classList.remove('wait')},wait*1000+200)}
     else tx.scrollTop=tx.scrollHeight;
-    const pick=i=>{clearTimeout(tmr);const c=N.C[i];at.pick=c.b;at.read=null;if(c.talk&&!at.heard.includes(c.go))at.heard.push(c.go);ev1Pick(at,c)},end=()=>{clearTimeout(tmr);r.at=null;save();showMap()};
+    const pick=i=>{clearTimeout(tmr);const c=N.C[i];at.pick=c.b;at.read=null;if(c.talk){if(!at.heard.includes(c.go))at.heard.push(c.go)}else at.phase=null;ev1Pick(at,c)},turn=ph=>{at.phase=ph;at.read=at.node;save();draw(false)},end=()=>{clearTimeout(tmr);r.at=null;save();showMap()};
     box.onclick=e=>{if(e.target.closest('button'))return;if(box.classList.contains('wait'))all()};
     box.onkeydown=e=>{const waiting=box.classList.contains('wait');
       if(e.key==='Enter'||e.key===' '){if(e.target.closest('button')&&!waiting)return;e.preventDefault();if(waiting)all();else if(!N.C)end();return}
-      if(!waiting&&opts&&/^[1-9]$/.test(e.key)){const b=box.querySelectorAll('.ev1-c[data-c]')[+e.key-1];if(b&&!b.disabled){e.preventDefault();pick(+b.dataset.c)}}};
+      if(!waiting&&opts&&/^[1-9]$/.test(e.key)){const b=box.querySelectorAll('.ev1-ch .ev1-c')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}};
     box.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.c)});
+    {const g=box.querySelector('[data-gate]'),bk=box.querySelector('[data-back]');if(g)g.onclick=e=>{e.stopPropagation();turn('act')};if(bk)bk.onclick=e=>{e.stopPropagation();turn('talk')}}
     const en=box.querySelector('[data-end]');if(en)en.onclick=e=>{e.stopPropagation();end()};
     try{box.focus({preventScroll:true})}catch(e){}
   };

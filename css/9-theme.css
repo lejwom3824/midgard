@@ -258,10 +258,16 @@
 .ev1-c:active:not(:disabled){transform:translateX(-10px) scale(.98)}
 .ev1-c:disabled{color:#7d776b;border-color:#2b323b;background:#0d0f13f5;box-shadow:none;cursor:default}.ev1-c:disabled .ev1-n{color:#6b6558;background:#1a1d22}/* 등장 애니메이션이 opacity 를 잡고 있어 색으로 흐림 */
 .ev1-end{width:auto;align-self:flex-end;padding-right:28px}
-/* 종류 구분은 아이콘만 (호요버스식) — 들은 대화는 회색 */
+/* 대화 = 회청색으로 가볍게 · 진행 = 금색 배지 · 들은 대화는 회색. 2단계의 돌아가기는 버튼이 아닌 작은 글 */
 .ev1-n svg{width:20px;height:20px;display:block}
-.ev1-c.k-fight .ev1-n{color:#ee8a7c}
-.ev1-c.heard{color:#7d776b;border-color:#2f353d}.ev1-c.heard b{font-weight:500}.ev1-c.heard .ev1-n{color:#6b6558;background:#1a1d22}
+.ev1-c.k-talk{border-color:#3a4552;background:#10141af5}.ev1-c.k-talk b{font-weight:500;color:#cfd6dd}.ev1-c.k-talk .ev1-n{color:#9fb4c8;background:#1c232b}
+.ev1-c.k-go,.ev1-c.k-fight{border-color:#8a7343}.ev1-c.k-go .ev1-n,.ev1-c.k-fight .ev1-n{color:#17130a;background:var(--t-gold)}
+.ev1-c.k-talk:hover:not(:disabled) b,.ev1-c.k-talk:focus-visible b{color:#17130a}
+.ev1-c.heard{border-color:#2f353d}.ev1-c.heard b{color:#7d776b}.ev1-c.heard .ev1-n{color:#6b6558;background:#1a1d22}
+.ev1-c:disabled .ev1-n{color:#6b6558;background:#1a1d22}
+.ev1-back{align-self:flex-start;margin-top:4px;padding:8px 6px;background:none;border:0;color:#8d8678;font-size:14px;cursor:pointer}
+.ev1-back:hover,.ev1-back:focus-visible{color:var(--t-gold);outline:none}
+#stage.port .ev1-back{font-size:23px;padding:12px 8px}
 #stage.port .ev1{grid-template-columns:minmax(0,1fr);grid-template-rows:300px minmax(0,1fr) auto}
 #stage.port .ev1-scene{grid-column:1;grid-row:1;border-left:0}#stage.port .ev1-scene::after{opacity:0}
 #stage.port .ev1-body{grid-column:1;grid-row:2;padding:32px 40px 20px;gap:18px}
