@@ -57,8 +57,7 @@ function foeRefill(E){const C=S.C;if(E.noAct){E.c=0;E.cMax=0;E.ap=0;E.apMax=0;E.
 /* V2.32.64.15 버그 수정: 뽑을 카드가 하나도 없을 때 드로우 카드(숨 고르기·망치 돌리기)를 내면 자기 자신을 다시 뽑아 끝없이 반복하며 적 턴이 멈추던 문제 */
 const FOE_DRAW=new Set(['숨 고르기','망치 돌리기']);const foeDrawOk=(E,n)=>!FOE_DRAW.has(n)||(E.fdeck||[]).length+(E.fdisc||[]).length>0;
 function foePick(E){if(E.key==='bishop')return bishopPick(E);const h=E.hand,c=E.c,isU=n=>!!(ACT[n]&&ACT[n].ult),ok=i=>(actCost(h[i],E)<=c||isU(h[i])&&c>0&&c>=Math.min(actCost(h[i],E),E.cMax||0))&&actReady(E,h[i])&&foeDrawOk(E,h[i]);const idx=h.map((_,i)=>i).filter(ok);if(!idx.length)return-1;
-  /* 궁극기는 낼 수 있으면 먼저 냄 · 그 밖에는 패의 가장 오른쪽부터 (보스 등 특수 적은 패턴 따로) */
-  if(!E.tut){const u=idx.find(i=>isU(h[i]));if(u!=null)return u}
+  /* 패의 가장 오른쪽부터 (보스 등 특수 적은 패턴 따로) */
   if(E.tbRight||(!E.tut&&!E.trDeck&&!E.tbDeck))return idx[idx.length-1];
   /* V2.35.74.20 카드 내는 순서: 예고한 궁극기 → 나에게 거는 카드 → 이로운 카드(낸 뒤 공격 한 장 낼 코스트가 남을 때) → 공격 → 방어, 같은 종류는 코스트 큰 것부터, 같으면 패 왼쪽부터 */
   {const u=idx.find(i=>isU(h[i]));if(u!=null)return u}

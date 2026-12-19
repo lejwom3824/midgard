@@ -78,7 +78,8 @@ Object.assign(ACT,{
 ch1Declare=function(){return false};ch1Guard=function(){};ch1Polite=function(){};
 ch1CardTick=function(){bleedTickP()};
 {const _fp=foePick;foePick=function(E){if(E&&E.key==='burner'&&S.C){const C=S.C,h=E.hand,can=n=>{const i=h.lastIndexOf(n);return i>=0&&actCost(n,E)<=E.c&&actReady(E,n)?i:-1},was=(n,t)=>(E.used||[]).some(u=>u.n===n&&u.t===t);
-    let i=-1;if(E._lastAct==='몰아세우기'&&E._lastT===C.turn)i=can('밀어 넣기');
+    let i=-1;if(E._ichT===C.turn)i=can('익투스');
+    if(i<0&&E._lastAct==='몰아세우기'&&E._lastT===C.turn)i=can('밀어 넣기');
     if(i<0&&(was('밀어 넣기',C.turn-1)||was('자루 치기',C.turn-1)))i=can('깊게 찌르기');
     if(i>=0)return i}
   return _fp.apply(this,arguments)}}
