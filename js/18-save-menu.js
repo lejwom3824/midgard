@@ -78,7 +78,9 @@ function openSlots(mode,back,go){
   m.querySelectorAll('[data-sv]').forEach(b=>{let armd=false;b.onclick=()=>{if(b.dataset.full&&!armd){armd=true;b.textContent='한 번 더 누르면 덮어씀';return}
     const k=+b.dataset.sv;if(manualSave(k)){toast('저장',`직접 저장 ${k}번 칸에 저장했다`);openSlots(mode,back,go)}}});
   m.querySelectorAll('[data-wdel]').forEach(b=>{let armd=false;b.onclick=()=>{if(!armd){armd=true;b.textContent='진짜로 누르시겠습니까?';return}
-    wlDel(b.dataset.wdel);if(over){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()}});
+    const id=b.dataset.wdel,fin=()=>{wlDel(id);if(over){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()};
+    /* 세계선을 지울 때만: 그 세계선의 카드 5장을 골라 영구히 남김 (js/38-keep-cards.js) */
+    if(typeof keepPick==='function')keepPick(id,fin,()=>openSlots(mode,back,go));else fin()}});
 }
 function endTitleSceneSafe(){try{if(S.screen==='title')endTitleScene()}catch(e){}}
 function refreshTitleCont(){const b=$('#mCont'),n=wlCount();if(!b)return;if(!n){b.remove();return}b.querySelector('small').textContent=`세계선 ${n} / ${WL_MAX}`}

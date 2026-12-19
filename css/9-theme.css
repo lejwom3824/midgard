@@ -329,3 +329,8 @@
 /* 확대한 카드는 어디서나 같은 모습: 색 빛 없이 테두리와 그림자만, 같은 자리 */
 .card.zoom[data-gl] .face.front{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
 #stage.port #fczoom .fcz{translate:0 -120px}#stage.land #fczoom .fcz{translate:0 -20px}
+/* 세계선 삭제 — 남길 카드 고르기 */
+.keepgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;overflow:auto;padding:10px 4px;min-height:0;flex:1 1 auto}
+.keepcell{border-radius:1.2em;cursor:pointer;opacity:.72;transition:opacity .12s,translate .12s}
+.keepcell .scard{pointer-events:none;font-size:9px}#stage.port .keepcell .scard{font-size:12px}
+.keepcell.on{opacity:1;translate:0 -6px;box-shadow:0 0 0 3px var(--brass-hi),0 0 18px #e4c48e88}
