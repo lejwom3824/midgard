@@ -83,3 +83,12 @@ ch1CardTick=function(){bleedTickP()};
     if(i>=0)return i}
   return _fp.apply(this,arguments)}}
 {const _ex=execAct;execAct=async function(name){const C=S.C,E=C&&C.E;if(E){bleedTickE(E);E._lastAct=name;E._lastT=C.turn;if(name==='깊게 찌르기')E._ichT=C.turn+1}return _ex.apply(this,arguments)}}
+
+/* ---------- 궁극기 모방: 얻은 궁극기는 위력 70% · 지정 무기를 장착하면 100% ---------- */
+const ULT_WPN={u_purge:['양손검',1],u_exec:['단검',2],u_ichthys:['장창',1]};
+function ultFull(id){const r=S.run,w=ULT_WPN[id];if(!w||!r||r.mode!=='human')return true;const nm=k=>(typeof WEAPON!=='undefined'&&WEAPON[k]&&WEAPON[k].n)||'';
+  if(!nm(r.weapon).includes(w[0]))return false;if(w[1]<2)return true;return(typeof wbagOf==='function'?wbagOf(r):[]).some(k=>nm(k).includes(w[0]))}
+for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const base=c.d,td=Object.getOwnPropertyDescriptor(c,'text'),t0=()=>td?(td.get?td.get.call(c):td.value):'';
+  Object.defineProperty(c,'d',{configurable:true,enumerable:true,get(){return ultFull(id)?base:base.map(x=>x.t==='atk'?{...x,a:Math.round(x.a*.7),b:Math.round(x.b*.7)}:x)},set(){}});
+  Object.defineProperty(c,'text',{configurable:true,enumerable:true,get(){const t=t0();if(ultFull(id))return t;const w=ULT_WPN[id];
+    return t.replace(/(\d+)~(\d+)/,(m,a,b)=>`${Math.round(a*.7)}~${Math.round(b*.7)}`)+`\n모방: 위력 70% · ${w[0]}${w[1]>1?' '+w[1]+'개':''} 장착 시 100%`},set(){}})}

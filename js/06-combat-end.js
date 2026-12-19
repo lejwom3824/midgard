@@ -49,7 +49,7 @@ function winCombatGo(res){
   },REDUCED?100:900);
 }
 function rewardCards(){
-  const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.hero});return shuffle(pool).slice(0,3)}
+  const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
 function showReward(gold,lines,loot){setTimeout(()=>sitTry('1-3'),700);
   S.screen='reward';renderTop();viewFor('map');
   const loots=(Array.isArray(loot)?loot:[loot]).filter(k=>typeof k==='string'&&GEAR[k]);/* V15 저장(카드 보상)은 무시 */
