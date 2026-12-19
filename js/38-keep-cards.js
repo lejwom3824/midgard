@@ -27,4 +27,5 @@ const KEEP_ROW={u_purge:10,u_exec:11};
 const KEEP_MS=[[/^ms_/,'검'],[/^sp_(push|first|focus|swirl)$/,'창'],[/^hm_/,'둔기']];
 function keptNeed(c){const r=S.run;if(!c||!c.kept||!r||r.mode!=='human')return null;const d=CARDS[c.id];if(!d)return null;
   if(d.rar==='mastery'){const m=KEEP_MS.find(x=>x[0].test(c.id));if(m){let u=0;try{u=msOf(r,m[1]).uses||0}catch(e){}return u>=5?null:`${m[1]} 숙련도 ${Math.min(u,5)}/5`}}
-  const need=KEEP_ROW[c.id]||1,row=(r.map&&r.map.row)||0;return row>=need?null:`${need}막부터`}
+  /* 그 막부터: 앞 막을 끝내고 지도에 서 있으면 다음 막에 쓸 수 있게 넣을 수 있음 (막 안에서는 그 막 번호 기준) */
+  const need=KEEP_ROW[c.id]||1,row=((r.map&&r.map.row)||0)+(r.at?0:1);return row>=need?null:`${need}막부터`}
