@@ -225,3 +225,29 @@
 .foep .kwtip{position:absolute;z-index:20;max-width:340px;padding:10px 14px;border-radius:8px;background:#0d1014f8;border:1px solid #ff7a5a;box-shadow:0 8px 24px #000c;font-size:15px;line-height:1.5;color:#e9dfc8}
 .foep .kwtip b{display:block;color:#ff9a7a;font-size:15px;margin-bottom:2px}
 #stage.port .foep .kwtip{font-size:20px;max-width:520px}#stage.port .foep .kwtip b{font-size:20px}
+
+/* ===== 사건 화면 — 장면 연출식 (12월 19일) ===== */
+#cutlayer.ev{cursor:pointer}
+#cutlayer.ev:focus{outline:none}
+.evs-art .ev1-scene{position:absolute;inset:0;border:0}
+.evs-head{position:absolute;left:32px;top:13%;display:flex;flex-direction:column;gap:4px;zoom:var(--uiz,1);pointer-events:none}
+.evs-head span{font-family:'Gothic A1',sans-serif;font-size:13px;letter-spacing:.2em;color:#c8a25a}
+.evs-head b{font-weight:700;font-size:28px;color:var(--t-text);text-shadow:0 2px 8px #000}
+.evs-sub{bottom:13%}
+.cut-line.evs-p{color:#e6dfd2}
+.cut-line.evs-i{font-style:italic;color:#bdb4a5}
+.cut-line.evs-y{font-family:'Gothic A1',sans-serif;font-weight:700;letter-spacing:.06em;color:#e4c48e;font-size:calc(24px*var(--uiz,1))}
+.evs-more{margin-top:6px;font-family:'Gothic A1',sans-serif;font-size:calc(15px*var(--uiz,1));letter-spacing:.12em;color:#c8a25ab3;animation:evsBob 1.2s ease-in-out infinite}
+.evs-more[hidden]{display:none}
+@keyframes evsBob{50%{transform:translateY(4px)}}
+.evs-ch{position:absolute;left:50%;top:50%;translate:-50% -62%;width:min(760px,84%);display:flex;flex-direction:column;gap:10px;zoom:var(--uiz,1);cursor:default}
+.evs-ch[hidden]{display:none}
+.evs-c{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:12px 22px;background:#0d0f13e6;border:1px solid #c8a25a59;border-radius:3px;color:#f1e6cc;font-family:'Nanum Myeongjo','Song Myung',serif;font-size:20px;text-align:left;cursor:pointer;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.evs-c b{font-weight:700}
+.evs-c:hover:not(:disabled),.evs-c:focus-visible{border-color:#e4c48e;background:#1b1813ee;outline:none}
+.evs-c:disabled{opacity:.5;cursor:default}
+.cut-loglist .evs-log-p{color:#e6dfd2}
+.cut-loglist .evs-log-i{font-style:italic;color:#bdb4a5}
+.cut-loglist .evs-log-y{color:#e4c48e;font-size:15px}
+@media (prefers-reduced-motion:reduce){.evs-more{animation:none}}
+#cutlayer.ev .cut-over .panel{background:#0d0f13}
