@@ -40,7 +40,7 @@ if(typeof ULT_GET!=='undefined')ULT_GET['익투스']='u_ichthys';
 {const BASE={common:[500,200],adv:[1000,500],rare:[2000,1000]},by={};
   for(const id of Object.keys(CARD_PRICE)){if(!CARDS[id]){delete CARD_PRICE[id];continue}const g=cardGrade(id);if(!BASE[g]){delete CARD_PRICE[id];continue}(by[g]=by[g]||[]).push(id)}
   for(const g in by){const a=by[g].sort((x,y)=>CARD_PRICE[x]-CARD_PRICE[y]||(x<y?-1:1)),[b,m]=BASE[g];a.forEach((id,i)=>{CARD_PRICE[id]=b+Math.round((a.length>1?i/(a.length-1):0)*m/50)*50})}
-  Object.assign(CARD_PRICE,{e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:5000,sp_baek:5000})}
+  Object.assign(CARD_PRICE,{n_check:1100,e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:5000,sp_baek:5000})}
 
 /* ---------- 회복 아이템: 상점 판매 · 전투 안팎에서 사용 ---------- */
 const ITEM={stew1:{n:'비트 스튜',heal:150,p:250,t:'체력 150 회복'},stew2:{n:'비프 스튜',heal:300,p:500,t:'체력 300 회복'},stew3:{n:'비비 스튜',heal:500,p:1000,t:'체력 500 회복 · 비트를 넣은 미트 스튜다'}};

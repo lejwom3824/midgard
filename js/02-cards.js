@@ -33,7 +33,7 @@ const CARDS={
   stab:{name:'찌르기',cost:0,type:'atk',rar:'common',d:[A(30,50)],text:'공격 30~50',flavor:''},
   ms_slash:{name:'베기',sword:1,cost:1,type:'atk',rar:'common',d:[A(100,150)],text:'공격 100~150',flavor:''},
   double:{name:'연속 베기',cost:1,type:'atk',rar:'common',d:[A(40,55),A(40,55)],text:'공격 40~55 × 2',flavor:''},
-  parry:{name:'흘려 베기',cost:1,type:'atk',rar:'common',text:'패링\n이번 턴 회피 +10\n회피 성공 시 공격 90~120',flavor:''},
+  parry:{name:'흘려 베기',cost:1,type:'atk',rar:'common',text:'이번 턴 회피 +10\n회피 성공 시 공격 90~120',flavor:''},
   f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'adv',ap:2,d:[A(200,430)],text:'공격 200~430\n남은 거리 2 감소',flavor:''},
   /* 창 — 공격 */
   sp_butt:{name:'자루 치기',cost:0,type:'atk',rar:'common',d:[A(60,90),D(30,45)],text:'남은 거리 30% 이하일 때 사용\n공격 60~90\n방어 30~45',flavor:''},
@@ -92,7 +92,7 @@ const CARDS={
   gasp:{name:'숨 몰아쉬기',cost:0,type:'skill',rar:'start',gainE:1,text:'불씨 1\n1장 버림',flavor:''},
   e_strike:{name:'강타',cost:1,type:'atk',rar:'common',d:[A(60,80)],text:'공격 60~80',flavor:''},
   e_rush:{name:'돌격',cost:3,type:'atk',rar:'adv',d:[A(220,350)],text:'공격 220~350\n적중 시 1턴간 상대 회피 -20%',flavor:''},
-  n_check:{name:'약점 확인',cost:1,type:'atk',rar:'common',nord:1,d:[A(25,45)],text:'공격 25~45\n적중 시 드러남',flavor:''},
+  n_check:{name:'약점 확인',cost:1,type:'atk',rar:'adv',nord:1,d:[A(25,45)],text:'공격 25~45\n적중 시 드러남',flavor:''},
   n_twin:{name:'양손베기',cost:2,type:'atk',rar:'adv',nord:1,d:[A(40,60),A(40,60)],text:'공격 40~60 × 2\n둘 다 적중하면 표식 +1',flavor:''},
   sw_guard:{name:'검 들어 막기',cost:2,type:'def',rar:'common',d:[D(50,100)],text:'방어 50~100',flavor:''},
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅲ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가\n재사용까지 2턴`},flavor:''},
