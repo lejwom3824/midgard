@@ -283,11 +283,15 @@
 /* ===== 적 패 표시 (12월 20일): 다음에 낼 카드 한 장만 앞면, 나머지는 겹친 뒷면 · 흐름 물결 ===== */
 #intent{cursor:default;gap:5px}
 #intent .fhw{display:flex;align-items:flex-end;justify-content:center}
-#intent .fhb{display:block;width:24px;height:82px;margin-right:-14px;border-radius:4px;border:1px solid #6d6253;background:repeating-linear-gradient(135deg,#2b323b 0 4px,#232930 4px 8px);box-shadow:-1px 0 0 #0007}
-#intent .fhn{position:relative;margin-left:20px;width:82px;height:108px;border-radius:7px;border:1px solid #e4c48e;background:linear-gradient(#333a43,#20252b);box-shadow:0 0 10px #e4c48e55;display:flex;align-items:center;justify-content:center;padding:20px 4px 4px;cursor:pointer;font-family:var(--f-ui);font-size:17px;font-weight:700;line-height:1.18;color:var(--bone);text-align:center;white-space:normal;word-break:keep-all}
-#intent .fhn u{position:absolute;left:4px;top:4px;width:23px;height:23px;border-radius:50%;background:var(--ember);color:#1a1008;font-size:15px;font-weight:800;line-height:23px;text-decoration:none}
-#intent .fhn.off{opacity:.55;box-shadow:none;border-color:#6d6253}
-#intent .fhn.ult{border-color:#ffd98a;background:linear-gradient(#4a3a1e,#231b0e);color:#ffe7b0;box-shadow:0 0 14px #ffc85a99}
+#stage{--cs-s:6.4px}#stage.port{--cs-s:8px}/* 카드 크기: 작게 */
+#intent .fhb{display:block;font-size:var(--cs-s);width:16.8em;height:23.6em;margin-right:-15.6em;border-radius:1.1em;border:1px solid #b8925a;background:repeating-linear-gradient(135deg,#2b323b 0 .6em,#232930 .6em 1.2em);box-shadow:-1px 0 0 #0007}
+#intent .fhn{margin-left:2.2em;font-size:var(--cs-s);cursor:pointer;line-height:0}
+#intent .fhn .scard{font-size:var(--cs-s);box-shadow:none;display:block}
+#intent .fhn .face{box-shadow:inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fk),0 0 1.4em #e4c48e55}
+#intent .fhn .fult .face{box-shadow:inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #e3b75a,0 0 0 .12em #e3b75a,0 0 1.6em #e3b75aaa}
+#intent .fhn .art{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--fk) 45%,transparent),#0d0f12 80%)}
+#intent .fhn .cvals{font-weight:700}
+#intent .fhn.off{opacity:.6}
 #intent .fhw.drawin .fhb,#intent .fhw.drawin .fhn{animation:fhIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms + var(--el,0ms))}
 @keyframes fhIn{from{transform:translate(120px,-70px) rotate(14deg) scale(.7);opacity:0}}
 #intent .fhn.genin{animation:fhGen .72s ease-out both;animation-delay:var(--gl,0ms)}
@@ -302,7 +306,8 @@
 #fcplay{position:absolute;z-index:20;translate:-50% -50%;pointer-events:none;animation:fcplayIn .22s cubic-bezier(.2,.9,.3,1);transition:opacity .24s,transform .24s}
 #fcplay.out{opacity:0;transform:translateY(-30px) scale(.8)}
 @keyframes fcplayIn{from{transform:translateY(-60px) scale(.3);opacity:.2}}
-#fcplay .fcz{box-shadow:none}
+#fcplay .fcz{box-shadow:none;font-size:inherit}
+#fcplay .fcz.fult .face{box-shadow:0 1em 2.6em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #e3b75a}
 #fcplay .fcz .face{box-shadow:0 1em 2.6em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fk)}
 #fcplay .fcz .art{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--fk) 45%,transparent),#0d0f12 80%)}
 #fcplay .fcz .cvals{font-weight:700}
@@ -311,3 +316,5 @@
 /* 적 머리 위는 위쪽 정보 줄과 겹치므로 적의 오른쪽에 둠 (가로 · 세로 같음) */
 #stage #intent{left:100%;bottom:auto;top:4%;translate:6px 0;align-items:flex-start}
 #stage.port #intent .fhfl{flex-wrap:wrap;max-width:130px}
+/* 내 패: 글씨 크기를 배치 계산(cfs)과 같게 — 세로에서 17px로 그려 배치와 어긋나던 것 */
+#stage.port #hand .card{font-size:calc(15px*var(--uip,1))}

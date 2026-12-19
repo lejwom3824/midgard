@@ -143,10 +143,10 @@ function handPos(i,n){
   /* 겹친 카드 뭉치 — 부채꼴로 겹쳐 펼치고, 마우스를 올린 카드만 앞으로 나옴 */
   if(S.orient==='land'){
     /* V3.7.15.10 오른쪽 아래가 턴 종료 너비로 줄어 — 패를 체력창과 그 사이 가운데로 옮겨 체력창을 덮지 않게 */const hw=760-(UIZ-1)*300,hc=800+70*UIZ,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
-    return{x:hc-cw/2+off*sp,y:o.H-ch*1.12-12+off*off*2.2,r:off*rr};
+    return{x:hc-cw/2+off*sp,y:o.H-ch*1.12-12,r:0};/* 패는 반듯하게 한 줄 (12월 20일) */
   }
   const sp=n>1?Math.min(cw*.92,(860-cw)/(n-1)):0,rr=Math.min(5,30/Math.max(1,n));
-  return{x:450-cw/2+off*sp,y:handPortY()+Math.min(60,off*off*3),r:off*rr};
+  return{x:450-cw/2+off*sp,y:handPortY(),r:0};
 }
 function layoutHand(){
   const C=S.C;if(!C)return;

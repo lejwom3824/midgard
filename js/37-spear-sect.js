@@ -50,12 +50,16 @@ if(typeof EV1!=='undefined'&&EV1.spear)EV1.spear.nodes.ult={L:[['s','"...내 궁
   fx(r){spBookGive(r);spSpearGive(r);r.ults=r.ults||[];if(!r.ults.includes('u_spear'))r.ults.push('u_spear');r.flags.spSect=1},end:1};
 
 /* ---------- 적 패 표시: 다음에 낼 카드 한 장만 앞면, 나머지는 겹친 뒷면 ---------- */
+/* 적 카드 앞면 — 카드 틀은 하나(.scard), 크기만 다름: 적의 패 = 작게 · 낼 때 = 내 패와 같은 크기 · 눌러서 볼 때 = 크게 */
+function foeFace(n,E){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,nm=n.includes('-')?n.split('-').slice(1).join('-'):n;
+  const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
+  return`<div class="scard fcz${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,E)}</b></div><div class="cname"><span>${nm}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div>`}
 function foeHandDraw(){const C=S.C,E=C&&C.E,box=$('#intent');if(!box)return;if(!E||!alive(E)||!E.hand||E.noAct||E.key==='connector'){box.innerHTML='';return}
   const h=E.hand,now=Date.now();let k=-1;try{k=foePick(E)}catch(e){}let off=k<0;if(k<0)k=h.length-1;
   {const ui=h.findIndex(n=>ACT[n]&&ACT[n].ult&&(E.ultArmed===n||ACT[n].gen));if(ui>=0){k=ui;off=false}}/* 예고한 궁극기 · 생긴 카드가 다음에 나옴 */
   const el=E._drawAt?now-E._drawAt:9e9,dr=el<900&&!REDUCED,gen=E._genAt&&now-E._genAt<900&&!REDUCED;let html='';
   if(h.length){const n=h[k],a=ACT[n]||{},nm=n.includes('-')?n.split('-').slice(1).join('-'):n,backs=Math.min(h.length-1,7);
-    html+=`<div class="fhw${dr?' drawin':''}" style="--el:${-Math.min(el,900)}ms">${Array.from({length:backs},(_,i)=>`<i class="fhb" style="--i:${i}"></i>`).join('')}<div class="fhn${a.ult?' ult':''}${off?' off':''}${gen&&a.gen?' genin':''}" data-n="${n}" style="--i:${backs};--gl:${gen?-(now-E._genAt):0}ms" role="button" aria-label="다음에 낼 카드 ${nm}"><u>${actCost(n,E)}</u><span>${nm}</span></div></div>`}
+    html+=`<div class="fhw${dr?' drawin':''}" style="--el:${-Math.min(el,900)}ms">${Array.from({length:backs},(_,i)=>`<i class="fhb" style="--i:${i}"></i>`).join('')}<div class="fhn${off?' off':''}${gen&&a.gen?' genin':''}" data-n="${n}" style="--i:${backs};--gl:${gen?-(now-E._genAt):0}ms" role="button" aria-label="다음에 낼 카드 ${nm}">${foeFace(n,E)}</div></div>`}
   const fu=ENEMY[E.key]&&ENEMY[E.key].flowUlt;
   if(fu){const f=h.includes(fu)?0:Math.min(6,E.flow||0);html+=`<div class="fhfl" title="흐름 ${f}/6"><em>흐름</em>${Array.from({length:6},(_,i)=>`<i class="${i<f?'on':''}"></i>`).join('')}</div>`}
   box.innerHTML=html;
@@ -68,9 +72,8 @@ function flowDropFx(){if(REDUCED)return;const box=$('#intent'),to=box&&box.query
     d.animate([{transform:'none',opacity:1},{transform:`translate(${tx-r.left-r.width/2}px,${ty-r.top-r.height/2}px) scale(.5)`,opacity:.9}],{duration:480,delay:i*60,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.then(()=>d.remove(),()=>d.remove())})}
 /* 낼 때: 카드가 적 앞에서 앞면을 크게 보여 준 뒤 사라짐 (궁극기는 궁극기 연출이 따로 있음 · 튜토리얼은 멈춤 상자가 대신함) */
 async function foePlayFx(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='sup'?'skill':t,o=L[S.orient];let z=$('#fcplay');if(z)z.remove();
-  const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
   z=document.createElement('div');z.id='fcplay';z.style.left=o.ex+'px';z.style.top=(o.efeet-o.eh*.55)+'px';
-  z.innerHTML=`<div class="scard fcz" style="font-size:15px;--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-none t-${ty}"><div class="cost"><b>${actCost(n,S.C.E)}</b></div><div class="cname"><span>${n.includes('-')?n.split('-').slice(1).join('-'):n}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${TYPE_LABEL[ty]}</div></div></div></div></div>`;
+  z.style.fontSize=o.cfs+'px';z.innerHTML=foeFace(n,S.C.E);/* 내 패의 카드와 같은 크기 */
   stage.appendChild(z);await wait(520);z.classList.add('out');setTimeout(()=>z.remove(),260)}
 {const _ex=execAct;execAct=async function(name){const C=S.C,a=ACT[name];
     if(a&&!a.ult&&!REDUCED&&C&&!C.over&&C.E&&C.E.hand!==undefined&&!(S.run&&S.run.tutB)){try{await foePlayFx(name)}catch(e){console.error(e)}}
