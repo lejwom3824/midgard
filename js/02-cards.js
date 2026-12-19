@@ -6,7 +6,6 @@ const CARDS={
   e_rend:{name:'뜯어지는 강타',cost:1,type:'atk',rar:'common',d:[A(80,120)],text:'공격 80~120',flavor:''},
   e_curse:{name:'말뿐인 저주',cost:1,type:'atk',rar:'common',d:[A(6,10)],text:'공격 6~10',flavor:''},
   gap:{name:'빈틈 노리기',cost:1,type:'atk',rar:'common',d:[A(50,70)],vuln:1,text:'공격 50~70\n적중 시 취약 1',flavor:''},
-  e_admon:{name:'훈계',cost:1,type:'atk',rar:'common',admon:10,text:'대상에게 약화 10',flavor:''},
   smash:{name:'내려찍기',cost:2,type:'atk',rar:'common',d:[A(130,190)],text:'공격 130~190',flavor:''},
   c_est:{name:'견적 내기',cost:1,type:'atk',rar:'adv',d:[A(30,40)],text:'공격 30~40\n적중 시 힘 +20',flavor:''},
   hook:{name:'등반가의 갈고리',cost:1,type:'atk',rar:'adv',d:[A(70,105)],text:'공격 70~105\n이번 턴 방어 카드로 방어도를 얻었으면 데미지 2배',flavor:''},

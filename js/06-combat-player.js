@@ -178,6 +178,7 @@ async function playCardRaw(uid,o={}){
     if(U){C.pas=C.pas||{};const PS={f_ryeo:['storm','몰아치는 격류'],f_dae:['legend','전설'],f_shin:['trance','무아지경'],sp_zone:['zone','권역'],sp_tri:['ilgyeok','일격필살'],sp_pierce:['fixate','필살의 집념'],sp_wave:['sea','해수면'],...HM_PAS}[c.id];
       if(PS&&C.pas[PS[0]]==null){C.pas[PS[0]]=PS[0]==='legend'?{t:C.turn,dmg:0}:C.turn;clog(`${PS[1]}: 다음 턴부터 적용`)}
       }
+    C._lastUse=c.id;if(U&&d.onUse)try{d.onUse(hitAny,c)}catch(e){}
     if(U)switch(c.id){
       case'steam':C.nextEnergy+=2;break;
       case'mimic':if(!hitAny)gainBlock(Math.floor(100*pAtk()),0,'어딘가의 무구',true);break;
@@ -197,7 +198,6 @@ async function playCardRaw(uid,o={}){
       case'c_stance':C.pStr=(C.pStr||0)+20;fxAt('player','위력 +20','info');clog(`자세잡기: 위력 +20 (카드 위력 +${C.pStr})`);break;
       case'n_weak':if(C.E){C.E.pwkT=C.turn;C.E.pwkN=3}break;
       case'n_force':if(hitAny&&C.E&&alive(C.E))pForceMark(C.E);break;
-      case'e_admon':eWkAdd(C.E,d.admon);break;
       case'e_excom':eExcom(C.E);break;
       case'e_charge':C.rushEvaT=C.turn;clog('무리한 돌격: 이번 턴 회피 -20');C.pVuln=Math.min(10,(C.pVuln||0)+d.selfVuln);fxAt('player',`취약 ${d.selfVuln}`,'info');clog(`무리한 돌격: 자신에게 취약 ${d.selfVuln}`);break;
       case'e_crush':if(hitAny&&C.E&&alive(C.E))hamFrac(C.E,2,'으스러트리기');break;

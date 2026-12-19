@@ -8,7 +8,7 @@
 /* 망치 돌리기 · 뼈와 살의 해체학도 둔기 카드 */
 CARDS.e_spin.hammer=1;CARDS.e_anat.hammer=1;
 /* V2.43.98.33 임시 등급 확정 — 일반 70 · 고급 160 */
-Object.assign(CARD_PRICE,{c_est:160,c_stance:160,n_weak:70,n_tear:70,n_force:160,e_curse:70,e_admon:70,e_excom:160,e_charge:160,e_shatter:160,e_crush:160,e_bash:160,e_rend:70,e_spin:70,tidy:70,sp_butt:70,sp_counter:160,h_hit:45,h_break:70,h_bone:55,h_shield:65,h_strike:170,h_double:180,h_pierce:190,h_sweep:190,h_pull:150,h_crush:320,h_wall:340,h_sound:300});
+Object.assign(CARD_PRICE,{c_est:160,c_stance:160,n_weak:70,n_tear:70,n_force:160,e_curse:70,e_excom:160,e_charge:160,e_shatter:160,e_crush:160,e_bash:160,e_rend:70,e_spin:70,tidy:70,sp_butt:70,sp_counter:160,h_hit:45,h_break:70,h_bone:55,h_shield:65,h_strike:170,h_double:180,h_pierce:190,h_sweep:190,h_pull:150,h_crush:320,h_wall:340,h_sound:300});
 /* 카드 등급 고급 (일반과 희귀 사이) */
 GRADE.adv='고급';GRADE_RANK.adv=1.5;
 const HM_FUSE=new Set(['hf_spin','hf_big','hf_inert','hf_heavy']);
@@ -82,7 +82,7 @@ EV1.spear={title:'창 사건',scene:'ash',nodes:{
 {const SP_ASK=[{b:'소개를 부탁한다',go:'intro',talk:1},{b:'창이 어떤 무기인지 궁금하다고 한다',go:'what',talk:1},{b:'제자로 받아 달라고 한다',go:'pupil',min:1},{b:'창을 쥐어 보고 싶다고 한다',go:'hold',min:1},{b:'대련 신청을 한다',go:'duel',icon:'fight'}];
   for(const k of['talk','intro','what'])EV1.spear.nodes[k].C=SP_ASK}
 /* 창무의 비급서: 얻는 즉시 창 카드를 15회 쓴 만큼 창 숙련도가 오름 (한 번만) */
-function spBookGive(r){r.flags=r.flags||{};if(!r.flags.spBook&&typeof msOf==='function')msOf(r,'창').uses+=15;r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
+function spBookGive(r){r.flags=r.flags||{};r.flags.spBook=1;r.keep=r.keep||[];if(!r.keep.includes('spbook'))r.keep.push('spbook')}
 function spSpearGive(r){if(!ownWpn(r,'n_spear'))wbagOf(r).push('n_spear')}
 function spSparFoe(){const e=makeEnemy(ENEMY.spearSect?'spearSect':'cultist');e.name='노르드교 창비무파';e.rwNormal=1;e.spar1=1;return e}
-const KEEP_ITEM={warm:{n:'따뜻한 온기',t:'보유 시 턴당 체력 2% 회복'},spbook:{n:'창무의 비급서',t:'얻는 즉시 창 숙련도 +15회'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};
+const KEEP_ITEM={warm:{n:'따뜻한 온기',t:'보유 시 턴당 체력 2% 회복'},spbook:{n:'창무의 비급서',t:'읽으면 창 카드 6장 중 1장을 골라 얻음 · 읽은 뒤에도 남음'},acadbook:{n:'아카데미 교재',t:'보유 시 패시브 예술적 감각 해금'}};

@@ -25,7 +25,7 @@ const EV1={
          {b:'가만히 있는다',tags:[['전투 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner')],after:'stayWin'}]},
     fled:{L:[['y','회피 {need}% · 굴림 {roll} — 성공'],['y','도주']],end:1},
     caught:{L:[['y','회피 {need}% · 굴림 {roll} — 실패']],
-      C:[{b:'전투',tags:[['불완전한 에인헤랴르 ×3 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner'),ch1Husk(),ch1Husk(),ch1Husk()],after:'fleeWin'}]},
+      C:[{b:'전투',tags:[['전투 · 번제 구도자','fight']],fight:()=>[makeEnemy('burner')],after:'fleeWin'}]},
     stayWin:{L:[['p','2명은 스스로 불에 뛰어 들었고 1명은 감사하다고 한후 도망간다']],end:1},
     fleeWin:{L:[['p','전부 제압했으니깐 인형처럼 앉아 아무것도 하지않는다.'],['i','이게 번제인걸까.']],end:1}}},
 };
