@@ -64,7 +64,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
   at.hist=at.hist||[];at.shown=1;at.fxd=at.fxd||[];
   if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}
   S.screen='event';renderTop();viewFor('map');openScreen('',{dim:true});
-  const art='ev_'+ev.scene;if(!SC_ART[art])SC_ART[art]=`<div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div>`;
+  const art='ev_'+at.ev;/* 임시 도형 장면 — 32-cutscene.js SC_ART.ev_사건키 */
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
   const steps=N.L.map(l=>({art,text:fill(l[1]),who:l[0]==='s'?(l[2]||''):''}));let pick=null;
   if(N.C)steps.push({choice:N.C.filter(c=>!(c.min&&at.res!=null&&at.res<c.min)).map(c=>{const poor=c.cost&&r.gold<c.cost,tg=c.tags||[];

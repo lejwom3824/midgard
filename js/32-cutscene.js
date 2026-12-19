@@ -18,6 +18,32 @@ const SC_ART={
   council:`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#0a0a0c"/><ellipse cx="80" cy="74" rx="62" ry="10" fill="#17171c"/><g fill="#24262d"><ellipse cx="30" cy="48" rx="5" ry="6"/><path d="M22 74 Q24 54 30 54 Q36 54 38 74Z"/><ellipse cx="130" cy="48" rx="5" ry="6"/><path d="M122 74 Q124 54 130 54 Q136 54 138 74Z"/><ellipse cx="54" cy="44" rx="5" ry="6"/><path d="M46 72 Q48 50 54 50 Q60 50 62 72Z"/><ellipse cx="106" cy="44" rx="5" ry="6"/><path d="M98 72 Q100 50 106 50 Q112 50 114 72Z"/></g><ellipse cx="80" cy="34" rx="6" ry="7" fill="#d8d1c5" opacity=".85"/><path d="M68 70 Q70 42 80 42 Q90 42 92 70Z" fill="#cfc8bb" opacity=".85"/><path d="M72 52 L88 52 L88 55 L72 55Z" fill="#c8a25a"/></svg>`,
   towerdoor:`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#0b0b0e"/><rect x="58" y="10" width="44" height="70" fill="#1a1512"/><path d="M58 10 Q80 -6 102 10Z" fill="#2a1d14"/><rect x="0" y="80" width="160" height="10" fill="#131318"/><rect x="40" y="0" width="12" height="80" fill="#15151b"/><rect x="108" y="0" width="12" height="80" fill="#15151b"/><ellipse cx="80" cy="56" rx="4" ry="4.6" fill="#3a3e48"/><path d="M74 80 Q75 60 80 60 Q85 60 86 80Z" fill="#4a4f5a"/></svg>`
 };
+/* ---- 임시 그림 (소유자 12월 19일: 스토리에서는 완성 그림을 모두 빼고 도형 그림으로만 — 연출부터 잡는다) ----
+   SC_FIG: 컷에 세우는 인물(st). 전에는 ENEMY_IMG 의 완성 일러스트였음. 완성 그림으로 돌리려면 cutScene 의 인물 그리는 줄만 바꾸면 됨
+   사건 장면: SC_ART.ev_사건키 — 사건 화면(23-ch1-events.js showEv1)이 씀 */
+const SC_FIG={
+  bishop:`<svg viewBox="0 0 40 90"><rect x="34" y="16" width="1.6" height="74" fill="#c8a25a"/><rect x="31" y="77" width="8" height="9" rx="1" fill="#c8a25a"/><path d="M13 21 L20 3 L27 21Z" fill="#c8a25a"/><ellipse cx="20" cy="25" rx="5.5" ry="6.5" fill="#e2d8b4"/><path d="M7 90 Q9 33 20 33 Q31 33 33 90Z" fill="#d2c69c"/><rect x="12" y="47" width="16" height="3" fill="#c8a25a"/></svg>`,
+  cultist:`<svg viewBox="0 0 40 90"><path d="M7 90 Q9 34 20 34 Q31 34 33 90Z" fill="#4a1a12"/><ellipse cx="20" cy="26" rx="5.5" ry="6.5" fill="#1a1210"/><path d="M11 30 Q20 6 29 30 L29 36 Q20 30 11 36Z" fill="#6a2516"/></svg>`,
+  inquisitor:`<svg viewBox="0 0 40 90"><rect x="35" y="30" width="1.6" height="52" fill="#c9ced6"/><rect x="32.5" y="40" width="6.6" height="1.6" fill="#c9ced6"/><path d="M5 90 L8 42 Q20 31 32 42 L35 90Z" fill="#6b717c"/><ellipse cx="20" cy="25" rx="6" ry="7" fill="#9aa0ab"/><path d="M14 22 L26 22 L26 24 L14 24Z" fill="#2a2d35"/><path d="M19 18 L21 18 L21 10 L19 10Z" fill="#9aa0ab"/></svg>`
+};
+{const P=(x,y,k,f,o)=>`<g fill="${f}"${o?` opacity="${o}"`:''}><ellipse cx="${x}" cy="${y-30*k}" rx="${5*k}" ry="${6*k}"/><path d="M${x-8*k} ${y} Q${x-6*k} ${y-24*k} ${x} ${y-24*k} Q${x+6*k} ${y-24*k} ${x+8*k} ${y}Z"/></g>`,
+  W=b=>`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${b}</svg>`,D='#24262d',G='#3a3e48',
+  F=(x,y,k,c)=>`<path d="M${x} ${y-18*k} Q${x+8*k} ${y-6*k} ${x+5*k} ${y} Q${x} ${y+4*k} ${x-5*k} ${y} Q${x-8*k} ${y-6*k} ${x} ${y-18*k}Z" fill="${c}"/>`;
+  Object.assign(SC_ART,{
+  /* 창 사건: 건물에 기댄 셋 + 붉은 천을 감은 창 */
+  ev_spear:W(`<rect width="160" height="90" fill="#0b0a0c"/><rect x="92" y="6" width="68" height="76" fill="#17171c"/><rect x="128" y="46" width="14" height="36" fill="#0d0d10"/><ellipse cx="78" cy="80" rx="76" ry="8" fill="#131318"/>${[58,76,94].map(x=>`<rect x="${x+8}" y="20" width="1" height="60" fill="#4a4f5a"/><rect x="${x+7}" y="24" width="3" height="7" fill="#7a2a16"/>`).join('')}${P(58,80,1,D)}${P(76,80,1.05,G)}${P(94,80,1,D)}`),
+  /* 깽판치는 노르드교: 좌판 앞, 큰 단원이 작은 노인을 내려다봄 */
+  ev_extort:W(`<rect width="160" height="90" fill="#0b0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><rect x="98" y="46" width="44" height="34" fill="#17171c"/><path d="M92 46 L148 46 L142 36 L98 36Z" fill="#2a1512"/>${P(64,80,1.3,G)}<rect x="56" y="56" width="16" height="3" fill="#7a2a16"/>${P(88,80,.78,D)}<circle cx="110" cy="52" r="1.6" fill="#c8a25a"/><circle cx="115" cy="53" r="1.6" fill="#c8a25a"/>`),
+  /* 백색불의 기사: 나무 없이 타는 하얀 불, 번제를 기다리는 셋, 기사 */
+  ev_whitefire:W(`<defs><radialGradient id="evwf" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#efe9dc" stop-opacity=".35"/><stop offset="1" stop-color="#efe9dc" stop-opacity="0"/></radialGradient></defs><rect width="160" height="90" fill="#0a0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#15151a"/><ellipse cx="80" cy="56" rx="44" ry="36" fill="url(#evwf)"/>${F(80,72,1.7,'#efe9dc')}${F(80,73,.9,'#ffffff')}${P(28,80,.9,D)}${P(41,80,.9,D)}${P(54,80,.9,D)}${P(116,80,1.1,'#6b717c')}<rect x="126" y="50" width="1.2" height="30" fill="#c9ced6"/>`),
+  /* 돌아간 고향: 고아원, 주교가 된 핀터, 낯선 아이들 */
+  ev_home:W(`<rect width="160" height="90" fill="#0b0a0c"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><path d="M40 36 L80 12 L120 36Z" fill="#1d1d23"/><rect x="48" y="36" width="64" height="44" fill="#17171c"/><rect x="56" y="46" width="9" height="9" fill="#c8a25a" opacity=".7"/><rect x="95" y="46" width="9" height="9" fill="#c8a25a" opacity=".35"/><rect x="74" y="56" width="12" height="24" fill="#0d0d10"/>${P(96,80,1,'#cfc39a')}<path d="M92 44 L96 35 L100 44Z" fill="#c8a25a"/>${P(26,80,.55,D)}${P(36,80,.6,D)}${P(130,80,.55,D)}`),
+  /* 모닥불: 뿌리 아래, 불가에 앉은 둘 */
+  ev_campfire:W(`<defs><radialGradient id="evcf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d8742a" stop-opacity=".4"/><stop offset="1" stop-color="#d8742a" stop-opacity="0"/></radialGradient></defs><rect width="160" height="90" fill="#0b0a0c"/><path d="M0 0 L160 0 L160 22 Q124 14 98 30 Q70 46 40 34 Q16 26 0 42Z" fill="#17120f"/><ellipse cx="80" cy="80" rx="76" ry="8" fill="#131318"/><ellipse cx="80" cy="70" rx="40" ry="26" fill="url(#evcf)"/><rect x="72" y="78" width="16" height="2" fill="#2a1d14"/>${F(80,78,.9,'#d8742a')}${F(80,78,.45,'#f0c27a')}${P(56,82,.8,G)}${P(104,82,.8,D)}`),
+  /* 불타오르는 한 밤: 멀리 불타는 마을 */
+  ev_burnnight:W(`<rect width="160" height="90" fill="#140807"/><ellipse cx="80" cy="66" rx="90" ry="26" fill="#7a2a16" opacity=".55"/><ellipse cx="80" cy="68" rx="50" ry="12" fill="#c2551f" opacity=".35"/>${[[30,9],[48,12],[66,8],[84,13],[102,9],[120,11]].map(([x,h])=>`<path d="M${x} 70 L${x} ${70-h} L${x+7} ${63-h} L${x+14} ${70-h} L${x+14} 70Z" fill="#070606"/>`).join('')}${F(38,58,.6,'#d8742a')}${F(74,56,.8,'#d8742a')}${F(92,56,.5,'#f0c27a')}${F(126,57,.65,'#d8742a')}<rect y="70" width="160" height="20" fill="#070606"/>${P(18,88,.9,'#050505')}`)
+  })}
+
 const SC_CUT={
   open:{lb:true,steps:[{art:'sky'},{art:'window'},{art:'window',snd:'knock'},
     {art:'door',who:'성직자',text:'"전달드릴 게 있어 왔습니다"'},
@@ -43,9 +69,9 @@ const SC_CUT={
   council:{lb:true,steps:[{art:'council',snd:'crowd'},
     {art:'council',who:'???',text:'"이대로는 안 됩니다. 이단이 교단 안으로 들어왔다니까요?"'},
     {art:'council',who:'???',text:'"빌헬름 씨 진정하세요. 아직까지 피해자는 없으니 섣불리 판단하는 건..."'},
-    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"처형, 처형해야 합니다. 지금 에인헤랴르 두 명이 당했어요."'},
+    {art:'council',st:'bishop',stpos:'fg',sil:true,dim:true,who:'사히테',text:'"처형, 처형해야 합니다. 지금 에인헤랴르 두 명이 당했어요."'},
     {art:'council',who:'???',text:'"사히테-! 조금만 진정하고-"'},
-    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"진정? 지금 회복 불가능한 귀중한 전력 두 개체가 파괴에 가까워졌는데 진정?"'},
+    {art:'council',st:'bishop',stpos:'fg',sil:true,dim:true,who:'사히테',text:'"진정? 지금 회복 불가능한 귀중한 전력 두 개체가 파괴에 가까워졌는데 진정?"'},
     {art:'council',who:'???',text:'"자네가 이렇게까지 감정적인 건 처음 보는 듯하군. 유독 에인헤랴르를 아끼는 건 잘 알지만-"'},
     {art:'council',dim:true,who:'교황 레겔',text:'"정숙"',punch:true}]},
   flash:{lb:true,steps:[{art:'corridor',st:'nordJudge',mono:'저 모습, 어딘가에서 본 적 있다'},
@@ -58,10 +84,10 @@ const SC_CUT={
   sortie:{lb:true,steps:[{art:'towerdoor'},
     {art:'council',dim:true,who:'???',text:'"이젠 정말로..."'},
     {art:'council',dim:true,who:'빌헬름',text:'"누군가가 나서야겠군"'},
-    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"제가 하죠, 망치의 해금을 요청합니다"'},
+    {art:'council',st:'bishop',stpos:'fg',sil:true,dim:true,who:'사히테',text:'"제가 하죠, 망치의 해금을 요청합니다"'},
     {art:'council',dim:true,who:'레겔',text:'"안 돼, 그러면 죽여 버릴 거잖니"'},
     {art:'council',dim:true,who:'레겔',text:'"망치는 써도 돼, 하지만 해금은 안 돼"'},
-    {art:'council',st:'bishop',sil:true,dim:true,who:'사히테',text:'"... 네"'},
+    {art:'council',st:'bishop',stpos:'fg',sil:true,dim:true,who:'사히테',text:'"... 네"'},
     {art:'corridor',st:'bishop',snd:'step'}]}
 };
 /* 1장 지도 독백 없음 (새 기획서 시나리오 적용안) */
@@ -81,8 +107,8 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
   const draw=n=>{const a=document.createElement('span'),b=document.createElement('span');a.textContent=full.slice(0,n);b.textContent=full.slice(n);b.style.visibility='hidden';line.replaceChildren(a,b)};const steps=sc.steps.slice();/* 선택지가 고른 가지의 컷을 끼워 넣으므로 복사본으로 */
   const end=()=>{if(ended)return;ended=true;clearInterval(timer);L.classList.remove('on');setTimeout(()=>{L.remove();if(done)done()},380)};
   const show=()=>{const st=steps[i];if(st.choice)return ask(st);shown=performance.now();if(art.dataset.a!==st.art){art.innerHTML=SC_ART[st.art]||'';art.dataset.a=st.art}art.classList.toggle('dim',!!st.dim);
-    {const src=st.st&&typeof ENEMY_IMG!=='undefined'?ENEMY_IMG[st.st]:'';const key=src?src+(st.sil?'s':'')+(st.stpos||''):'';
-      if(stE.dataset.k!==key){stE.dataset.k=key;stE.innerHTML=src?`<img class="${st.sil?'sil':''} ${st.stpos||''}" src="${src}" alt="">`:''}}
+    {const fig=st.st?SC_FIG[st.st]||'':'';const key=fig?st.st+(st.sil?'s':'')+(st.stpos||''):'';/* 임시 그림: 도형 인물 */
+      if(stE.dataset.k!==key){stE.dataset.k=key;stE.innerHTML=fig?`<div class="fig ${st.sil?'sil':''} ${st.stpos||''}">${fig}</div>`:''}}
     mono.classList.remove('on');if(st.mono){mono.textContent=st.mono;hist.push(['',st.mono]);requestAnimationFrame(()=>mono.classList.add('on'))}clearInterval(timer);timer=null;line.className='cut-line';
     if(st.text){sub.hidden=false;who.textContent=st.who||'';who.hidden=!st.who;hist.push([st.who||'',st.text]);full=st.text;
       if(st.punch){line.textContent=full;const wide=line.offsetWidth*1.2>L.clientWidth*.8;void line.offsetWidth;line.classList.add(wide?'shake':'punch')}
