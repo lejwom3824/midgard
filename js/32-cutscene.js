@@ -127,6 +127,7 @@ const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&!
 {const _sm=showMap;showMap=function(){const r=S.run;
   /* 오프닝이 끝나면 지도를 거치지 않고 바로 1막 전투(성직자) */
   if(cutCh1(r)&&r.map.row===0&&!(r.flags=r.flags||{}).cutOpen){r.flags.cutOpen=1;save();return cutScene('open',()=>{_sm();const M=r.map;if(S.screen==='map'&&M.row===0&&M.opts&&M.opts[0]==='battle')enterNode(0)})}
+  if(cutCh1(r)&&r.map.row===11&&!(r.flags=r.flags||{}).cutCouncil){r.flags.cutCouncil=1;save();return cutScene('council',()=>showMap())}
   _sm();
   if(cutCh1(r)&&S.screen==='map'){r.flags=r.flags||{};const k=SC_MONO_ROWS.indexOf(r.map.row),seen=r.flags.cutMono||0;if(k>=0&&seen<=k){r.flags.cutMono=k+1;save();mapMono(SC_MONO[k])}}}}
 /* 첫 성직자 제압 뒤 장면은 js/06-combat-end.js 가 부른다 (r.flags.curseSeen) */
@@ -140,7 +141,6 @@ function cutBefore(r){const at=r.at;if(!cutCh1(r)||!at||at.kind!=='combat'||!at.
 {const _ra=resumeAt;resumeAt=function(){const r=S.run,k=r&&cutBefore(r);if(k){save();return cutScene(k,()=>_ra())}return _ra()}}
 /* 이긴 뒤 보상 전 컷 — 두 번째 은빛기사 → 성역구 회의, 노르드교 이행자 → 회상. js/06-combat-end.js 가 부름 */
 function cutAfterWin(r,top){if(!cutCh1(r)||!top)return null;const f=r.flags=r.flags||{};
-  if(top.key==='inquisitor'&&(f.cutKn||0)>=2&&!f.cutCouncil){f.cutCouncil=1;return'council'}
   if(top.key==='nordJudge'&&!f.cutFlash){f.cutFlash=1;return'flash'}
   return null}
 /* 처단에 맞았을 때 지문 (한 번) — js/06-combat-enemy.js 가 부름 */

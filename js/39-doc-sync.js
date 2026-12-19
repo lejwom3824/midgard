@@ -52,15 +52,16 @@ function itemUse(i){const r=S.run,k=(r.items||[])[i],e=ITEM[k];if(!e)return;if(r
   const d=document.createElement('div');d.innerHTML=`<div class="ap-h">음식</div><div class="shopfood">${Object.keys(ITEM).map(k=>`<div class="sw-i"><b>${ITEM[k].n}</b><p>${ITEM[k].t}</p><button class="plate-btn" data-bi="${k}" ${r.gold<ITEM[k].p?'disabled':''}>구매 <span class="price">${money(ITEM[k].p)}</span></button></div>`).join('')}</div>`;
   box.appendChild(d);d.querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>{const e=ITEM[b.dataset.bi];if(r.gold<e.p)return;r.gold-=e.p;(r.items=r.items||[]).push(b.dataset.bi);toast(e.n,'장비 보관함으로');save();showShop()})}catch(e){}}}
 /* 장비 보관함: 음식 칸 · 창무의 비급서 읽기 */
-const SPBOOK_PICK=['sp_butt','sp_counter','sp_push','sp_first','sp_focus','sp_swirl'];
 {const _og=openGearBag;openGearBag=function(){_og.apply(this,arguments);try{const r=S.run,m=$('#modal'),g=m.querySelector('.gb-g'),R=m.querySelector('.gb-r');if(!g||!R)return;
   (r.items||[]).forEach((k,i)=>{if(!ITEM[k])return;const b=document.createElement('button');b.className='gb-c'+(S.itemSel===i?' sel':'');b.innerHTML=`<b>음식</b><span>${ITEM[k].n}</span>`;b.onclick=()=>{S.itemSel=S.itemSel===i?null:i;S.gearSel=null;openGearBag()};const emp=[...g.children].find(x=>!x.textContent.trim());if(emp)g.insertBefore(b,emp);else g.appendChild(b)});
   if(S.itemSel!=null&&ITEM[(r.items||[])[S.itemSel]]&&!S.gearSel){const e=ITEM[r.items[S.itemSel]],t=document.createElement('div');t.className='gb-tip';t.innerHTML=`<h4>${e.n}</h4><p>${e.t}</p><button class="plate-btn" id="itUse">먹는다</button>`;R.appendChild(t);
     t.querySelector('#itUse').onclick=()=>{const i=S.itemSel;S.itemSel=null;itemUse(i);openGearBag()}}
   const sel=S.gearSel,tip=m.querySelector('.gb-tip');
   if(sel&&sel.k==='spbook'&&tip&&!(r.flags&&r.flags.spRead)&&!(S.screen==='combat'&&S.C&&!S.C.over)){const b=document.createElement('button');b.className='plate-btn';b.textContent='읽는다';tip.appendChild(b);
-    b.onclick=async()=>{const c=await pickCardModal('창무의 비급서','1장을 골라 얻는다',SPBOOK_PICK.filter(id=>CARDS[id]).map((id,i)=>({id,uid:i+1})),'덮는다');
-      if(c){r.flags=r.flags||{};r.flags.spRead=1;addToDeck(c.id);toast('창무의 비급서',`「${CARDS[c.id].name}」 — 카드 보관함으로`);save()}openGearBag()}}
+    b.onclick=async()=>{const pool=['sp_butt','sp_counter'].filter(id=>CARDS[id]),id=pool[Math.floor(Math.random()*pool.length)];r.flags=r.flags||{};r.flags.spRead=1;
+      if(id){addToDeck(id);toast('창무의 비급서',`「${CARDS[id].name}」 — 카드 보관함으로`)}
+      const ms=msOf(r,'창');if(ms.step<4){ms.step++;ms.uses=Math.max(ms.uses,MS_STEP[ms.step-1]);save();closeModal();await stanceWindow(ms.step,'창')}else save();
+      openGearBag()}}
   }catch(e){}}}
 
 /* ---------- 번제 구도자: Lv40 · 기본 체력 1400 · 1대 1 · 정중한 예고 ---------- */
@@ -93,3 +94,6 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
   Object.defineProperty(c,'d',{configurable:true,enumerable:true,get(){return ultFull(id)?base:base.map(x=>x.t==='atk'?{...x,a:Math.round(x.a*.7),b:Math.round(x.b*.7)}:x)},set(){}});
   Object.defineProperty(c,'text',{configurable:true,enumerable:true,get(){const t=t0();if(ultFull(id))return t;const w=ULT_WPN[id];
     return t.replace(/(\d+)~(\d+)/,(m,a,b)=>`${Math.round(a*.7)}~${Math.round(b*.7)}`)+`\n모방: 위력 70% · ${w[0]}${w[1]>1?' '+w[1]+'개':''} 장착 시 100%`},set(){}})}
+
+/* 연계 없음 */
+try{LINK2.length=0;LINK_DEEP.length=0}catch(e){}
