@@ -324,3 +324,8 @@
 .spread .scard{border-radius:1.2em}
 #fczoom .fcz .face,#fcplay .fcz .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
 #fczoom .fcz.fult .face,#fcplay .fcz.fult .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2),0 0 0 .12em #e3b75a,0 0 1.2em #e3b75aaa}
+/* 빛이 카드 모양을 따라가게 — 카드 바깥 틀에도 같은 둥근 모서리 (연계 빛 · 궁극기 불빛 · 겹친 카드 그림자가 네모로 나오던 것) */
+.card,.scard,.card .lift,.card .inner,.scard .lift,.scard .inner{border-radius:1.2em}
+/* 확대한 카드는 어디서나 같은 모습: 색 빛 없이 테두리와 그림자만, 같은 자리 */
+.card.zoom[data-gl] .face.front{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
+#stage.port #fczoom .fcz{translate:0 -120px}#stage.land #fczoom .fcz{translate:0 -20px}

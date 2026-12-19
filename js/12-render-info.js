@@ -21,7 +21,7 @@ function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='s
   const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
   const sh=[];if(g)sh.push(g.n);if(a.vuln)sh.push(`적중 시 취약 ${a.vuln}`);if(a.strip)sh.push('방어도 제거');if(a.mercy)sh.push('남은 체력만큼');
   const det=[];if(g)det.push(`<b>${g.n}</b><br>${g.t}`);if(a.vuln)det.push(`적중 시 취약 ${a.vuln}`);if(a.strip)det.push('방어도와 지속 효과 제거');if(a.tag)det.push(a.tag);if(a.desc&&a.desc!=='궁극기')det.push(a.desc);if(a.mercy)det.push('남은 체력만큼 공격');
-  const tl=(ult?'궁극기 · ':'')+TYPE_LABEL[ty],fs=S.orient==='land'?26:28;
+  const tl=(ult?'궁극기 · ':'')+TYPE_LABEL[ty],fs=(typeof ZOOM_FS!=='undefined'?ZOOM_FS[S.orient]:0)||(S.orient==='land'?26:28);/* 내 카드 확대와 같은 크기 */
   let z=$('#fczoom');if(!z){z=document.createElement('div');z.id='fczoom';stage.appendChild(z)}
   z.innerHTML=`<div class="scard fcz${ult?' fult':''}" style="font-size:${fs}px;--fk:${FK_COL[t]}"><div class="lift"><div class="inner">
     <div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n)}</b></div><div class="cname"><span>${n}</span></div><div class="art"></div><div class="ctext hasv"><div>${sh.length?`<div class="cfx">${sh.join(' · ')}</div>`:''}<div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${tl}</div></div>

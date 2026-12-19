@@ -237,10 +237,11 @@ function hpPreview(c,n,f){
 function showDragInfo(c){let el=$('#dragInfo');if(!c){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='dragInfo';$('#stage').appendChild(el)}
   const d=CARDS[c.id];el.innerHTML=`<b>${cardName(c.id,c)}</b>${d.text.replace(/\n/g,' · ')}`}
+const ZOOM_FS={land:26.5,port:33};
 function zoomCard(el,on){
   if(on)tutEvent('zoom');
   handEls.forEach(x=>{if(x!==el&&x.classList.contains('zoom')){x.classList.remove('zoom')}});
-  if(on){const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs,k=S.orient==='land'?2.3*CFS0.land/o.cfs:2.2*CFS0.port/o.cfs;
+  if(on){/* 확대 크기는 한 가지 (ZOOM_FS) — 내 카드와 적 카드가 같음. 세로에서 패는 17 크기로 그려지므로 그 크기 기준으로 가운데를 잡음 */const o=L[S.orient],fs=parseFloat(getComputedStyle(el).fontSize)||o.cfs,cw=16.8*fs,ch=23.6*fs,k=ZOOM_FS[S.orient]/fs;
     el.classList.add('zoom');el.classList.remove('hover');el.style.zIndex=60;
     el.style.transform=`translate(${o.W/2-cw/2}px,${o.H/2-ch/2-(S.orient==='land'?20:120)}px) scale(${k})`}
   else{el.classList.remove('zoom');layoutHand()}
