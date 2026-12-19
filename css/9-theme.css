@@ -334,3 +334,8 @@
 .keepcell{border-radius:1.2em;cursor:pointer;opacity:.72;transition:opacity .12s,translate .12s}
 .keepcell .scard{pointer-events:none;font-size:9px}#stage.port .keepcell .scard{font-size:12px}
 .keepcell.on{opacity:1;translate:0 -6px;box-shadow:0 0 0 3px var(--brass-hi),0 0 18px #e4c48e88}
+
+/* 패치 내역 — 버전마다 한 줄 요약 + 분류별 목록 */
+.patchlist summary{flex-wrap:wrap}.patchlist summary em{font-style:normal;font-size:15px;color:var(--bone);min-width:0}
+.patchlist .pcat{margin-top:8px}.patchlist .pcat u{text-decoration:none;font-size:12px;letter-spacing:.08em;color:var(--brass-hi);opacity:.85}
+.patchlist .pcat ul{margin:2px 0 0;padding-left:1.1em}.patchlist .pcat li{font-size:15px;line-height:1.55;word-break:keep-all}
