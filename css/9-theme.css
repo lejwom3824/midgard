@@ -316,3 +316,11 @@
 /* 적 머리 위는 위쪽 정보 줄과 겹치므로 적의 오른쪽에 둠 (가로 · 세로 같음) */
 #stage #intent{left:100%;bottom:auto;top:4%;translate:6px 0;align-items:flex-start}
 #stage.port #intent .fhfl{flex-wrap:wrap;max-width:130px}
+/* ===== 카드 모양 통일 (12월 20일) — 어디서나 같은 모서리 · 같은 테두리 =====
+   모서리: 카드 크기에 비례(1.2em) — 내 패만 10px로 고정돼 각져 보이던 것, 펼친 목록만 12px이던 것을 맞춤
+   테두리: 등급 색 테두리(.2em) + 안쪽 틀 — 적 카드는 등급이 없어 테두리가 아예 없던 것을 일반 등급 색으로 */
+:where(.face){--fr:#e9e5dc;--fr2:#e9e5dc55}
+.card .cface,.card .face,.scard .face{border-radius:1.2em}
+.spread .scard{border-radius:1.2em}
+#fczoom .fcz .face,#fcplay .fcz .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
+#fczoom .fcz.fult .face,#fcplay .fcz.fult .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2),0 0 0 .12em #e3b75a,0 0 1.2em #e3b75aaa}
