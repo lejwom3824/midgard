@@ -88,11 +88,13 @@ function openTutMenu(){const m=$('#modal');m.hidden=false;const D=tbLDone();
 function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">
     <button class="choice" id="mTut"><b>튜토리얼</b><span>0 기초 · 1 미드가르드 — 골라서 진행</span></button>
+    <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
     <button class="choice" id="mSlots"><b>저장 기록</b><span>세계선 ${slotCount()} / ${SLOT_MAX}</span></button>
+    <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
     <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
     <button class="choice" id="mDev"><b>개발자 모드</b><span>체력 · 돈 · 불씨 · 적 체력</span></button></div></div>`;
-  $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
-  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;}
+  $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
+  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
 /* 소리 출처 — 받아 쓴 효과음의 제목 · 만든 사람 · 라이선스 (CC BY 는 표기가 조건) */
 function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}

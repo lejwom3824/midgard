@@ -94,6 +94,3 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
   Object.defineProperty(c,'d',{configurable:true,enumerable:true,get(){return ultFull(id)?base:base.map(x=>x.t==='atk'?{...x,a:Math.round(x.a*.7),b:Math.round(x.b*.7)}:x)},set(){}});
   Object.defineProperty(c,'text',{configurable:true,enumerable:true,get(){const t=t0();if(ultFull(id))return t;const w=ULT_WPN[id];
     return t.replace(/(\d+)~(\d+)/,(m,a,b)=>`${Math.round(a*.7)}~${Math.round(b*.7)}`)+`\n모방: 위력 70% · ${w[0]}${w[1]>1?' '+w[1]+'개':''} 장착 시 100%`},set(){}})}
-
-/* 연계 없음 */
-try{LINK2.length=0;LINK_DEEP.length=0}catch(e){}

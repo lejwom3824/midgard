@@ -98,6 +98,18 @@ function leaveToTitle(){S.setBack=null;closeModal();
   transition(()=>{S.busy=false;if(S.C){S.C.over=true}S.C=null;showTitle({menu:true})})}
 function openGameMenu(){if(!inGame())return;
   if(S.busy||(S.screen==='combat'&&S.C?.over)){toast('메뉴','행동이 끝난 뒤에 열 수 있다');return}
+  if(S.run&&S.run.train){const m=$('#modal');m.hidden=false;S.setBack=null;
+    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">메뉴</div></div></div>
+      <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>훈련으로 돌아간다</span></button>
+      <button class="choice" id="gmAgain"><b>다시 시작</b><span>같은 덱과 상대로 처음부터</span></button>
+      <button class="choice" id="gmPick"><b>카드 고르기</b><span>훈련장으로</span></button>
+      ${S.C&&S.C.E&&S.C.E.key==='trbot'?'<button class="choice" id="gmBot"><b>봇 상태</b><span>방어 · 공격 · 행동 포인트 · 회피를 바꾼다</span></button>':''}
+      <button class="choice" id="gmFx"><b>연출 보기</b><span>궁극기 · 카드 · 타격 연출 확인</span></button>
+      <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림</span></button>
+      <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
+    const stop=()=>{closeModal();if(S.C)S.C.over=true;hideCombatUI()};
+    $('#gmCont').onclick=closeModal;if($('#gmBot'))$('#gmBot').onclick=()=>{closeModal();trBotPanel()};$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
+    $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmQuit').onclick=()=>{stop();trLeave()};return}
   if(S.run&&S.run.tutB){const m=$('#modal');m.hidden=false;S.setBack=null;if(S.tb){S.tb.paused=true;tbDraw()}
     m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">튜토리얼</div><div class="ptitle">메뉴</div></div></div>
       <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>튜토리얼로 돌아간다</span></button>
