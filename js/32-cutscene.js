@@ -95,7 +95,7 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
     if(i<steps.length-1){i++;show()}else end()};
   const over=(html,bind)=>{paused=true;const o=document.createElement('div');o.className='cut-over';o.innerHTML=html;o.addEventListener('click',e=>e.stopPropagation());L.appendChild(o);const close=()=>{o.remove();paused=false};bind(o,close)};
   /* 선택지 컷 {choice:[{t,fx,add}]} — 고르면 fx를 실행하고 add 컷을 바로 뒤에 끼움. 고르기 전에는 넘어가지 않음 */
-  const ask=st=>{clearInterval(timer);timer=null;over(`<div class="panel cut-ask"><div class="choices" style="flex-direction:column;gap:10px">${st.choice.map((c,n)=>`<button class="plate-btn" data-ch="${n}">${c.t}</button>`).join('')}</div></div>`,(o,close)=>{o.style.background='#0005';/* 질문 자막이 보이게 덜 어둡게, 가운데에 */
+  const ask=st=>{clearInterval(timer);timer=null;over(`<div class="panel cut-ask"><div class="choices" style="flex-direction:column;gap:10px">${st.choice.map((c,n)=>`<button class="plate-btn" data-ch="${n}"${c.off?' disabled':''}>${c.t}</button>`).join('')}</div></div>`,(o,close)=>{o.style.background='#0005';/* 질문 자막이 보이게 덜 어둡게, 가운데에 */
     o.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const c=st.choice[+b.dataset.ch];close();hist.push(['','▸ '+c.t]);try{if(c.fx)c.fx()}catch(e){console.error(e)}if(c.add)steps.splice(i+1,0,...c.add);if(i<steps.length-1){i++;show()}else end()})})};
   L.addEventListener('click',next);
   L.querySelector('[data-k="skip"]').addEventListener('click',e=>{e.stopPropagation();if(paused)return;

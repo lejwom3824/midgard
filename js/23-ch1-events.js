@@ -55,55 +55,23 @@ function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];
   if(k!=='campfire')r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
 const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
 function ev1Line(l,at,isNew){const t=l[1].replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');return`<p class="ev1-l l-${l[0]}${isNew?' new':''}">${t}</p>`}
-/* 사건 화면 — 장면 연출식 (12월 19일): 1장 컷신처럼 위아래 검은 띠 + 아래 자막 + 화자 이름
-   한 줄씩 한 글자씩 나오고, 누르면(또는 Enter · Space) 다 찍히고, 한 번 더 누르면 다음 줄
-   줄 모양: [종류, 문장, 화자] — s 대사(화자 이름 금색) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색 작은 글씨)
-   줄을 다 보면 선택지가 자막 위에 뜸 · 끝 칸이면 한 번 더 눌러 지도로 · 건너뛰기는 그 칸의 마지막 줄로
-   보던 줄은 at.shown 에 저장 — 다시 불러와도 같은 줄부터 */
+/* 사건 화면 — 레터박스 컷신식 (12월 19일, 소유자: 1장 컷신처럼 하던 방식으로)
+   한 칸(node)의 줄을 그대로 cutScene(32-cutscene.js) 컷으로 바꿔 돌림 — 위아래 검은 띠 · 아래 가운데 자막 · 화자 이름 · 기록 · 건너뛰기 모두 컷신과 같음
+   줄을 다 보면 컷신 선택지 판이 뜨고, 고르면 컷신이 닫힌 뒤 ev1Pick · 끝 칸이면 컷신이 끝나고 지도로
+   선택지 꼬리표(판정 · 전투 · 비용)는 버튼 안에 · 실링이 모자라면 눌리지 않음 */
 const evClose=()=>{const L=$('#cutlayer');if(L&&L.classList.contains('ev'))L.remove()};
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){evClose();r.at=null;save();return showMap()}
-  at.hist=at.hist||[];at.shown=Math.max(1,at.shown||1);at.fxd=at.fxd||[];
+  at.hist=at.hist||[];at.shown=1;at.fxd=at.fxd||[];
   if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}
   S.screen='event';renderTop();viewFor('map');openScreen('',{dim:true});
-  let L=$('#cutlayer');if(L&&!L.classList.contains('ev')){L.remove();L=null}
-  if(!L){L=document.createElement('div');L.id='cutlayer';L.className='cut lb ev';
-    L.innerHTML=`<div class="cut-art evs-art"><div class="ev1-scene"><i class="ev1-art" aria-hidden="true"></i></div></div><div class="cut-shade"></div><div class="cut-bar t"></div><div class="cut-bar b"></div>
-      <div class="evs-head"><span>사건 · 1장</span><b></b></div>
-      <div class="evs-ch" hidden></div>
-      <div class="cut-sub evs-sub"><div class="cut-who"></div><div class="cut-line"></div><div class="evs-more" aria-hidden="true">▾</div></div>
-      <div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>`;
-    stage.appendChild(L);requestAnimationFrame(()=>L.classList.add('on'));L.tabIndex=0}
+  const art='ev_'+ev.scene;if(!SC_ART[art])SC_ART[art]=`<div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div>`;
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
-  const sc=L.querySelector('.ev1-scene'),art=L.querySelector('.evs-art'),ch=L.querySelector('.evs-ch'),sub=L.querySelector('.evs-sub'),who=L.querySelector('.cut-who'),line=L.querySelector('.cut-line'),more=L.querySelector('.evs-more');
-  sc.className='ev1-scene sc-'+ev.scene;L.querySelector('.evs-head b').textContent=ev.title;
-  const total=N.L.length;let timer=null,full='',busy=false;
-  const draw=n=>{const a=document.createElement('span'),b=document.createElement('span');a.textContent=full.slice(0,n);b.textContent=full.slice(n);b.style.visibility='hidden';line.replaceChildren(a,b)};
-  const stopType=()=>{if(timer){clearInterval(timer);timer=null;draw(full.length);return true}return false};
-  const done=()=>at.shown>=total;
-  const showChoices=()=>{more.hidden=true;
-    if(!N.C){ch.hidden=true;more.hidden=false;more.textContent='▸ 계속';return}
-    art.classList.add('dim');
-    ch.innerHTML=N.C.map((c,i)=>{if(c.min&&at.res!=null&&at.res<c.min)return'';const poor=c.cost&&r.gold<c.cost;
-      return`<button class="evs-c" data-c="${i}" ${poor?'disabled':''}><b>${c.b}</b>${(c.tags||[]).length||poor?`<span class="ev1-tags">${(c.tags||[]).map(t=>`<i class="ev1-tag t-${t[1]}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('');
-    ch.hidden=false;ch.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busy)return;busy=true;ch.hidden=true;ev1Pick(at,N.C[+b.dataset.c])});
-    const f=ch.querySelector('button:not(:disabled)');if(f)try{f.focus({preventScroll:true})}catch(e){}};
-  const showLine=()=>{const l=N.L[at.shown-1];ch.hidden=true;art.classList.remove('dim');more.hidden=true;stopType();
-    full=fill(l[1]);line.className='cut-line evs-'+l[0];who.textContent=l[0]==='s'?(l[2]||''):'';who.hidden=!who.textContent;
-    if(REDUCED){draw(full.length);if(done())showChoices();else more.hidden=false;return}
-    draw(0);let n=0;const per=Math.max(1,Math.ceil(full.length/46));
-    timer=setInterval(()=>{n+=per;draw(n);if(n>=full.length){clearInterval(timer);timer=null;if(done())showChoices();else more.hidden=false}},26)};
-  const next=()=>{if(busy||!L.isConnected)return;if(stopType()){if(done())showChoices();else more.hidden=false;return}
-    if(!done()){at.shown++;save();return showLine()}
-    if(!N.C){busy=true;evClose();r.at=null;save();showMap()}};
-  L.onclick=e=>{if(e.target.closest('button,.cut-over'))return;next()};
-  L.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();next()}};
-  L.querySelector('[data-k="skip"]').onclick=e=>{e.stopPropagation();if(busy||done()&&!timer)return;at.shown=total;save();showLine();stopType();showChoices()};
-  L.querySelector('[data-k="log"]').onclick=e=>{e.stopPropagation();if(L.querySelector('.cut-over'))return;
-    const rows=[...at.hist.flatMap(h=>ev.nodes[h].L),...N.L.slice(0,at.shown)].map(l=>`<p class="evs-log-${l[0]}">${l[0]==='s'&&l[2]?`<b>${l[2]}</b>`:''}${fill(l[1])}</p>`).join('');
-    const o=document.createElement('div');o.className='cut-over';o.innerHTML=`<div class="panel cut-logbox"><div class="ptitle">기록</div><div class="cut-loglist">${rows}</div><button class="btn-ghost" data-c="1">닫기</button></div>`;
-    o.addEventListener('click',e=>e.stopPropagation());L.appendChild(o);o.querySelector('[data-c]').onclick=()=>o.remove();const ll=o.querySelector('.cut-loglist');ll.scrollTop=ll.scrollHeight};
-  try{L.focus({preventScroll:true})}catch(e){}
-  showLine()}
+  const steps=N.L.map(l=>({art,text:fill(l[1]),who:l[0]==='s'?(l[2]||''):''}));let pick=null;
+  if(N.C)steps.push({choice:N.C.filter(c=>!(c.min&&at.res!=null&&at.res<c.min)).map(c=>{const poor=c.cost&&r.gold<c.cost,tg=c.tags||[];
+    return{t:`${c.b}${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}`,off:!!poor,fx:()=>{pick=c}}})});
+  SC_CUT._ev={lb:true,steps};
+  cutScene('_ev',()=>{if(pick)return ev1Pick(at,pick);r.at=null;save();showMap()});
+  const L=$('#cutlayer');if(L)L.classList.add('ev')}
 function ev1Pick(at,c){const r=S.run;
   if(c.fight||c.roll!=null)evClose();
   if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,noFlee:!!c.spar1,ev1:c.after?{ev:at.ev,node:c.after,spar1:!!c.spar1}:null};save();return transition(resumeAt)}
