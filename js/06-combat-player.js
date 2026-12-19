@@ -331,7 +331,7 @@ async function pStrike(die,o={}){
   if(loss>0&&has(E,'복수심'))E.revenge=Math.min(10,E.revenge+2);
   if(o.leech&&loss>0)heal(loss*.2);
   if(dagger()&&loss>0)heal(loss*.05);if(nordW())pMarkHit(E);
-  C.pPurge=(C.pPurge||0)+1;C.cardHits=(C.cardHits||0)+1;
+  C.pPurge=(C.pPurge||0)+1;C.cardHits=(C.cardHits||0)+1;if(typeof pFlowHit==='function')pFlowHit();
   if(loss>0&&pasOn('legend'))C.pas.legend.dmg+=loss;
   if(loss>0&&pasOn('trance')){const tb=Math.round(loss*.1);if(tb>0)gainBlock(tb,0,'무아지경')}
   if(lz&&loss>0){const ex=Math.round(f.fin*.1/Math.max(.1,f.am)),h=Math.min(ex,loss);if(h>0){heal(h);clog(`${PTRAIT.leech.n}: 추가 피해 ${h} 회복`)}}

@@ -18,7 +18,7 @@ const FK_COL={atk:'#a8473b',def:'#3c6a96',sup:'#4c8442'};
 /* 적 상태창 (V2.39.84.23) — [카드] [패시브] 탭, 패의 카드를 누르면 가운데에 크게 */
 /* 적 카드 크게 보기 — 내 카드와 같은 틀, 앞면 = 짧은 효과와 기본 위력 범위, 뒷면 = 기믹과 조건, 궁극기는 금빛 테두리 */
 function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,o=L[S.orient],g=a.gim&&GIM[a.gim];
-  const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
+  const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
   const sh=[];if(g)sh.push(g.n);if(a.vuln)sh.push(`적중 시 취약 ${a.vuln}`);if(a.strip)sh.push('방어도 제거');if(a.mercy)sh.push('남은 체력만큼');
   const det=[];if(g)det.push(`<b>${g.n}</b><br>${g.t}`);if(a.vuln)det.push(`적중 시 취약 ${a.vuln}`);if(a.strip)det.push('방어도와 지속 효과 제거');if(a.tag)det.push(a.tag);if(a.desc&&a.desc!=='궁극기')det.push(a.desc);if(a.mercy)det.push('남은 체력만큼 공격');
   const tl=(ult?'궁극기 · ':'')+TYPE_LABEL[ty],fs=S.orient==='land'?26:28;
@@ -36,7 +36,7 @@ function stRows(box,first){const all=box?[...box.querySelectorAll('.chip')]:[];i
    요약 = 적의 덱을 작은 카드로(설명 없이, 장수는 겹친 카드와 ×N) · 지금 패에 있는 카드는 밝게 · 다음에 낼 카드 / 궁극기 표시 */
 function foeMini(n,f,k,mark){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,nm=n.includes('-')?n.split('-').slice(1).join('-'):n;
   return`<div class="fpm${mark?' '+mark:''}" data-n="${n}">${mark?`<span class="rib">${mark==='ul'?'궁극기':'다음'}</span>`:''}${k>=3?'<i class="lay l3"></i>':''}${k>=2?'<i class="lay l2"></i>':''}
-    <div class="scard${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,f)}</b></div><div class="cname"><span>${nm}${k>1?' ×'+k:''}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} <span class="rng">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('')||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div></div>`}
+    <div class="scard${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,f)}</b></div><div class="cname"><span>${nm}${k>1?' ×'+k:''}</span></div><div class="art"></div><div class="ctext hasv"><div><div class="cvals">${(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} <span class="rng${a.lim?' lim':''}">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('')||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div></div>`}
 function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key]||{};if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
