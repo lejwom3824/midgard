@@ -74,8 +74,8 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
   const draw=anim=>{clearTimeout(tmr);const from=anim?0:total;let prev=null;
     const lines=N.L.map((l,i)=>{const w=l[0]==='s'?(l[2]||''):'',name=w&&w!==prev?`<b class="ev1-who">${w}</b>`:'';prev=l[0]==='s'?w:null;
-      return`<p class="ev1-l l-${l[0]}${i>=from?' new':''}"${i>=from?` style="animation-delay:${(i*STEP).toFixed(2)}s"`:''}>${name}${fill(l[1])}</p>`}).join('');
-    const wait=anim?total*STEP:0;
+      return`<p class="ev1-l l-${l[0]}${anim&&i===0?' new':''}"${anim&&i>0?' hidden':''}>${name}${fill(l[1])}</p>`}).join('');
+    const wait=0;
     const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
     const talks=opts?opts.filter(x=>x.c.talk):[],acts=opts?opts.filter(x=>!x.c.talk):[];at.heard=at.heard||[];
     /* 한 화면에 3개까지: 합쳐서 3개 이하면 한꺼번에, 넘으면 두 단계 — 1단계 대화 + 넘어가기(gate), 2단계 진행 + 돌아가기 */
@@ -86,17 +86,20 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     const ch=opts?shown.map((x,n)=>{const c=x.c,poor=c.cost&&r.gold<c.cost,tg=c.tags||[],heard=c.talk&&at.heard.includes(c.go),kind=c.talk?'talk':c.fight||c.icon==='fight'?'fight':'go';/* icon:'fight' — 다음 칸에서 전투가 되는 선택지에도 칼 아이콘 */
         return`<button class="ev1-c k-${kind}${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}${heard?' title="이미 들은 이야기"':''}><i class="ev1-n" aria-hidden="true">${EV1_ICON[kind]}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')+gate+back
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
-    sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em></div><div class="ev1-title">${ev.title}</div>
+    sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em>${anim&&total>1?`<button class="ev1-ff" id="ev1ff" type="button">빨리감기</button>`:''}</div><div class="ev1-title">${ev.title}</div>
       <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div></div></div>
       <div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div><div class="ev1-ch">${ch}</div></div>`;
     const box=$('#ev1'),tx=box.querySelector('.ev1-text'),all=()=>{at.read=at.node;save();draw(false)};
-    if(anim){/* 글이 길어 넘치면 나오는 줄을 따라 내려감 */const iv=setInterval(()=>{if(!tx.isConnected||!box.classList.contains('wait'))return clearInterval(iv);const els=[...tx.querySelectorAll('.ev1-l.new')].filter(e=>getComputedStyle(e).opacity>0);const e=els[els.length-1];if(e&&e.offsetTop+e.offsetHeight>tx.scrollTop+tx.clientHeight)tx.scrollTop=e.offsetTop+e.offsetHeight-tx.clientHeight},120);
-      tmr=setTimeout(()=>{if(!box.isConnected)return;at.read=at.node;save();box.classList.remove('wait')},wait*1000+200)}
+    /* 줄은 누를 때마다 하나씩 · 빨리감기는 전에 저절로 내려가던 속도 */
+    let shownN=1,ff=0;const done=()=>{clearInterval(ff);ff=0;if(!box.isConnected)return;at.read=at.node;save();draw(false)},
+      next=()=>{if(!box.isConnected){clearInterval(ff);return}const ls=tx.querySelectorAll('.ev1-flow .ev1-l:not(.l-pick)');if(shownN>=ls.length)return done();const e=ls[shownN++];e.hidden=false;e.classList.add('new');tx.scrollTo({top:tx.scrollHeight,behavior:'smooth'});if(shownN>=ls.length)tmr=setTimeout(done,ff?STEP*1000:250)};
+    if(anim&&total<=1){tmr=setTimeout(done,250)}
+    if(anim){const fb=box.querySelector('#ev1ff');if(fb)fb.onclick=e=>{e.stopPropagation();if(ff){clearInterval(ff);ff=0;fb.classList.remove('on');return}fb.classList.add('on');next();ff=setInterval(()=>{if(shownN>=total)return clearInterval(ff);next()},STEP*1000)}}
     else tx.scrollTop=tx.scrollHeight;
     const pick=i=>{clearTimeout(tmr);const c=N.C[i];at.pick=c.b;at.read=null;if(c.talk){if(!at.heard.includes(c.go))at.heard.push(c.go)}else at.phase=null;ev1Pick(at,c)},turn=ph=>{at.phase=ph;at.read=at.node;save();draw(false)},end=()=>{clearTimeout(tmr);r.at=null;save();showMap()};
-    box.onclick=e=>{if(e.target.closest('button'))return;if(box.classList.contains('wait'))all()};
+    box.onclick=e=>{if(e.target.closest('button'))return;if(box.classList.contains('wait')&&!ff)next()};
     box.onkeydown=e=>{const waiting=box.classList.contains('wait');
-      if(e.key==='Enter'||e.key===' '){if(e.target.closest('button')&&!waiting)return;e.preventDefault();if(waiting)all();else if(!N.C)end();return}
+      if(e.key==='Enter'||e.key===' '){if(e.target.closest('button')&&!waiting)return;e.preventDefault();if(waiting){if(!ff)next()}else if(!N.C)end();return}
       if(!waiting&&opts&&/^[1-9]$/.test(e.key)){const b=box.querySelectorAll('.ev1-ch .ev1-c')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}};
     box.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.c)});
     {const g=box.querySelector('[data-gate]'),bk=box.querySelector('[data-back]');if(g)g.onclick=e=>{e.stopPropagation();turn('act')};if(bk)bk.onclick=e=>{e.stopPropagation();turn('talk')}}
