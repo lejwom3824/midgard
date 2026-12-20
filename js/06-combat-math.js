@@ -23,7 +23,7 @@ const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.
 function lvGap(E){const r=S.run;if(!E||E.lv==null||!r||E.key==='connector')return 0;const d=(r.lvl||1)-E.lv,n=d<0?-Math.floor(-d/2):Math.floor(d/2);
   /* 명중과 회피 양쪽에 걸려 한 공격에 LvD × 2 */
   if(n>=0)return n*2;let p=-n;if(pt('beast'))p=p-Math.floor(p/2);if(pt('puppy'))p=p+Math.floor(p/2);return -p*2}
-const pHit=(E,add)=>E&&E.key==='connector'?100:sureP(E)?100:hitChance(pAcc()+lvGap(E)+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-(E.numb||0)-(S.C&&E.rushT===S.C.turn?20:0));
+const pHit=(E,add)=>E&&(E.key==='connector'||E.trNoEva)?100:sureP(E)?100:hitChance(pAcc()+lvGap(E)+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-(E.numb||0)-(S.C&&E.rushT===S.C.turn?20:0));
 const eAccNow=(E,add)=>holdF(E)?E.acc:enemyAcc()-lvGap(E)+(add||0)+distB(E);
 const eHit=(E,add,evX)=>E&&E.key==='connector'?100:sureE(E)?100:hitChance(eAccNow(E,add),pEva()+(evX||0));
 /* 새 기획서 데미지: 위력 = 카드 위력 × 힘 (+ 위력 증가), DMG = ((위력 × PCC) + (위력 × XCC)) × 그 밖의 배율(치명타 등)

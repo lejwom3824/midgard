@@ -199,7 +199,7 @@ function renderPlayer(){
   const pct=clamp(r.hp/r.maxHp*100,0,100);
   $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">일반인<small>Lv ${r.lvl}</small></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>
-    <div class="pp-row">${(C.maxE<=8?`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}<b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`:`<div class="orb" title="불씨">${C.energy}<small>/${C.maxE}</small></div>`)}
+    <div class="pp-row">${(C.maxE<=8?`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}<b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`:`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}"><i class="${C.energy>0?'on':''}"></i><b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`)}
       <div class="shield${C.block?'':' zero'}"><b>${C.block}</b>방어도</div></div>
     ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}`;
   {const pp=$('#ppanel');pp.onclick=e=>{if(e.target.closest('.chip'))return;openMePanel()}}

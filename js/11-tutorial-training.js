@@ -238,7 +238,7 @@ function trBotRow(B){const on=v=>v?' on':'';return`<div class="trrow"><span clas
 function trBotBind(root,B,re){root.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.tb.split(':');if(k==='def')B.def=!B.def;else if(k==='eva')B.eva=!B.eva;else if(k==='atk')B.atk=v;else if(k==='ap')B.ap=+v;re()})}
 /* 봇에 상태를 입힘 — 행동 포인트 없음이거나 방어도 공격도 안 하면 가만히 서 있음 */
 function trBotApply(E,B,live){const dk=[];if(B.def)dk.push('막기','막기','막기','막기');if(B.atk!=='none')dk.push('봇 타격','봇 타격','봇 타격','봇 타격');
-  E.trDeck=dk;E.trAtk=B.atk;E.trAp=B.ap;E.eva=B.eva?100:50;E.noAct=!B.ap||!dk.length;
+  E.trDeck=dk;E.trAtk=B.atk;E.trAp=B.ap;E.eva=B.eva?100:50;E.trNoEva=!B.eva;E.noAct=!B.ap||!dk.length;
   if(live&&S.C){E.fdeck=null;E.hand=[];E.fdisc=[];E.pendAct=false;foeRefill(E);renderCombat()}}
 function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.add('scn','scn-dark');
   const ids=trIds().filter(id=>cfPass({id},T.f)),n=trN(),on=v=>v?' on':'';
