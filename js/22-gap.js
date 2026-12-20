@@ -81,3 +81,6 @@ function costSpendFx(f){const sp=f&&f._spent;if(!sp||sp.from===sp.to)return;cons
   d.innerHTML=`<b>불씨 −${sp.from-sp.to}</b><span>${sp.n}</span>`;d.style.left=((b.left-o.left)/sc)+'px';d.style.top=((b.top-o.top)/sc-6)+'px';st.appendChild(d);
   const kill=()=>d.remove();if(REDUCED){setTimeout(kill,1400);return}
   d.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(-100%)',offset:.15},{opacity:1,transform:'translateY(-100%)',offset:.8},{opacity:0,transform:'translateY(calc(-100% - 10px))'}],{duration:1500,easing:'ease-out'}).onfinish=kill}
+/* 전투 화면을 벗어나면 남은 거리 띠를 지움 (시작 화면 · 지도에 띠가 남던 문제) */
+{const _h=hideCombatUI;hideCombatUI=function(){const r=_h.apply(this,arguments);try{if(S.screen!=='combat'||!S.C||S.C.over)gapRender()}catch(e){}return r}}
+{const _o=openScreen;openScreen=function(){const r=_o.apply(this,arguments);try{if(S.screen!=='combat')gapRender()}catch(e){}return r}}
