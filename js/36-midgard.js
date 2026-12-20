@@ -42,8 +42,8 @@ for(const w of Object.values(WEAPON)){if(!w)continue;const wd0=w.wd,hb0=w.hb;w.a
 Object.assign(CDIFF.veasy,{hp:[2500,3000],tal:[10,20],em:1,dt:.5,df:1});
 Object.assign(CDIFF.easy,{hp:[2000,2500],tal:[10,20],em:1,dt:.75,df:1});
 Object.assign(CDIFF.normal,{hp:[1500,2000],tal:[10,20],em:1,dt:1,df:1});
-Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:1.5,df:1});
-Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:2,df:1});/* 보통 = 1배 기준, 매우 어려움 = 받는 피해 2배 (소유자 12월 20일) */
+Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:1.25,df:1});
+Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:1.5,df:1});/* 보통 = 1배 기준 */
 const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)};
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
 const diffDeal=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).df||1:1;
