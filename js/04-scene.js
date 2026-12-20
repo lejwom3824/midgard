@@ -4,7 +4,7 @@ const L={
   land:{W:1600,H:900,cfs:11.5,dropY:600,ex:800,efeet:560,ew:290,eh:380,horizon:470},
   port:{W:900,H:1600,cfs:15,dropY:1040,ex:450,efeet:700,ew:330,eh:440,horizon:560},
 };
-const S={orient:'land',scale:1,screen:'title',run:null,C:null,H:null,busy:false,bg:'tree',titleMenu:false,ap:null};
+const S={orient:'land',scale:1,screen:'title',run:null,C:null,H:null,busy:false,bg:'black',titleMenu:false,ap:null};
 const stage=$('#stage'),box=$('#box');
 
 function fit(){
@@ -80,12 +80,11 @@ function paintBG(){
   staticBG=off;
   const n=o==='land'?90:110;ash=[];
   for(let i=0;i<n;i++)ash.push({x:rnd()*W,y:rnd()*H,v:.25+rnd()*.7,d:(rnd()-.5)*.4,s:1+rnd()*2.6,a:.25+rnd()*.5,ph:rnd()*6,em:rnd()<.06});
-  buildTree();drawBG(performance.now());
+  drawBG(performance.now());
 }
 function drawBG(t){
   const cv=$('#bg'),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);
   if(S.bg==='view')return drawView(g,t);
-  if(S.bg==='tree')return drawTree(t);
   if(S.bg==='black'){g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);return}
   if(S.bg==='scene'&&drawScene(g,t))return;
   if(!staticBG)return;
@@ -100,57 +99,6 @@ function drawAsh(g,t){
   }
 }
 
-/* ================= title scene: looking up at Yggdrasil, fire creeping down ================= */
-const TREE={tall:0,cam:0,from:0,to:0,t0:0,dur:0,pos:'top',layer:null,mask:null,fire:null,start:performance.now(),embers:[]};
-function taper(p,x0,y0,qx,qy,x1,y1,w0,w1){
-  const N=18,A=[],B=[];
-  for(let i=0;i<=N;i++){const t=i/N,mt=1-t;
-    const x=mt*mt*x0+2*mt*t*qx+t*t*x1,y=mt*mt*y0+2*mt*t*qy+t*t*y1;
-    const dx=2*mt*(qx-x0)+2*t*(x1-qx),dy=2*mt*(qy-y0)+2*t*(y1-qy),len=Math.hypot(dx,dy)||1,w=(w0+(w1-w0)*t)/2;
-    A.push([x-dy/len*w,y+dx/len*w]);B.push([x+dy/len*w,y-dx/len*w]);}
-  p.moveTo(A[0][0],A[0][1]);A.forEach(q=>p.lineTo(q[0],q[1]));B.reverse().forEach(q=>p.lineTo(q[0],q[1]));p.closePath();
-}
-function buildTree(){
-  const o=S.orient,{W,H}=L[o],TH=Math.round(H*1.45);TREE.tall=TH;
-  const lay=document.createElement('canvas');lay.width=W;lay.height=TH;const g=lay.getContext('2d');
-  const r=mulberry(23);
-  let sky=g.createLinearGradient(0,0,0,TH);
-  sky.addColorStop(0,'#1f110b');sky.addColorStop(.25,'#2b211c');sky.addColorStop(.6,'#3b3a37');sky.addColorStop(.86,'#6d675d');sky.addColorStop(1,'#3a352d');
-  g.fillStyle=sky;g.fillRect(0,0,W,TH);
-  for(let i=0;i<18;i++){const cx=r()*W,cy=r()*TH*.7,rw=W*(.15+r()*.3);const cg=g.createRadialGradient(cx,cy,0,cx,cy,rw);cg.addColorStop(0,'rgba(12,10,9,.42)');cg.addColorStop(1,'rgba(12,10,9,0)');g.fillStyle=cg;g.fillRect(0,0,W,TH)}
-  const gy=TH*.9;
-  g.fillStyle='#4a4741';for(let x=0;x<W;){const bw=W*(.01+r()*.03),bh=TH*(.005+r()*.02);if(r()>.3)g.fillRect(x,gy-bh,bw,bh);x+=bw+W*.006}
-  let gr=g.createLinearGradient(0,gy,0,TH);gr.addColorStop(0,'#3e3a33');gr.addColorStop(1,'#0f0d0b');g.fillStyle=gr;g.fillRect(0,gy,W,TH-gy);
-  const cx=W/2,land=o==='land',bw=land?W*.5:W*.8,tw=land?W*.09:W*.17;
-  const tree=new Path2D();
-  tree.moveTo(cx-bw*.62,TH+5);
-  tree.bezierCurveTo(cx-bw*.5,gy,cx-bw*.28,gy-TH*.05,cx-tw*1.1,TH*.58);
-  tree.bezierCurveTo(cx-tw*.75,TH*.4,cx-tw*.6,TH*.22,cx-tw*.5,-20);
-  tree.lineTo(cx+tw*.5,-20);
-  tree.bezierCurveTo(cx+tw*.6,TH*.22,cx+tw*.75,TH*.4,cx+tw*1.1,TH*.58);
-  tree.bezierCurveTo(cx+bw*.28,gy-TH*.05,cx+bw*.5,gy,cx+bw*.62,TH+5);tree.closePath();
-  const br=new Path2D();
-  const BR=[[-1,.05,1.15,-.05,.9],[1,.07,1.2,-.04,1],[-1,.16,1.25,.02,.85],[1,.2,1.3,.06,.8],[-1,.3,1.3,.16,.7],[1,.34,1.25,.22,.65],[-1,.02,.6,-.08,.6],[1,0,.7,-.1,.55]];
-  for(const[s0,y0,reach,y1,wf]of BR){const x0=cx+s0*tw*.4,yy0=TH*y0;taper(br,x0,yy0+tw*.3,cx+s0*W*.3*reach,yy0+TH*.045,cx+s0*W*.5*reach,TH*(y1-.07),tw*.55*wf,5)}
-  for(let i=0;i<26;i++){const s0=r()<.5?-1:1,y0=TH*(r()*.32),x0=cx+s0*W*(.12+r()*.32),x1=x0+s0*W*(.06+r()*.14),y1=y0-TH*(.02+r()*.06);taper(br,x0,y0,(x0+x1)/2,y0+TH*.012,x1,y1-TH*.02,8+r()*10,2)}
-  const rt=new Path2D();for(let i=0;i<7;i++){const s0=i%2?1:-1,x0=cx+s0*bw*(.25+r()*.25),y0=gy+TH*(.01+r()*.05),x1=cx+s0*W*(.45+r()*.25),y1=gy+TH*(.04+r()*.07);taper(rt,x0,y0,(x0+x1)/2,y0-TH*.01,x1,y1,26+r()*20,4)}
-  const bark=g.createLinearGradient(cx-bw/2,0,cx+bw/2,0);bark.addColorStop(0,'#090807');bark.addColorStop(.35,'#1d1814');bark.addColorStop(.6,'#2e2620');bark.addColorStop(1,'#0c0a08');
-  g.fillStyle='#120f0c';g.fill(br);g.fill(rt);g.fillStyle=bark;g.fill(tree);
-  g.save();g.clip(tree);g.lineWidth=2;
-  for(let i=0;i<60;i++){const u=r(),bx=cx+(u-.5)*bw*1.1;g.strokeStyle=`rgba(0,0,0,${.25+r()*.3})`;g.beginPath();g.moveTo(bx,TH);g.bezierCurveTo(bx+(r()-.5)*30,TH*.7,cx+(u-.5)*tw*2,TH*.35,cx+(u-.5)*tw,-20);g.stroke()}
-  for(let i=0;i<30;i++){const u=r(),bx=cx+(u-.5)*bw;g.strokeStyle='rgba(150,120,90,.08)';g.beginPath();g.moveTo(bx,TH);g.bezierCurveTo(bx,TH*.7,cx+(u-.5)*tw*2,TH*.35,cx+(u-.5)*tw,-20);g.stroke()}
-  g.restore();
-  let vg=g.createLinearGradient(0,0,W,0);vg.addColorStop(0,'rgba(0,0,0,.55)');vg.addColorStop(.25,'rgba(0,0,0,0)');vg.addColorStop(.75,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,TH);
-  const mk=document.createElement('canvas');mk.width=Math.ceil(W/2);mk.height=Math.ceil(TH/2);const m=mk.getContext('2d');m.scale(.5,.5);m.fillStyle='#fff';m.fill(tree);m.fill(br);
-  const fc=document.createElement('canvas');fc.width=mk.width;fc.height=mk.height;
-  TREE.layer=lay;TREE.mask=mk;TREE.fire=fc;TREE.dur=0;TREE.cam=TREE.pos==='bottom'?TH-H:0;
-  TREE.embers=[...Array(36)].map(()=>({x:W*.3+rnd()*W*.4,y:rnd()*H,v:.4+rnd()*1.1,ph:rnd()*6,s:1+rnd()*2.2}));
-}
-function panTo(pos,animate){
-  TREE.pos=pos;const to=pos==='top'?0:TREE.tall-L[S.orient].H;
-  if(animate&&!REDUCED){TREE.from=TREE.cam;TREE.to=to;TREE.t0=performance.now();TREE.dur=2400}else{TREE.cam=to;TREE.dur=0}
-  if(REDUCED)drawBG(performance.now());
-}
 function setBG(m){S.bg=m;if(REDUCED)drawBG(performance.now())}
 /* 1장 막별 배경 — 1~11막 마을 길 · 12~13막 탑 입구 앞 광장 · 14막 탑 꼭대기 테라스 · 15막 탑 안 회랑 */
 const SCENE_IMG={road:'img/bg/road.webp',plaza:'img/bg/plaza.webp',terrace:'img/bg/terrace.webp',inside:'img/bg/inside.webp'};
@@ -257,7 +205,7 @@ function endIntro(){const I=VIEW.intro;if(!I)return;VIEW.intro=null;VIEW.key='ro
 /* 등반 중 배경 — 1~19막 동안 점점 다가감 */
 const climbZ=(lo,hi)=>{const f=S.run?clamp((S.run.floor||0)/29,0,1):0;return lo+(hi-lo)*f};
 function viewFor(kind){
-  if(kind==='title'){setBG('tree');return}
+  if(kind==='title'){setBG('black');return}
   setBG(S.run?'scene':'midgard');return;
   if(kind==='combat'){const E=S.C&&S.C.E,port=S.orient==='port',o=port?{region:860}:{lift:999};/* 가로: 그림 아랫단을 화면 아랫단에 맞춰 바닥선을 패 위로 올림 */
     if(E&&E.boss)return setView('inside',port?1.06:1.26,{from:port?1.14:1.34,dur:1600,...o});return setView('front',port?climbZ(1.02,1.24):climbZ(1.25,1.42),o)}
@@ -265,30 +213,6 @@ function viewFor(kind){
   if(kind==='shop')return setView('shop',1.03,{from:1,dur:2400});
 }
 
-function drawTree(t){
-  const g=$('#bg').getContext('2d'),{W,H}=L[S.orient],TH=TREE.tall;if(!TREE.layer)return;
-  if(TREE.dur){const k=clamp((t-TREE.t0)/TREE.dur,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;TREE.cam=TREE.from+(TREE.to-TREE.from)*e;if(k>=1)TREE.dur=0}
-  const cam=TREE.cam,yf=TH*(.36+Math.min(.26,(t-TREE.start)/1000*.0012));
-  g.drawImage(TREE.layer,0,cam,W,H,0,0,W,H);
-  const top=cam,bot=Math.min(yf+80,cam+H);
-  if(bot>top){
-    const f=TREE.fire,fg=f.getContext('2d');
-    fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,f.width,f.height);fg.setTransform(.5,0,0,.5,0,0);
-    const gr=fg.createLinearGradient(0,yf-TH*.22,0,yf+14);
-    gr.addColorStop(0,'rgba(40,8,4,.92)');gr.addColorStop(.55,'rgba(150,40,12,.92)');gr.addColorStop(.86,'rgba(238,128,48,.95)');gr.addColorStop(.97,'rgba(255,214,140,.95)');gr.addColorStop(1,'rgba(255,214,140,0)');
-    const wave=x=>26*Math.sin(x*.006+1.3+t*.00015)+14*Math.sin(x*.017-t*.0003);
-    fg.fillStyle=gr;fg.beginPath();fg.moveTo(0,top);fg.lineTo(W,top);for(let x=W;x>=-20;x-=20)fg.lineTo(x,Math.min(bot+40,yf+wave(x)));fg.closePath();fg.fill();
-    for(let i=0;i<40;i++){const x=(Math.sin(i*91.7)*.5+.5)*W,y=yf-((i*37)%100)/100*TH*.34,a=.25+.25*Math.sin(t/300+i);if(y<top||y>bot)continue;fg.fillStyle=`rgba(255,${120+((i*13)%60)},40,${a})`;fg.fillRect(x,y,4,2)}
-    for(let x=-10;x<W+10;x+=12){const h=24+18*Math.sin(x*.045+t*.004)+12*Math.sin(x*.13-t*.009)+8*Math.sin(t*.02+x);
-      fg.fillStyle=`rgba(255,${170+Math.round(40*Math.sin(x+t*.01))},80,.85)`;const b=yf+wave(x);fg.beginPath();fg.moveTo(x-9,b+8);fg.quadraticCurveTo(x-4,b-h*.5,x+3*Math.sin(t*.01+x),b-h);fg.quadraticCurveTo(x+4,b-h*.45,x+9,b+8);fg.fill()}
-    fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='destination-in';fg.drawImage(TREE.mask,0,0);
-    g.drawImage(f,0,cam/2,W/2,H/2,0,0,W,H);
-  }
-  const gy=yf-cam;
-  if(gy>-H*.5&&gy<H*1.3){g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(W/2,gy,0,W/2,gy,Math.max(W,H)*.45);rg.addColorStop(0,'rgba(220,110,40,.24)');rg.addColorStop(1,'rgba(220,110,40,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
-  for(const p of TREE.embers){if(!REDUCED){p.y-=p.v;p.x+=Math.sin(t/500+p.ph)*.6;if(p.y<-5){p.y=clamp(gy,20,H)+rnd()*60;p.x=W*.3+rnd()*W*.4}}g.fillStyle=`rgba(255,170,80,${.35+.3*Math.sin(t/200+p.ph)})`;g.fillRect(p.x,p.y,p.s,p.s)}
-  drawAsh(g,t);
-}
 function loop(t){drawBG(t);if(!REDUCED)requestAnimationFrame(loop)}
 
 /* 등반 주인공 특성 (웹게임 문서: 등반 주인공 · 특성) — c = 재능 */

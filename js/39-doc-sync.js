@@ -98,6 +98,3 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
 /* 연계 (참고서 2 카드구상): 숨 고르기 → 숨 몰아쉬기, 몸 낮추기 → 기습 */
 try{if(CARDS.breath&&CARDS.gasp)LINK2.push(['숨 고르기 → 숨 몰아쉬기','breath','gasp',{free:1,nodisc:1},'버리지 않음 · 적 남은 거리가 줄지 않음']);if(CARDS.duck&&CARDS.gap)LINK2.push(['몸 낮추기 → 기습','duck','gap',{},'연계'])}catch(e){}
 
-/* 시작 화면 쪽 예전 세계수 그림만 뺌 — 등반 중 배경 그림은 그대로 */
-{const _sb=setBG;setBG=function(m){return _sb.call(this,m==='tree'?'black':m)}}
-try{if(S.bg==='tree')setBG('black')}catch(e){}
