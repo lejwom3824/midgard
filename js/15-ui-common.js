@@ -23,9 +23,9 @@ function stSheet(items,anchor){let b=$('#stsheet');if(!items){if(b)b.hidden=true
 stage.addEventListener('click',e=>{const kfg=e.target.closest('.knfig');if(kfg&&S.C){e.stopPropagation();stSheet([['명령-보호',statusRule('명령-보호')]],kfg);return}const sh=$('#stsheet');if(sh&&!sh.hidden&&!e.target.closest('#stsheet')){sh.hidden=true}
   const kwE=e.target.closest('.kwt[data-kw]');if(kwE&&!kwE.closest('#hand')){e.stopPropagation();e.preventDefault();stSheet([[kwE.dataset.kw,kwE.dataset.kx||statusRule(kwE.dataset.kw)]],kwE);return}
   const ch=e.target.closest('.chip');
-  /* 상태 칩 — 따로 뜨던 작은 설명 창 대신 그 캐릭터의 상태창을 엶 (칩과 캐릭터의 누를 자리가 겹쳐 엉뚱한 창이 열리던 것) */
+  /* 상태 칩 — 내 칩은 내 상태창, 상대 칩은 그 자리에 작은 설명 창 */
   if(ch&&S.C&&!S.C.over&&S.screen==='combat'&&ch.closest('#echips,#ppanel,#foefigs')){const t=chipText(ch),uf=ch.closest('.ufoe'),me=!!ch.closest('#ppanel'),f=me?null:uf?figFoes()[+uf.dataset.foe]:S.C.E;
-    if(me||(f&&alive(f))){e.stopPropagation();if(me)openMePanel(t);else openFoePanel(f,null,t);setTimeout(()=>tbEv('sheet'),0);return}}
+    if(me){e.stopPropagation();openMePanel(t);setTimeout(()=>tbEv('sheet'),0);return}}
   if(ch&&ch.closest('#echips,#ppanel,#foebar,#foefigs')){e.stopPropagation();const box=ch.parentElement,all=[...box.querySelectorAll('.chip')],sorted=[ch,...all.filter(x=>x!==ch)];stSheet(sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return[(sv?sv.outerHTML:'')+t,statusRule(t)]}),box);return}
   const it=e.target.closest('#intent');if(it&&S.C&&S.C.E&&ACT[S.C.E.intent]){e.stopPropagation();const E=S.C.E,g=gimOf(E),a=ACT[E.intent];stSheet([[E.intent,a.tag||(a.k==='atk'?'공격한다.':a.k==='def'?'방어도를 얻는다.':'효과를 발휘한다.')],...(g?[[GIM[g].n,GIM[g].t]]:[])],it)}},true);
 function eqToggle(root){root.querySelectorAll('.shoppanel .eqcard').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');const t=e=>{if(e.target.closest('button'))return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o)};c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t(e)}})})}
