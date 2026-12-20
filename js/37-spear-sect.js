@@ -71,13 +71,13 @@ function flowDropFx(){if(REDUCED)return;const box=$('#intent'),to=box&&box.query
   const t=to.getBoundingClientRect(),tx=t.left+t.width/2,ty=t.top+t.height/2;
   ps.forEach((p,i)=>{const r=p.getBoundingClientRect(),d=document.createElement('i');d.className='ffdrop';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);
     d.animate([{transform:'none',opacity:1},{transform:`translate(${tx-r.left-r.width/2}px,${ty-r.top-r.height/2}px) scale(.5)`,opacity:.9}],{duration:480,delay:i*60,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.then(()=>d.remove(),()=>d.remove())})}
-/* 낼 때: 카드가 적 앞에서 앞면을 크게 보여 준 뒤 사라짐 (궁극기는 궁극기 연출이 따로 있음 · 튜토리얼은 멈춤 상자가 대신함) */
+/* 낼 때: 카드가 적 앞에서 앞면을 크게 보여 준 뒤 사라짐 (궁극기는 궁극기 연출이 따로 있음) */
 async function foePlayFx(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='sup'?'skill':t,o=L[S.orient];let z=$('#fcplay');if(z)z.remove();
   z=document.createElement('div');z.id='fcplay';z.style.left=o.ex+'px';z.style.top=(o.efeet-o.eh*.55)+'px';
   z.style.fontSize=o.cfs+'px';z.innerHTML=foeFace(n,S.C.E);/* 내 패의 카드와 같은 크기 */
   stage.appendChild(z);await wait(520);z.classList.add('out');setTimeout(()=>z.remove(),260)}
 {const _ex=execAct;execAct=async function(name){const C=S.C,a=ACT[name];
-    if(a&&!a.ult&&!REDUCED&&C&&!C.over&&C.E&&C.E.hand!==undefined&&!(S.run&&S.run.tutB)){try{await foePlayFx(name)}catch(e){console.error(e)}}
+    if(a&&!a.ult&&!REDUCED&&C&&!C.over&&C.E&&C.E.hand!==undefined){try{await foePlayFx(name)}catch(e){console.error(e)}}
     return _ex.apply(this,arguments)}}
 /* 적의 흐름은 상태 칸에 표시 */
 {const _fc=foeChipsOf;foeChipsOf=function(E){const out=_fc.apply(this,arguments);try{const fu=E&&ENEMY[E.key]&&ENEMY[E.key].flowUlt;if(fu&&Array.isArray(out)){const f=E.hand&&E.hand.includes(fu)?6:Math.min(6,E.flow||0);out.push(stChip('flow',`${f}/6`,`흐름 ${f}/6 · 공격 적중 시 +1 (턴당 최대 2회) · 6이 되면 일창필살이 패에 생김`,'steel'))}}catch(e){}return out}}
