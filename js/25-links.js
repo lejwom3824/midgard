@@ -48,10 +48,10 @@ function linkTurn(){const C=S.C;if(!C||!C.lk)return;const L=C.lk;
 const linkDmgX=()=>{const C=S.C;return(C&&C.lk&&C.lk.x)||1};
 /* 기록 창 */
 function openLinks(back){const m=$('#modal');m.hidden=false;const seen=linkSeen(),nm=id=>CARDS[id].name;
-  const two=LINK2.map(x=>seen['2:'+x[0]]?`<li><b>${x[0]}</b><span>${nm(x[1])} → ${nm(x[2])}</span><em>${x[4]}</em></li>`:'<li class="q"><b>???</b></li>').join('');
-  const deep=LINK_DEEP.map(x=>seen['d:'+x.k]?`<li><b>${x.n}</b><span>${x.s.map(nm).join(' → ')}</span><em>${x.t}</em></li>`:'<li class="q"><b>???</b></li>').join('');
+  const two=LINK2.map(x=>seen['2:'+x[0]]?`<li><b>${x[0]}</b><span>${nm(x[1])} → ${nm(x[2])}</span><em>${x[4]}</em></li>`:`<li class="q"><b>${nm(x[1])} → ${nm(x[2])}</b><em>???</em></li>`).join('');
+  const deep=LINK_DEEP.map(x=>seen['d:'+x.k]?`<li><b>${x.n}</b><span>${x.s.map(nm).join(' → ')}</span><em>${x.t}</em></li>`:`<li class="q"><b>${x.s.map(nm).join(' → ')}</b><em>???</em></li>`).join('');
   const card=LINK_CARD.map(x=>seen['c:'+x[0]]?`<li><b>${x[0]}</b><span>${x[1]}</span><em>${x[2]}</em></li>`:'<li class="q"><b>???</b></li>').join(''),nc=LINK_CARD.filter(x=>seen['c:'+x[0]]).length;
   const n2=LINK2.filter(x=>seen['2:'+x[0]]).length,nd=LINK_DEEP.filter(x=>seen['d:'+x.k]).length;
-  m.innerHTML=`<div class="panel" style="width:min(820px,100%)"><div class="maphead"><div><div class="psub">한 번 발동하면 열린다 · 판이 끝나도 남는다</div><div class="ptitle">연계</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+  m.innerHTML=`<div class="panel" style="width:min(820px,100%)"><div class="maphead"><div><div class="psub">순서는 보인다 · 효과는 한 번 발동하면 열린다</div><div class="ptitle">연계</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="lk-scroll"><div class="jm-h">연계 ${n2+nc} / ${LINK2.length+LINK_CARD.length}</div><ul class="lk-l">${two}${card}</ul><div class="jm-h">심화 연계 ${nd} / ${LINK_DEEP.length}</div><ul class="lk-l">${deep}</ul></div></div>`;
   $('#mClose').onclick=()=>{closeModal();if(back)back()}}

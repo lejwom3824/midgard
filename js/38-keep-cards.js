@@ -29,3 +29,9 @@ function keptNeed(c){const r=S.run;if(!c||!c.kept||!r||r.mode!=='human')return n
   if(d.rar==='mastery'){const m=KEEP_MS.find(x=>x[0].test(c.id));if(m){let u=0;try{u=msOf(r,m[1]).uses||0}catch(e){}return u>=5?null:`${m[1]} 숙련도 ${Math.min(u,5)}/5`}}
   /* 그 막부터: 앞 막을 끝내고 지도에 서 있으면 다음 막에 쓸 수 있게 넣을 수 있음 (막 안에서는 그 막 번호 기준) */
   const need=KEEP_ROW[c.id]||1,row=((r.map&&r.map.row)||0)+(r.at?0:1);return row>=need?null:`${need}막부터`}
+
+/* 시작 화면의 보관함 — 남긴 카드 */
+function openKeepVault(){const m=$('#modal');m.hidden=false;const a=keepCards();
+  m.innerHTML=`<div class="panel" style="width:min(820px,100%);max-height:100%"><div class="maphead"><div><div class="psub">세계선을 삭제할 때 남긴 카드</div><div class="ptitle">보관함 ${a.length}장</div></div><button class="btn-ghost" id="kvX">닫기</button></div>
+    ${a.length?`<div class="keepgrid">${a.map(id=>`<div class="keepcell on" style="cursor:default;translate:none;box-shadow:none">${staticCard(id,false,{id})}</div>`).join('')}</div>`:'<p class="jm-none">아직 남긴 카드가 없다.</p>'}</div>`;
+  $('#kvX').onclick=closeModal}
