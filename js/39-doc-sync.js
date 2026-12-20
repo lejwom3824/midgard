@@ -97,3 +97,8 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
 
 /* 연계 (참고서 2 카드구상): 숨 고르기 → 숨 몰아쉬기, 몸 낮추기 → 기습 */
 try{if(CARDS.breath&&CARDS.gasp)LINK2.push(['숨 고르기 → 숨 몰아쉬기','breath','gasp',{free:1,nodisc:1},'버리지 않음 · 적 남은 거리가 줄지 않음']);if(CARDS.duck&&CARDS.gap)LINK2.push(['몸 낮추기 → 기습','duck','gap',{},'연계'])}catch(e){}
+
+/* 배경은 늘 검은색 — 시작 화면 · 등반 준비 · 화면 전환 틈에 예전 배경 그림(세계수 · 마을)이 비치던 문제 */
+setBG=function(){S.bg='black';try{drawBG(performance.now())}catch(e){}};
+viewFor=function(){setBG('black')};
+try{setBG('black')}catch(e){}
