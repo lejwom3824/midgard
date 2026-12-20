@@ -289,7 +289,7 @@ function trBotPanel(){const C=S.C;if(!C||!C.E||C.E.key!=='trbot')return;if(S.bus
 function trFxBtn(){let b=$('#trFxBtn');if(!(S.run&&S.run.train)){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='trFxBtn';b.textContent='연출';stage.appendChild(b);b.onclick=e=>{e.stopPropagation();trFxPanel()}}b.hidden=false}
 /* 연출 보기 목록 — 전투 연출만 (소유자 12월 11일: 장면 연출은 넣지 않음). [묶음, [[키, 글]...]]. 카드 · 적 이름은 정의에서 읽고, 지금 상대가 가진 궁극기는 적 궁극기 묶음 끝에 붙음
    키: c:카드 = 카드 연출 · w:무기 = 무기별 기본 공격 · u:이름 = 적 궁극기 */
-const TR_FX_CARD={f_shin:{pre:()=>shinSuck(120)},f_yeon:{n:6,pre:()=>{S.C.yeonFast={n:5,i:0,dt:100}}},sp_tri:{n:3},hf_inert:{n:4}};
+const TR_FX_CARD={f_shin:{pre:()=>shinSuck(120)},f_yeon:{n:6,pre:()=>{S.C.yeonFast={n:5,i:0,dt:100}}},sp_tri:{n:3},sp_first:{pre:()=>{S.C.firstNow=.25}},hf_inert:{n:4}};
 const TR_FX_WPN={sword:['slash','n_dagger',2],spear:['sp_butt','t_spear',3],hammer:['h_hit','t_hammer',2]};
 const TR_FX_OLD=['명령 이행-처단','행동-처형 집행'];
 function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,ids)=>ids.filter(id=>CARDS[id]).map(id=>['c:'+id,`${p} · ${cardName(id)}`]);
@@ -298,7 +298,7 @@ function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,id
     ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')]]],
     ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...own.map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
     ['검',[['w:sword','기본 공격'],...cd('카드',['ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi']),...cd('합성',['f_ryeo','f_dae','f_shin','f_yeon']),['storm','몰아치는 격류']]],
-    ['창',[['w:spear','기본 공격'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
+    ['창',[['w:spear','기본 공격'],...cd('자세',['sp_push','sp_first','sp_focus','sp_swirl']),['spEvade','휘감기 · 회피 성공'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
     ['둔기',[['w:hammer','기본 공격'],...cd('자세',['hm_spin','hm_lift','hm_throw','hm_drop']),...cd('합성',['hf_spin','hf_big','hf_inert','hf_heavy'])]],
     ['타격',[['crit','치명타'],['miss','빗나감'],['knock','넉백'],['flee','도망']]]].filter(g=>g[1].length)}
 function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.hidden=false;const G=trFxList(),flat=G.flatMap(g=>g[1]);let i=0;
@@ -327,6 +327,7 @@ async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return 
     else if(k==='fin'){await bossFinish();$('#enemy').classList.remove('dead','kneel')}
     else if(k.startsWith('c:')){const id=k.slice(2),d=CARDS[id]||{};await trFxCard(id,Object.assign({tier:d.rar==='mastery'||CUT_ART[id]?3:2,n:d.ws2?2:1},TR_FX_CARD[id]))}
     else if(k.startsWith('w:')){const[id,wpn,n]=TR_FX_WPN[k.slice(2)];await trFxCard(id,{wpn,n})}
+    else if(k==='spEvade'){spsGuard();await wait(300);spsSwirlEvade();await wait(1900)}
     else if(k==='storm')await trFxCard('slash',{wpn:'n_dagger',storm:1,tail:900});
     else if(k==='miss')await trFxCard('slash',{wpn:'n_dagger',miss:1});
     else if(k==='crit'){await trFxCard('slash',{wpn:'n_dagger',tail:1});fxAt('enemy','치명타','info');critFx();if(!SET.flash)toast('연출','번쩍임 연출 설정 꺼짐');await hold(700)}

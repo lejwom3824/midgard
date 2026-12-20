@@ -354,7 +354,7 @@ function spBefore(id){const C=S.C,E=C.E;
   else if(id==='sp_wave'){C.evaB+=30;C.waveT=C.turn;fxAt('player','회피 +30','info');clog('사분활 파도: 이번 턴 회피 +30 · 회피에 성공할 때마다 그 적 남은 거리 +1')}
   else return;renderCombat()}
 function spDodge(E){const C=S.C;
-  if(C.swirlA&&C.swirlA.t===C.turn&&C.swirlA.n>0){C.swirlA.n--;C.critNext=(C.critNext||0)+15;clog('휘감기: 회피 성공 → 다음 공격 카드 치명타 확률 +15%p')}
+  if(C.swirlA&&C.swirlA.t===C.turn&&C.swirlA.n>0){C.swirlA.n--;C.critNext=(C.critNext||0)+15;clog('휘감기: 회피 성공 → 다음 공격 카드 치명타 확률 +15%p');if(typeof spsSwirlEvade==='function')spsSwirlEvade()}
   if(C.waveT===C.turn&&E&&alive(E)&&E.apMax>0){const a0=E.ap;E.ap=Math.min(E.apMax,E.ap+1);if(E.ap>a0){clog(`사분활 파도: ${E.name} 남은 거리 +1`);knockFx(E,1)}}}
 /* 권역: 남은 거리가 최대의 절반 이하인 적은 한 칸 다가올 때마다 최대 체력 2% (보스 1%) */
 function zoneTick(E,ap0,m){let n=0;for(let i=1;i<=m;i++){const a=ap0-i;if(a>=0&&a<=E.apMax/2)n++}if(!n||!alive(E))return;
