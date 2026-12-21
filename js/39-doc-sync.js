@@ -67,7 +67,7 @@ function itemUse(i){const r=S.run,k=(r.items||[])[i],e=ITEM[k];if(!e)return;if(r
 /* ---------- 번제 구도자: Lv40 · 기본 체력 1400 · 1대 1 · 정중한 예고 ---------- */
 if(ENEMY.burner){Object.assign(ENEMY.burner,{lv:40,deck:{'몰아세우기':2,'자루 치기':2,'밀어 넣기':2,'깊게 찌르기':1,'익투스':1},
   passives:[['정중한 예고','몰아세우기를 내면 이어서 밀어 넣기 · 이전 턴에 밀어 넣기나 자루 치기를 냈으면 깊게 찌르기 · 깊게 찌르기를 내면 다음 턴 익투스의 불씨 −2 후 익투스 · 그 밖에는 패의 오른쪽부터']]});
-  if(typeof MID1!=='undefined')MID1.burner={lv:40,hp:1400,acc:60,eva:-10}}
+  if(typeof MID1!=='undefined')MID1.burner={lv:40,hp:650,acc:60,eva:-10}}
 Object.assign(ACT,{
   '몰아세우기':{k:'atk',d:[A(45,60)],cost:1,neg:1,desc:'적중 시 드러남, 출혈 3',fx:async hit=>{if(!hit)return;exposeP();bleedGiveP(3)}},
   '밀어 넣기':{k:'atk',d:[A(50,70)],cost:1},
