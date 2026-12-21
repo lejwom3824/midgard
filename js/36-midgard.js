@@ -38,15 +38,14 @@ for(const w of Object.values(WEAPON)){if(!w)continue;const wd0=w.wd,hb0=w.hb;w.a
   if(typeof w.t==='string')w.t=w.t.replace(/공격레벨 \+\d+ · /,'').replace(/ · 공격레벨 \+\d+/,'').replace(/^공격레벨 \+\d+$/,'').replace('무기 피해 +'+wd0,'무기 피해 +'+w.wd).replace('방어도 '+hb0,'방어도 '+w.hb)}
 
 /* ---------- 난이도: 기본 체력과 재능 ---------- */
-/* 난이도 배율: 받는 피해 dt · 가하는 피해 df (튜토리얼 · 훈련장 제외) */
-Object.assign(CDIFF.veasy,{hp:[2500,3000],tal:[10,20],em:1,dt:.5,df:1});
-Object.assign(CDIFF.easy,{hp:[2000,2500],tal:[10,20],em:1,dt:.75,df:1});
-Object.assign(CDIFF.normal,{hp:[1500,2000],tal:[10,20],em:1,dt:1,df:1});
-Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:1.25,df:1});
-Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:1.5,df:1});/* 보통 = 1배 기준 */
+/* 난이도 배율: 받는 피해 dt (튜토리얼 · 훈련장 제외) */
+Object.assign(CDIFF.veasy,{hp:[2500,3000],tal:[10,20],em:1,dt:.2});
+Object.assign(CDIFF.easy,{hp:[2000,2500],tal:[10,20],em:1,dt:.4});
+Object.assign(CDIFF.normal,{hp:[1500,2000],tal:[10,20],em:1,dt:.6});
+Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:.8});
+Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:1});/* 매우 어려움 = 1배 기준 */
 const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)};
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
-const diffDeal=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).df||1:1;
 rollHero=function(diff){diff=CDIFF[diff]?diff:'easy';const D=CDIFF[diff];
   /* 매우 어려움은 운명 개척만 */
   const h={diff,fate:diff==='vhard'?'random':lastFate(),base1:ri(D.hp[0],D.hp[1]),atk:0,def:0,acc:50,eva:50,talent:ri(D.tal[0],D.tal[1]),traits:[]};
