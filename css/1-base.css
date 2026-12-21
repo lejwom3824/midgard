@@ -3,9 +3,7 @@
 #topbar,#dockL,#dockR,#ppanel,#piles,#foebar,#eplate,#intent,#toast,#tut,#prompt,#screen>*,#modal>*{zoom:var(--uiz,1)}
 #stage #screen{top:calc(56px*var(--uiz,1))}
 #stage #prompt{top:calc(590px/var(--uiz,1))}
-#screen>.mappanel{zoom:var(--uim,1)}
 #stage.port #intent{zoom:1.1}
-.port .mappanel{padding-bottom:84px}
 #stage.port[data-ui] .pp-hp{flex:1 1 110px}#stage.port[data-ui] .pp-name{flex-direction:column;flex:0 0 auto}#stage.port[data-ui] #ppanel{flex-wrap:nowrap}#stage.port[data-ui] .shield{font-size:0}
 #hand .card{font-size:calc(12.5px*var(--uic,1))}#stage.port #hand .card{font-size:calc(13.5px*var(--uip,1))}
 #stage.port #ppanel{top:calc((808px - (var(--uiz,1) - 1)*60px)/var(--uiz,1))}

@@ -91,11 +91,7 @@ function nodeIcon(t,x,y,s){if(t==='rift')t='elite';
   if(t==='boss')return`<g class="ic" transform="translate(${x-24*s} ${y-24*s}) scale(${s})"><path d="M8 36l-3-20 10 8 9-14 9 14 10-8-3 20z"/><path d="M8 40h32v4H8z"/></g>`;
   return`<g class="ic" transform="translate(${x-24*s} ${y-24*s}) scale(${s})">${NODE_IC[t]}</g>`;
 }
-/* 지도 (웹게임 문서: 런 진행 · 지도)
-   전투·휴식·사건·상점은 하나로 묶고 갈래로 나뉨 · 갈래는 항상 3개, 고른 갈래만 남고 다시 3개로 나뉨
-   정예는 모든 갈래가 하나로 이어지는 5막째·10막째, 15막째는 보스 · 정예와 보스 바로 앞 막에는 휴식 갈래가 꼭 하나 이상 · 상점 막은 15막 중 최대 3번
-   다인모드에서는 모든 막이 전투 또는 정예
-   12~15막은 한 길: 12 전투 · 13 휴식 · 14 전투 · 15 보스 (다인모드 제외) */
+/* 지도: 1장은 15막 — 10막 이단심문관 · 11막 노르드교 이행자 · 15막 순수유물주의자는 한 칸, 나머지는 세 갈래. 그리기는 js/46-disc-map.js (원판 지도) */
 const ROWS=15,ELITE_ROWS=[10],BOSS_ROW=15,SHOP_MAX=3;/* 새 기획서: 10막 이단심문관 · 11막 노르드교 이행자 · 15막 순수유물주의자, 휴식 = 모닥불 사건 */
 const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
@@ -128,61 +124,14 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
-  const VW=640,rowH=86,top=130,VH=top+ROWS*rowH+20;
-  const Y=row=>VH-50-(row-1)*rowH,X=(i,n)=>n===1?VW/2:[170,320,470][i];
-  let edges='',nodes='',rowlbl='';
-  for(let row=1;row<=ROWS;row++){if(row===1||row%5===0)rowlbl+=`<text class="mrow" x="14" y="${Y(row)+4}">${row}</text>`}
-  /* 걸어온 길 */
-  M.path.forEach((p,k)=>{const x=X(p.i,p.n),y=Y(k+1);
-    if(k>0){const q=M.path[k-1];edges+=`<path class="medge walked" d="M${X(q.i,q.n)} ${Y(k)} L${x} ${y}"/>`}});
-  const cur=M.path.length?M.path[M.path.length-1]:null,cx=cur?X(cur.i,cur.n):VW/2,cy=cur?Y(M.row):VH-6;
-  const nr=M.row+1,opts=M.row<BOSS_ROW?M.opts:[];
-  opts.forEach((t,i)=>{edges+=`<path class="medge" d="M${cx} ${cy} L${X(i,opts.length)} ${Y(nr)}"/>`});
-  /* 앞으로 정해진 막 (정예 · 보스) */
-  for(const row of[...ELITE_ROWS,...Object.keys(FIX_ROWS).map(Number).filter(n=>fixRow(r,n)),BOSS_ROW]){if(row<=nr)continue;const big=row===BOSS_ROW,t=big?'boss':fixRow(r,row)||'elite';
-    nodes+=`<g class="mnode t-${t} ahead"><circle class="ring" cx="${VW/2}" cy="${Y(row)}" r="${big?40:28}"/>${nodeIcon(t,VW/2,Y(row),big?1.05:.74)}</g>`}
-  M.path.forEach((p,k)=>{const x=X(p.i,p.n),y=Y(k+1),isCur=k===M.path.length-1;const big=p.t==='boss';
-    nodes+=`<g class="mnode t-${p.t} visited${isCur?' cur':''}"><circle class="ring" cx="${x}" cy="${y}" r="${big?40:30}"/>${nodeIcon(p.t,x,y,big?1.05:.82)}</g>`});
-  opts.forEach((t,i)=>{const x=X(i,opts.length),y=Y(nr),big=t==='boss';
-    nodes+=`<g class="mnode t-${t} avail" data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"><circle class="pulse" cx="${x}" cy="${y}" r="${big?40:30}"/><circle class="ring" cx="${x}" cy="${y}" r="${big?40:30}"/>${nodeIcon(t,x,y,big?1.05:.82)}</g>`});
-  const bossLbl=`<text class="mrow" x="${VW/2}" y="${Y(BOSS_ROW)-58}" text-anchor="middle">순수유물주의자 사히테</text>`;
-  /* 가로 화면 — 2장 지도와 같은 배치 (소유자 12월 11일): 지도 가운데, 양옆 정보 칸, 누른 칸 미리보기. 스크롤 없이 지금 막 둘레 7막만 보이고, 전체 진행은 눈금으로 */
-  if(S.orient!=='port'&&!r.tut){
-    const lo=Math.max(1,Math.min(nr-2,ROWS-6)),hi=lo+6,vy=Y(hi)-(hi===ROWS?82:56),vh=Y(lo)+56-vy;let guide='';
-    for(let row=lo;row<=hi;row++)guide+=`<line class="m1guide" x1="70" y1="${Y(row)}" x2="${VW-40}" y2="${Y(row)}"/><text class="mrow${row===nr?' now':''}" x="56" y="${Y(row)+5}" text-anchor="end">${row}</text>`;
-    const fixT=row=>row===BOSS_ROW?'boss':(ELITE_ROWS.includes(row)||row===11)?'elite':fixRow(r,row)||'';
-    let pips='';for(let row=1;row<=ROWS;row++)pips+=`<i class="${row<=M.row?'done':''}${row===M.row?' cur':''}${fixT(row)?' '+fixT(row):''}" title="${row}막${fixT(row)?' · '+NODE[fixT(row)].n:''}"></i>`;
-    const sc=openScreen('');
-    sc.innerHTML=`<div class="m2stage m2L m1L"><div class="m1map"><svg viewBox="0 ${vy} ${VW} ${vh}">${guide}${edges}${nodes}${bossLbl}</svg></div>
-      <div class="m2left"><div class="m2box"><small>지금 위치</small><b>세계수 등반</b><p><b>${r.floor}</b> / ${ROWS}막</p><p>상점 ${M.shops} / ${SHOP_MAX}</p></div>
-        <div class="m2box legend m1leg">${['battle','elite','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
-      <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5</span><span>10 · 11 정예</span><span>15 보스</span></div></div>
-      <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p></div></div>`;
-    const bx=$('#m2sel'),NOTE={battle:'싸워서 이기면 보상을 얻는다',elite:'강한 적이 길을 막고 있다',rest:'모닥불가에서 쉰다',shop:`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'무슨 일이 있을지 가 봐야 안다',boss:'이 장의 끝',rift:'길을 막은 자들이 있다'};
-    const clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.innerHTML='<small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p>'};
-    sc.querySelectorAll('.mnode.avail').forEach(el=>{const i=+el.dataset.i,t=opts[i];
-      const pickIt=()=>{clear();el.classList.add('sel');bx.innerHTML=`<small>누른 칸</small><b>${NODE[t].n}</b><p>${nr}막${opts.length>1?` · ${['왼쪽','가운데','오른쪽'][i]} 길`:''}</p><p class="m2dim">${NOTE[t]||''}</p><div class="m2selb"><button class="btn-main" id="m2go">오른다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
-        $('#m2go').onclick=()=>enterNode(i);$('#m2no').onclick=clear};
-      el.addEventListener('click',pickIt);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIt()}})});
-    return}
-  const sc=openScreen('');
-  sc.innerHTML=`<div class="panel mappanel">
-    <div class="maphead"><div><div class="ptitle">세계수 등반 · 미드가르드</div><div class="psub">${r.floor} / ${ROWS}막 · ${`상점 ${M.shops} / ${SHOP_MAX}`} — 세 갈래 중 하나를 골라 위로 오른다</div></div>
-    <div class="legend">${['battle','elite','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
-    <div class="mapscroll" id="mapscroll"><svg viewBox="0 0 ${VW} ${VH}">${rowlbl}${edges}${nodes}${bossLbl}</svg></div></div>`;
-  const ms=$('#mapscroll');
-  requestAnimationFrame(()=>{const svgH=ms.scrollHeight;const yy=Y(Math.max(1,nr))/VH*svgH;ms.scrollTop=yy-ms.clientHeight*.55});
-  sc.querySelectorAll('.mnode.avail').forEach(el=>{
-    const go=()=>enterNode(+el.dataset.i);
-    el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  });
+  dmLaneFix(M);discMap(openScreen(''),r);
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
 function enterNode(i){
-  const r=S.run,M=r.map,t=M.opts[i];if(!t||tutLocked('node'))return;
+  const r=S.run,M=r.map,t=M.opts[i];if(!t||!dmReach(M).includes(i)||tutLocked('node'))return;
   tutEvent('node');
   const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
-  M.opts=genOpts(r,row+1);
+  M.opts=genOpts(r,row+1);dmLaneFix(M);
   let at;
   if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
   else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?'priest':pick(['priest','cultist','cultist']))/* 새 기획서: 1~4막 성직자, 5막부터 단원 */}}

@@ -365,17 +365,11 @@ svg .pt{transform-box:view-box}
 .port .title-help{font-size:19px;max-width:30em}
 
 /* map */
-.mappanel{width:820px;height:100%;padding:18px 26px 0;gap:10px;max-height:100%;border-radius:12px 12px 0 0}
-.port .mappanel{width:100%;max-width:100%;border-radius:0}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--bone-dim)}
 .port .legend{font-size:17px}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{font-family:var(--f-display);font-style:normal;color:var(--brass-hi);font-size:1.3em}
-.mapscroll{flex:1;overflow-y:auto;overflow-x:hidden;border-radius:10px;position:relative;
-  background:linear-gradient(90deg,#16120ecc,#2a221acc 18%,#1f1912cc 50%,#2a221acc 82%,#16120ecc),repeating-linear-gradient(90deg,#00000022 0 3px,transparent 3px 19px,#ffffff08 19px 21px,transparent 21px 37px);
-  box-shadow:inset 0 0 40px #000c}
-.mapscroll svg{display:block;width:100%;height:auto}
 .mnode{cursor:default}
 .mnode circle.ring{fill:#15120e;stroke:#6b5d47;stroke-width:2}
 .mnode text{font-family:var(--f-display);fill:#a99a82;font-size:24px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -865,10 +859,7 @@ svg .pt{transform-box:view-box}
 .m2big{position:absolute;inset:0}.m2big svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.m2big svg:active{cursor:grabbing}
 .m2box{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:10px;background:#0d0e10e0;border:1px solid #ffffff26;color:var(--bone);font-size:15px;line-height:1.4;word-break:keep-all}
 .m2box small{font-size:13px;color:var(--bone-dim)}.m2box>b{font-family:'Song Myung',serif;font-size:26px;font-weight:400;color:var(--brass-hi)}.m2box p{margin:0}.m2box p b{color:var(--brass-hi)}.m2box .bad{color:#ef9a8c}
-.m2left{position:absolute;left:24px;top:66px;width:300px;display:flex;flex-direction:column;gap:10px}
 .m2L .m2legend{position:static;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px;background:#0d0e10e0}
 .m2here{position:absolute;left:24px;bottom:112px;width:300px;display:flex;flex-direction:column;gap:6px}
 .m2here .m2opt{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px;text-align:left}.m2here .m2opt svg{width:24px;height:24px;flex:none}.m2here .m2opt b{font-size:17px}.m2here .m2opt small{font-size:13px;margin-left:auto;text-align:right}
-.m2sel{position:absolute;right:24px;bottom:96px;width:300px;border-color:var(--brass)}
-.m2selb{display:flex;gap:8px;margin-top:6px}.m2selb .btn-main{flex:1}
 .m2L .node.sel circle.halo{stroke:var(--brass-hi);stroke-width:5;stroke-dasharray:none}

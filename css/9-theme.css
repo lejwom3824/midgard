@@ -35,7 +35,7 @@
 /* 2장 지도 */
 .m2opt{background:var(--t-panel2);border:1px solid var(--t-line2);border-radius:var(--t-r)}
 .m2opt.near{border-color:var(--t-gold2)}.m2opt:hover{background:#1b1f24;border-color:var(--t-gold)}
-.m2box>b{color:var(--t-gold)!important}.m2sel{border-color:var(--t-gold2)!important}
+.m2box>b{color:var(--t-gold)!important}
 .m2tools .btn-ghost{padding:8px 14px}
 /* 알림 · 칩 */
 .chip{background:#101215e6;border:1px solid var(--t-line)}
@@ -115,22 +115,6 @@
 /* ---- 카드 틀 — 등급 색 테두리는 그대로, 바탕과 모서리만 맞춤 ---- */
 .card .cface,.card .face{border-radius:var(--t-r)}
 /* ---- 1장 지도 가로 배치 — 2장과 같은 틀 (가운데 지도, 양옆 정보 칸) ---- */
-.m1L{background:#07080ab8}
-.m1map{position:absolute;left:50%;translate:-50% 0;top:62px;bottom:14px;aspect-ratio:1/1;max-width:calc(100% - 700px)}
-.m1map svg{display:block;width:100%;height:100%}
-.m1guide{stroke:#ffffff14;stroke-width:1}
-.m1L .mrow{font-size:17px;fill:var(--t-dim)}.m1L .mrow.now{fill:var(--t-gold);font-weight:700}
-.m1L .legend.m1leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:15px}
-.m1gauge{position:absolute;right:24px;top:66px;width:300px}
-.m1pips{display:flex;gap:4px;align-items:center}
-.m1pips i{flex:1;height:10px;border-radius:3px;background:#2a2e33;border:1px solid #3a3f46}
-.m1pips i.done{background:var(--t-gold2);border-color:var(--t-gold2)}
-.m1pips i.cur{background:var(--t-text);border-color:var(--t-text)}
-.m1pips i.elite{height:16px;border-color:#e06a55}.m1pips i.boss{height:20px;border-color:var(--t-gold)}
-.m1pips i.elite:not(.done){background:#4a1616}.m1pips i.boss:not(.done){background:#3d1212}
-.m1piplab{display:flex;justify-content:space-between;font-size:12px;color:var(--t-dim)}
-.m1L .mnode.sel circle.pulse{stroke-dasharray:none;stroke-width:4}
-.m1L .mnode.cur circle.ring{stroke-width:5}
 /* ---- 위 띠 정리 — 위치는 한 번만, 체력은 크게, 나머지는 보조 크기 ---- */
 #topbar .tb-ch .tb-fl{color:var(--t-dim);margin-left:10px;padding-left:10px;border-left:1px solid var(--t-line2);font-family:inherit;font-size:.92em}
 #topbar .tb-r{gap:10px}
