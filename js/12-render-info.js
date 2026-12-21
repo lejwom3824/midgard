@@ -7,7 +7,7 @@ function openList(title,cards,note,f='전체'){
   bindStatic(m);$('#mClose').onclick=closeModal;$('#mClose').focus();
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>openList(title,cards,note,b.dataset.cf));
 }
-function closeModal(){const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side','fleft');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
+function closeModal(){if(typeof combatSound!=='undefined')combatSound.stop();const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side','fleft');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
 
 /* 적 상태창 (V2.31.55.14) — 적을 누르면 림버스처럼 적이 옆으로 비켜서고 상태창이 열림 */
 /* V2.39.86.27 적 행동 포인트·코스트를 크게 — 행동 포인트는 남은 수를 큰 숫자와 둥근 게이지로, 코스트는 큰 불씨 구슬과 숫자로 */

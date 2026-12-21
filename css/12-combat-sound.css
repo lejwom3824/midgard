@@ -1,0 +1,24 @@
+.spanel:has(.listenRow),.spanel.soundPanel{max-height:94%;overflow-y:auto}
+#forgeOpen,.forgeRow button{font:inherit;font-size:16px;letter-spacing:.02em;cursor:pointer;background:#191e25;color:#efe8de;border:1px solid #45403c;min-height:46px}
+#forgeOpen{padding:0 25px;border-color:#85693e;color:#ebc58f}
+#forgeOpen:disabled{opacity:.45;cursor:default}
+.soundPanel.spanel{width:min(650px,94%)}
+.soundPanel h3{font-family:var(--f-ui);font-weight:500;font-size:16px;color:#b6ac9a;margin:22px 0 9px}
+.forgeRead{border-block:1px solid #584832;background:#0a0e13;padding:16px 20px 9px}
+.forgeRead>div{display:flex;align-items:center;justify-content:space-between}
+#forgeName{font-family:var(--f-display);font-size:23px;color:#ebc58f}
+#forgeTime{color:#beb4a7;font-size:14px;font-variant-numeric:tabular-nums}
+#forgeTrace{display:block;width:100%;height:72px;margin-top:6px}
+.forgeRow{display:flex;gap:7px}
+.forgeRow button{flex:1;white-space:nowrap;min-width:0;padding:0 3px}
+.forgeRow button[aria-pressed=true]{color:#111318;background:#dfbd84;border-color:#efcc91}
+.forgeRow button:focus-visible,#forgeOpen:focus-visible{outline:2px solid #f1d39f;outline-offset:2px}
+.forgeRow button:hover,#forgeOpen:hover:not(:disabled){border-color:#e8c38b}
+.soundPanel .sopt{margin-top:13px;border-bottom:0;padding-bottom:0}
+.port .soundPanel.spanel{width:94%}
+.port .soundPanel h3,.port .forgeRow button,.port #forgeOpen{font-size:22px}
+.port .forgeRow button,.port #forgeOpen{min-height:70px}
+.port .soundPanel h3{margin-top:30px}
+.port #forgeName{font-size:30px}
+.port #forgeTime{font-size:19px}
+.port #forgeTrace{height:100px}

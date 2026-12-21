@@ -113,7 +113,7 @@ async function playCardRaw(uid,o={}){
   /* U: 사용시 효과는 카드를 낼 때 한 번만, 재사용은 타격시 효과만 */
   if(k.hp!=null){if(!c.free){r.hp-=k.hp;if(k.hp)fxAt('player',`-${k.hp}`,'self')}}else if(!c.free&&!(r.train&&r.tInf))C.energy-=k.e;
   
-  if(U)sfx('card');
+  /* 사용이 확정된 뒤 둔기 방어 전환까지 확인하고 소리를 낸다. */
   if(U&&c.id!=='ornament')C.discount=false;
   if(U&&pt('brand')){r.hp-=3;fxAt('player','낙인 -3','self')}
   if(U){C.cardsT=(C.cardsT||0)+1;if(pt('greed')&&C.cardsT>=4){const l=Math.ceil(r.maxHp*.02);r.hp-=l;fxAt('player',`${PTRAIT.greed.n} -${l}`,'self');clog(`${PTRAIT.greed.n}: 체력 ${l} 소모`);stillCheck()}
@@ -132,6 +132,7 @@ async function playCardRaw(uid,o={}){
   renderCombat();
   /* 기입관: 한 턴에 같은 카드 3번째 사용 — 효과도 피해도 없이 자물쇠 */
   hamBefore(c,U);
+  combatSound.card(c.id,!C.hamBlk&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk')),U);
   const lkShield=U&&c.id==='shpush'&&linkShieldFree(),lkFree=U?linkPlay(c,d):false;/* 연계 (V3.0) */
   const so=cardStrikeOpts(c);
   // 주사위 순서: 카드에 적힌 순서 → 연타 복제 → 주인공 특성 추가 주사위
@@ -303,7 +304,7 @@ async function diceFocus(o){
   res.innerHTML=o.hit?`<em>적중률 ${o.ch}%</em><b>${o.dmg>0?o.dmg:`막힘 ${o.bl}`}</b><em>${o.dmg>0?(o.bl?`피해 · 방어도 ${o.bl} 흡수`:'피해'):'방어도가 모두 막음'}</em>`:`<em>적중률 ${o.ch}%</em><b>빗나감</b>`;
   sfx(o.hit?(o.dmg>0?'diceHit':'diceBlock'):'diceMiss',.5);
   await w((fast?280:520)*K);
-  el.classList.add('out');DF_T=performance.now();await wait(120);el.hidden=true;el.classList.remove('out');
+  el.classList.add('out');DF_T=performance.now();if(o.foe)combatSound.swing(null,true);await wait(120);el.hidden=true;el.classList.remove('out');
 }
 /* 레벨당 +1: 카드 한 장에 한 번 (광역은 같은 주사위라 대상마다 같음) */
 function pLvOnce(o){const C=S.C,r=S.run;if(!o||!o.card||!r||r.mode!=='human'||r.tutB)return 0;if(C.lvUsed&&!o.quick)return 0;C.lvUsed=true;return lvAddOf(r.lvl)}
@@ -316,6 +317,7 @@ async function pStrike(die,o={}){
   const lz=leechOn(),hit=tf?tf.hit:r.tutB&&S.tbN<2?true:roll<=ch,crit=hit&&!o.nul&&!tf&&!r.tutB&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*(pExpo(E)?1.25:1)/* 드러남 +25% */*(typeof diffDeal==='function'?diffDeal():1)*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
   if(!C.yeonFast&&!o.quick){const rg=pDieRange(die);await diceFocus({lb:`${lb} 주사위 → ${E.name}`,a:rg[0],b:rg[1],r0,pow:v,hit,ch:E.key==='connector'?'???':ch,dmg:loss,bl})}
   if(C.over)return false;
+  combatSound.swing(C.fxCard);
   const CK=o.quick?null:await cardCut(hit),hp0=E.hp/Math.max(1,E.maxHp);if(C.over)return false;
   if(hit&&C.lastStorm&&!C.stormFx){C.stormFx=true;stormWhirl()}
   const spA=!!E.spAtk;if(o.card)E.spAtk=true;
@@ -325,7 +327,7 @@ async function pStrike(die,o={}){
   if(o.card)hamHit(E);
   if(o.card&&pasOn('fixate')&&spA){const a0=E.fixAcc||0;E.fixAcc=Math.min(50,a0+5);if(E.fixAcc>a0)clog(`필살의 집념: ${E.name}에 대한 명중률 +${E.fixAcc}%p`)}
   if(E.key==='connector')clog(`${lb} → ${E.name}: ??? → 적중`);else clog(`${lb} 주사위 ${vs}: ${crit?'[치명타 ×1.5] ':''}${f.text} · 적중률 ${ch}% · 판정 ${roll} → 적중${o.pierce?' · 관통':''}${bl?` · 방어도 ${bl} 흡수`:''} · 피해 ${loss}`);
-  const tier=impactEnemy(loss,bl,CK);hpLag(hp0,E.hp/Math.max(1,E.maxHp));
+  const tier=impactEnemy(loss,bl,CK,crit);hpLag(hp0,E.hp/Math.max(1,E.maxHp));
   fxAt('enemy',bl&&!loss?`막힘 ${bl}`:String(loss),bl&&!loss?'block':(tier>=2?'t'+tier:'')+(crit&&loss?' crit':''));
   if(!C.yeonFast&&!o.quick)await hitStop(tier,CK&&loss>0?(CK.K.stop||0):0);hitEnemyAnim(false);C.hitsTurn++;
   if(loss>0&&has(E,'복수심'))E.revenge=Math.min(10,E.revenge+2);

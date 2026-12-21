@@ -190,7 +190,7 @@ function bindCard(el,key){
     if(!drag||drag.el!==el)return;
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext');if(bt&&bt.scrollHeight>bt.clientHeight+2&&Math.abs(dy)>4){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
-    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag')}
+    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag')}
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
@@ -247,7 +247,7 @@ function zoomCard(el,on){
   else{el.classList.remove('zoom');layoutHand()}
 }
 /* 버리기 — 카드 효과로 버린 장수는 이번 턴·이번 전투 동안 셈 */
-function tossCards(list){const C=S.C;for(const c of list){const i=C.hand.indexOf(c);if(i<0)continue;C.hand.splice(i,1);C.disc.push(c);C.tossed=(C.tossed||0)+1;C.tossTurn=(C.tossTurn||0)+1;if(pt('focus')){if(C.focusT!==C.turn){C.focusT=C.turn;C.focusP=0}C.focusP=Math.min(50,C.focusP+5)}}renderCombat()}
+function tossCards(list){const C=S.C;let played=false;for(const c of list){const i=C.hand.indexOf(c);if(i<0)continue;if(!played){combatSound.play('discard');played=true}C.hand.splice(i,1);C.disc.push(c);C.tossed=(C.tossed||0)+1;C.tossTurn=(C.tossTurn||0)+1;if(pt('focus')){if(C.focusT!==C.turn){C.focusT=C.turn;C.focusP=0}C.focusP=Math.min(50,C.focusP+5)}}renderCombat()}
 function pickToss(max,label,min){const C=S.C;if(!C.hand.length)return Promise.resolve(0);
   return new Promise(res=>{C.select={type:'toss',max:Math.min(max,C.hand.length),min:Math.min(min||0,C.hand.length),n:0,label,done:res};S.busy=false;renderCombat()}).then(n=>{S.busy=true;return n})}
 function finishToss(){const C=S.C,s=C&&C.select;if(!s||s.type!=='toss')return;const list=C.hand.filter(x=>(s.pick||[]).includes(x.uid));if(s.min&&list.length<s.min){toast(s.label,`${s.min}장을 골라야 합니다`);return}C.select=null;$('#prompt').hidden=true;tossCards(list);s.n=list.length;clog(`${s.label}: ${s.n}장 버림`);renderCombat();s.done(s.n)}

@@ -181,13 +181,13 @@ async function spYeon(hit){const res=spRes('f_yeon'),C=S.C,Y=C.yeonFast;if(REDUC
   if(hit)shatterBG([[cx-dx,cy-dy,cx+dx,cy+dy]],cx,cy,26,320);else dodgeAnim();await wait(100);return res}
 /* 합성 카드 컷인 — 위아래 흰 선이 가로지르고, 비스듬한 띠가 왼쪽에서 열리며 카드 그림이 지나감 → 띠가 한 줄로 접히며 사라짐 */
 const CUT_ART={f_ryeo:'img/card/f_ryeo.webp',f_dae:'img/card/f_dae.webp',f_shin:'img/card/f_shin.webp',f_yeon:'img/card/f_yeon.webp',sp_zone:'img/card/sp_zone.webp',sp_tri:'img/card/sp_tri.webp',sp_pierce:'img/card/sp_pierce.webp',sp_wave:'img/card/sp_wave.webp'};
-async function fusionCut(id){if(REDUCED||!CUT_ART[id])return;const o=L[S.orient],bh=Math.round(Math.min(o.W/2.2,o.H*.5)),aw=Math.round(bh*2.2),top=Math.round(o.H*.42-bh/2);
+async function fusionCut(id){if(!CUT_ART[id])return;combatSound.play('fuse');if(REDUCED)return;const o=L[S.orient],bh=Math.round(Math.min(o.W/2.2,o.H*.5)),aw=Math.round(bh*2.2),top=Math.round(o.H*.42-bh/2);
   const dm=uLayer('ucdim','position:absolute;inset:0;z-index:7;pointer-events:none;background:#000;opacity:0');
   const bd=uLayer('ucut',`position:absolute;left:0;right:0;top:${top}px;height:${bh}px;z-index:8;pointer-events:none;opacity:0`);
   bd.innerHTML=`<div class="ucbg"></div><div class="ucart" style="width:${aw}px;margin-left:${-aw/2}px"><i style="background-image:url(${CUT_ART[id]})"></i><b style="font-size:${Math.round(bh*.075)}px">합성</b><em style="font-size:${Math.round(bh*.16)}px">${cardName(id)}</em></div>`;
   const art=bd.querySelector('.ucart'),im=art.querySelector('i'),nm=art.querySelector('em'),lb=art.querySelector('b');
   const eg=[0,1].map(i=>uLayer('ucutE'+i,`position:absolute;left:0;right:0;top:${i?top+bh-3:top}px;height:3px;z-index:8;pointer-events:none;background:#fff;box-shadow:0 0 12px #fff,0 0 26px #ffd98f;opacity:0`));
-  dm.animate([{opacity:0},{opacity:.65}],{duration:90,fill:'forwards'});try{sfx('rise')}catch(e){}
+  dm.animate([{opacity:0},{opacity:.65}],{duration:90,fill:'forwards'});
   eg.forEach((e,i)=>e.animate([{opacity:1,transform:`translateX(${i?'':'-'}100%)`},{opacity:1,transform:'none'}],{duration:110,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}));
   await wait(70);const full='polygon(0 9%,100% 0,100% 91%,0 100%)',line='polygon(0 52%,100% 48%,100% 50%,0 54%)';
   bd.animate([{opacity:1,clipPath:'polygon(0 9%,0 9%,0 100%,0 100%)'},{opacity:1,clipPath:full}],{duration:130,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
