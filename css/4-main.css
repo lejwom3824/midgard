@@ -417,7 +417,7 @@ svg .pt{transform-box:view-box}
 .port .mbtn{font-size:36px;padding:15px 18px}.port .mbtn small{font-size:18px}
 /* climb prep */
 .prep{position:absolute;inset:0}
-.back{position:absolute;left:24px;top:22px;z-index:3}
+.btn-ghost.back{position:absolute;left:24px;top:22px;z-index:3}
 .prep-center{position:absolute;left:0;right:0;top:230px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .port .prep-center{top:420px;gap:24px}
 .btn-main.big{font-size:42px;padding:16px 84px;letter-spacing:.24em}
