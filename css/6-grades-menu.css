@@ -1,9 +1,9 @@
 
-.face.gr-common{--fr:#e9e5dc;--fr2:#e9e5dc55}.face.gr-rare{--fr:#58c46a;--fr2:#58c46a66}.face.gr-hero{--fr:#a86ce4;--fr2:#a86ce477}
+.face.gr-common{--fr:#e9e5dc;--fr2:#e9e5dc55}.face.gr-rare{--fr:#5a9be6;--fr2:#5a9be666}.face.gr-hero{--fr:#a86ce4;--fr2:#a86ce477}
 .face.gr-legend{--fr:#f2c94c;--fr2:#f2c94c88}.face.gr-myth{--fr:#ffffff;--fr2:#ffffffaa;animation:mythglow 2.2s ease-in-out infinite}
 @keyframes mythglow{0%,100%{box-shadow:0 .8em 1.8em #0000008c,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #ffffffaa,0 0 .8em #ffffff88}50%{box-shadow:0 .8em 1.8em #0000008c,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #fff,0 0 2.2em #ffffffee,0 0 .6em #fff}}
 .eqcard.g-common,.gslot.g-common{border-color:#e9e5dcaa;box-shadow:inset 0 0 0 1px #e9e5dc22}.g-common .eqtag,.gslot.g-common .eqtag{color:#f2efe8}
-.eqcard.g-rare,.gslot.g-rare{border-color:#58c46aaa;box-shadow:inset 0 0 0 1px #58c46a22}.g-rare .eqtag,.gslot.g-rare .eqtag,.eqcard.g-rare b,.gslot.g-rare b{color:#7fdc8e}
+.eqcard.g-rare,.gslot.g-rare{border-color:#5a9be6aa;box-shadow:inset 0 0 0 1px #5a9be622}.g-rare .eqtag,.gslot.g-rare .eqtag,.eqcard.g-rare b,.gslot.g-rare b{color:#8dbbf0}
 .eqcard.g-hero,.gslot.g-hero{border-color:#a86ce4bb;box-shadow:inset 0 0 0 1px #a86ce433}.g-hero .eqtag,.gslot.g-hero .eqtag,.eqcard.g-hero b,.gslot.g-hero b{color:#c79bf2}
 .eqcard.g-legend,.gslot.g-legend{border-color:#f2c94cbb;box-shadow:inset 0 0 0 1px #f2c94c33}.g-legend .eqtag,.gslot.g-legend .eqtag,.eqcard.g-legend b,.gslot.g-legend b{color:#f6d878}
 .eqcard.g-myth,.gslot.g-myth{border-color:#fff;animation:mythglow2 2.2s ease-in-out infinite}.g-myth .eqtag,.gslot.g-myth .eqtag,.eqcard.g-myth b,.gslot.g-myth b{color:#fff;text-shadow:0 0 8px #fff}

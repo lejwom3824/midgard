@@ -99,7 +99,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     if(anim&&total<=1){tmr=setTimeout(done,250)}
     if(anim){const fb=box.querySelector('#ev1ff');if(fb)fb.onclick=e=>{e.stopPropagation();if(ff){clearInterval(ff);ff=0;fb.classList.remove('on');return}fb.classList.add('on');next();ff=setInterval(()=>{if(shownN>=total)return clearInterval(ff);next()},STEP*1000)}}
     else tx.scrollTop=tx.scrollHeight;
-    const pick=i=>{clearTimeout(tmr);const c=N.C[i];at.pick=c.b;at.read=null;if(c.talk){if(!at.heard.includes(c.go))at.heard.push(c.go)}else at.phase=null;ev1Pick(at,c)},turn=ph=>{at.phase=ph;at.read=at.node;save();draw(false)},end=()=>{clearTimeout(tmr);r.at=null;save();showMap()};
+    const pick=i=>{clearTimeout(tmr);useFx();const c=N.C[i];at.pick=c.b;at.read=null;if(c.talk){if(!at.heard.includes(c.go))at.heard.push(c.go)}else at.phase=null;ev1Pick(at,c)},turn=ph=>{at.phase=ph;at.read=at.node;save();draw(false)},end=()=>{clearTimeout(tmr);useFx();r.at=null;save();showMap()};
     box.onclick=e=>{if(e.target.closest('button'))return;if(box.classList.contains('wait')&&!ff)next()};
     box.onkeydown=e=>{const waiting=box.classList.contains('wait');
       if(e.key==='Enter'||e.key===' '){if(e.target.closest('button')&&!waiting)return;e.preventDefault();if(waiting){if(!ff)next()}else if(!N.C)end();return}

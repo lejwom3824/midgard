@@ -104,7 +104,7 @@ function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인
   pr=o=>{const e=makeEnemy('priest');if(o)e.deckO=PRIEST3_DECK;return e};
   const k=ri(0,3);return k===0?[pr(1),pr(1),pr(1)]:k===1?[ein(),pr(),pr()]:k===2?[ein(),pr()]:[ein(),ein()]}
 /* 1장 갈래: 전투가 아닌 칸은 자리가 고정 — 막: {줄: [칸, 사건]} (줄 0 왼쪽 · 1 가운데 · 2 오른쪽) */
-const CH1_FIX={2:{2:['event','burnnight']},3:{0:['shop']},4:{1:['event','spear']},6:{0:['event','campfire'],2:['shop']},7:{1:['event','home']},8:{0:['shop'],2:['event','extort']},9:{1:['event','campfire']},13:{1:['event','whitefire']}};
+const CH1_FIX={2:{1:['event','burnnight']},3:{0:['shop']},4:{1:['event','spear']},6:{0:['event','campfire'],2:['shop']},7:{1:['event','home']},8:{0:['shop'],2:['event','extort']},9:{1:['event','campfire']},13:{1:['event','whitefire']}};
 const ch1Fixed=r=>r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&!r.tutB;
 /* 1~4막 성직자 · 5막부터 성직자 · 단원 · 주교 후보자 */
 const ch1Foe=row=>row<5?'priest':pick(['priest','cultist','cultist','candidate','candidate']);
@@ -142,7 +142,7 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   if(M.row===4&&rapRow(r,5)&&!(M.opts.length===1&&M.opts[0]==='event'))M.opts=['event'];/* 이전 저장: 4막에 서 있으면 5막을 라피에 칸으로 */
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
-  if(!ch1Fixed(r))dmLaneFix(M);else if(M.row<BOSS_ROW&&M.fixV!==1){M.fixV=1;M.opts=genOpts(r,M.row+1)}/* 이전 저장: 갈래를 고정 자리로 */
+  if(!ch1Fixed(r))dmLaneFix(M);else if(M.row<BOSS_ROW&&M.fixV!==2){M.fixV=2;M.opts=genOpts(r,M.row+1)}/* 이전 저장: 갈래를 고정 자리로 */
   dmPlan(r);save();discMap(openScreen(''),r);
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
