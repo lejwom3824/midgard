@@ -216,7 +216,7 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
     if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
-    if(C.select){if(C.select.type==='toss'){finishToss();continue}if(C.select.type==='discard'){C.select.pick=C.hand.slice(-overHand()).map(x=>x.uid);finishDiscard();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
+    if(C.select){if(C.select.type==='toss'){const n=C.select.min||0;if((C.select.pick||[]).length<n)C.select.pick=C.hand.slice(0,n).map(x=>x.uid);finishToss();continue}if(C.select.type==='discard'){C.select.pick=C.hand.slice(-overHand()).map(x=>x.uid);finishDiscard();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
     const st=handStacks();let did=false;
     for(let i=st.length-1;i>=0;i--){const c=st[i].cards[st[i].cards.length-1];if(skip.has(c.uid))continue;if(canPlay(c))continue;
       {if(C.E&&!alive(C.E)){const f=liveFoes()[0];if(f)C.E=f}await playStack([c.uid])}
@@ -250,7 +250,7 @@ function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle=
 
 /* 레벨 창 — 갱신도 · 경험도(킬) · 숙련도만, 서로 나눠서 (상단 Lv를 누르면 열림) · 카드별 숙련도는 카드 뒷면에 */
 function glRawOf(id,n){const d=CARDS[id];if(!d||!n)return 0;const fu=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id),cap=fu?2:5;n=Math.min(n,cap);
-  return d.rar==='mastery'?(fu?200:80)*n+(n>=cap?480:0):((typeof GL_GRADE!=='undefined'&&GL_GRADE[d.rar])||2)*n}
+  return d.rar==='mastery'?(fu?200:80)*n+(n>=cap?480:0):((typeof GL_GRADE!=='undefined'&&GL_GRADE[d.rar])||40)*n}
 function openLvPanel(){const r=S.run;if(!r||(S.tb&&!S.tb.paused))return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
   const need=lvNeed(r.lvl),exp=Math.floor(r.exp||0),pct=Math.min(100,Math.round(exp/need*100)),U=r.glUse||{};
   const gl=Math.round(Object.keys(U).reduce((s,id)=>s+glRawOf(id,U[id]),0));

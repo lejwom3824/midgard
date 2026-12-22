@@ -6,13 +6,13 @@
    튜토리얼 목록: 게임 외 → 튜토리얼에서 골라 진행 · 세계수 등반은 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
 const TB_STAGES=[['0-1','카드 보기'],['0-2','공격하기'],['0-3','버프'],['0-4','적의 차례'],['0-5','방어와 턴 종료'],['0-6','보관함']];
 const SIT_LIST=[
-  ['1-1','지도',['갈래 중 하나를 골라 다음 막으로 나아갑니다.','10막과 11막은 정예, 15막은 보스입니다.','12막부터 15막까지는 한 길입니다.']],
+  ['1-1','지도',['갈래 중 하나를 골라 다음 막으로 나아갑니다.','10막과 11막은 정예, 15막은 보스입니다.','전투 칸에는 적과 보상 카드가 적혀 있습니다.']],
   ['1-2','상점·사건',['상점 막에서는 실링으로 카드를 삽니다.','사건 막에서는 선택지를 골라 결과를 받습니다.','사건 중에는 모닥불도 있습니다. 앉아서 쉬면 최대 체력의 25%를 회복합니다.']],
   ['1-3','보상과 보관함',['전투에서 이기면 실링과 카드 보상을 받습니다.','얻거나 산 카드는 보관함으로 갑니다. 덱에 넣어야 전투에서 쓸 수 있습니다.','왼쪽 아래 덱·보관함 버튼으로 편성합니다.']],
   ['1-4','여러 적 전투',['공격 카드를 끌어 놓은 적이 대상이 됩니다.','적을 누르면 그 적의 상태창이 열립니다.','쓰러진 적의 자리는 뒤의 적이 채웁니다.']],
-  ['1-6','적의 궁극기 예고',['화면이 어두워지고 적의 눈이 빛나면 적이 궁극기를 준비한 것입니다.','적이 카드를 낼 때 궁극기가 가장 먼저 나옵니다.']],
-  ['1-7','숙련도와 자세',['검 카드를 쓸 때마다 숙련도가 오릅니다.','5번 쓸 때마다 단계가 오르고 자세를 고릅니다. 다섯째 단계에는 합성이 열립니다.','고른 자세 카드 3장이 덱에 들어옵니다.']],
-  ['1-8','합성 카드',['숙련도 5단계(무기 카드 25번)부터 같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다.','갈라내기는 해체 검식, 일섬은 대절단, 검도는 신검합일, 발도술은 연속절단이 됩니다.','쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠집니다.','합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.']],
+  ['1-6','적의 궁극기 예고',['화면이 어두워지고 적의 눈이 빛나면 적이 궁극기를 준비한 것입니다.','적은 패의 오른쪽 카드부터 냅니다. 궁극기도 차례가 와야 나옵니다.']],
+  ['1-7','숙련도와 자세',['검 카드를 쓸 때마다 숙련도가 오릅니다.','5 · 20 · 35 · 50번 쓰면 단계가 오르고 자세를 고릅니다. 다섯째 단계에는 합성이 열립니다.','고른 자세 카드 3장이 덱에 들어옵니다.']],
+  ['1-8','합성 카드',['숙련도 5단계(무기 카드 65번)부터 같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다.','갈라내기는 해체 검식, 일섬은 대절단, 검도는 신검합일, 발도술은 연속절단이 됩니다.','쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠집니다.','합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.']],
   ['1-9','정예 소개 · 이단심문관',null,'inquisitor'],
   ['1-10','정예 소개 · 노르드교 이행자',null,'nordJudge'],
   ['1-11','남은 거리와 명중',['상대가 가까울수록 나와 상대 모두 명중이 오르고 회피가 내려갑니다.','남은 거리가 1이면 가장 가깝고, 남은 거리가 가득 차 있으면 가장 멉니다.']],
@@ -69,9 +69,42 @@ function sitCardHTML(code){const it=SIT_LIST.find(x=>x[0]===code);if(!it)return'
       ${pas.map(([pn,pt])=>`<div class="sit-row"><b>${pn}</b><span>${pt||(typeof statusRule==='function'?statusRule(pn):'')}</span></div>`).join('')}
       ${ult?`<div class="sit-row ult"><b>궁극기 · ${ult.split('-').slice(1).join('-')||ult}</b><span>${actText(ult)}</span></div>`:''}</div></div></div>`}
   return`<div class="sitc"><div class="sit-h"><span>${code}</span><b>${n}</b></div>${lines.map(l=>`<p>${l}</p>`).join('')}</div>`}
-function sitShow(code,o={}){return new Promise(res=>{const m=$('#modal');m.hidden=false;S.modalLock=true;
-  m.innerHTML=`<div class="panel sitp" style="width:min(${SIT_LIST.find(x=>x[0]===code)[3]?760:560}px,100%)">${sitCardHTML(code)}<div class="choices" style="flex-direction:row;justify-content:center;margin-top:14px"><button class="btn-main" id="sitOk">${o.menu?'목록으로':'확인'}</button></div></div>`;
-  $('#sitOk').onclick=()=>{S.modalLock=false;closeModal();tbLMark(code);res()}})}
+/* 가운데 상자 대신 그 자리를 짚어 한 줄씩 보여 줌. 정예 소개만 상자 */
+const SIT_AT={
+  '1-1':['.mnode.avail','.mnode.t-elite,.dmopts','.dmopts'],
+  '1-2':['.shopmain,.ev1-ch,#screen .choices','.ev1-ch,#screen .choices','.ev1-ch,#screen .choices'],
+  '1-3':['#screen .lines','#screen .cardpick','#dockL'],
+  '1-4':['#hand>*','#foefigs,#eplate','#foefigs,#enemy'],
+  '1-6':['#enemy','#hand>*'],'1-7':['#hand>*','#hand>*','#deckBtn'],'1-8':['#hand>*','#hand>*','#hand>*','#hand>*'],'1-11':['#ppanel','#ppanel']};
+const sitEl=sel=>{for(const q of String(sel||'').split(',')){const e=[...document.querySelectorAll(q)].find(x=>{const b=x.getBoundingClientRect();return b.width>4&&b.height>4});if(e)return e}return null};
+function sitShow(code,o={}){const it=SIT_LIST.find(x=>x[0]===code);
+  if(it[3])return new Promise(res=>{const m=$('#modal');m.hidden=false;S.modalLock=true;
+    m.innerHTML=`<div class="panel sitp" style="width:min(760px,100%)">${sitCardHTML(code)}<div class="choices" style="flex-direction:row;justify-content:center;margin-top:14px"><button class="btn-main" id="sitOk">${o.menu?'목록으로':'확인'}</button></div></div>`;
+    $('#sitOk').onclick=()=>{S.modalLock=false;closeModal();tbLMark(code);res()}});
+  if(o.menu)return sitDemo(code);
+  return sitPoint(code)}
+function sitPoint(code){const it=SIT_LIST.find(x=>x[0]===code),lines=it[2],at=SIT_AT[code]||[];return new Promise(res=>{let k=0;S.modalLock=true;
+  const v=document.createElement('div');v.id='sitpt';v.innerHTML='<i class="sp-hole"></i><div class="sp-tip" role="dialog" tabindex="0"><small></small><p></p><em></em></div>';document.body.appendChild(v);
+  const hole=v.querySelector('.sp-hole'),tip=v.querySelector('.sp-tip');
+  const draw=()=>{const e=sitEl(at[k])||sitEl(at[0]),W=innerWidth,H=innerHeight,b=e?e.getBoundingClientRect():{left:W/2-1,top:H/2-1,width:2,height:2,bottom:H/2,right:W/2},x0=Math.max(4,b.left-8),y0=Math.max(4,b.top-8),x1=Math.min(W-4,b.right+8),y1=Math.min(H-4,b.bottom+8);
+    hole.style.cssText=`left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px`;
+    v.querySelector('small').textContent=`${it[1]} ${k+1}/${lines.length}`;v.querySelector('p').textContent=lines[k];v.querySelector('em').textContent=k<lines.length-1?'누르면 계속':'누르면 닫기';
+    const tw=tip.offsetWidth,th=tip.offsetHeight,below=y1+th+14<H,above=y0-th-14>0;tip.style.left=Math.max(12,Math.min(W-tw-12,(x0+x1)/2-tw/2))+'px';tip.style.top=(below?y1+12:above?y0-th-12:Math.max(12,H/2-th/2))+'px'};
+  const next=e=>{e.preventDefault();e.stopPropagation();if(++k<lines.length)return draw();removeEventListener('resize',draw);v.remove();S.modalLock=false;tbLMark(code);res()};
+  v.addEventListener('click',next);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')next(e)});addEventListener('resize',draw);draw();tip.focus()})}
+/* 목록에서 열 때: 그 상황의 실제 화면을 연습 판으로 띄우고 짚음 — 저장 기록은 건드리지 않음 */
+async function sitDemo(code){const keep={run:S.run,hero:S.hero,C:S.C,save:null};try{keep.save=localStorage.getItem(SAVE_KEY)}catch(e){}
+  const cs=cutScene,back=()=>{cutScene=cs;S.run=keep.run;S.hero=keep.hero;S.C=keep.C;S.busy=false;try{keep.save==null?localStorage.removeItem(SAVE_KEY):localStorage.setItem(SAVE_KEY,keep.save)}catch(e){}hideCombatUI();showTitle({menu:true});endTitleScene();openTutMenu()};
+  try{cutScene=(k,d)=>{if(d)d()};closeModal();endTitleScene();
+    const h=rollHero('normal');h.deck=START_DECK.map(x=>x.slice());const r=S.run=newRun(h);S.hero=null;r.sit=false;r.flags.cutOpen=1;r.flags.cutCult=1;r.gold=3000;
+    if(code==='1-1'){showMap()}
+    else if(code==='1-2'){r.floor=r.map.row=3;r.at={kind:'shop'};genShop();showShop()}
+    else if(code==='1-3'){r.at={kind:'reward',gold:200,lines:[],loot:[],cards:rewardCards()};showReward(200,[],[])}
+    else{const multi=code==='1-4';r.at={kind:'combat',enemies:multi?[makeEnemy('priest'),makeEnemy('priest')]:[makeEnemy(code==='1-6'?'inquisitor':'priest')]};
+      if(code==='1-8')for(let i=0;i<3;i++)r.deck.push({uid:UID++,id:'ms_split'});resumeAt()}
+    await new Promise(z=>setTimeout(z,1400));if(S.C&&S.screen==='combat')S.busy=true;
+    await sitPoint(code)}catch(e){console.error(e)}
+  if(S.C)S.C.over=true;back()}
 /* 판 안에서: 상황 튜토리얼을 켠 판이고 아직 안 본 칸이면 한 번 */
 async function sitTry(code){const r=S.run;if(!r||!r.sit||r.tutB||r.train||S.tb||!sitTutOn()||sitSeen(code))return;
   if((code==='1-9'||code==='1-10')&&!r.tutRun)return;/* 정예 소개는 튜토리얼 판에서만 */
@@ -83,7 +116,7 @@ function openTutMenu(){const m=$('#modal');m.hidden=false;const D=tbLDone();
     <div class="tlgrp"><div class="tlh">0 · 기초</div>${TB_STAGES.map(([c,n])=>row(c,n)).join('')}</div>
     <div class="tlgrp"><div class="tlh">1 · 미드가르드</div>${SIT_LIST.map(([c,n])=>row(c,n)).join('')}</div></div>`;
   $('#tlX').onclick=()=>{closeModal();openOutMenu()};
-  m.querySelectorAll('[data-tl]').forEach(b=>b.onclick=async()=>{const c=b.dataset.tl;if(c.startsWith('0-')){closeModal();endTitleScene();tbLesson(c)}else{await sitShow(c,{menu:true});openTutMenu()}})}
+  m.querySelectorAll('[data-tl]').forEach(b=>b.onclick=async()=>{const c=b.dataset.tl;if(c.startsWith('0-')){closeModal();endTitleScene();tbLesson(c)}else{const f=SIT_LIST.find(x=>x[0]===c)[3];await sitShow(c,{menu:true});if(f)openTutMenu()}})}
 /* 게임 외 — 튜토리얼 · 연계 · 저장 기록 · 패치 내역 (훈련장 · 보관함 없음, 새 기획서) */
 function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">

@@ -59,7 +59,7 @@ const CARDS={
   n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 공격 시 데미지 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'adv',nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* 검 숙련도 — 자세 */
-  ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 관련 카드\n치명타 시 드로우 +1',flavor:''},
+  ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 시 드로우 +1',flavor:''},
   ms_kendo:{name:'검도',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(100,150),D(5,50)],hold:true,text:'공격 100~150\n방어 5~50\n방어도 유지',flavor:''},
   ms_kendo2:{name:'발도술',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,100)],text:'공격 50~100\n패에 같은 카드가 있으면 불씨 1을 소모해 재사용\n재사용은 남은 거리 줄지 않음',flavor:''},
   ms_split:{name:'갈라내기',sword:1,cost:2,type:'atk',rar:'mastery',d:[A(150,200)],draw:1,text:'공격 150~200\n드로우 1',flavor:''},
@@ -70,13 +70,13 @@ const CARDS={
   f_shin:{name:'신검합일',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(300,450)],text:'공격 300~450\n방어도를 전부 소모, 1당 명중률 +1%\n2턴간 방어도 획득 불가\n다음 턴부터 무아지경',flavor:''},
   /* 창 숙련도 — 자세 */
   sp_push:{name:'밀어내기',spear:1,cost:0,type:'atk',rar:'mastery',d:[A(40,60)],apPush:2,text:'공격 40~60\n적중 시 대상 남은 거리 +2',flavor:''},
-  sp_first:{name:'선제격',spear:1,cost:1,type:'atk',rar:'mastery',d:[A(80,120)],crit:1,first:.25,text:'공격 80~120\n치명타 관련 카드\n이번 턴 첫 카드면 적중 시 치명타, 치명타 피해 +25%',flavor:''},
-  sp_focus:{name:'일점집중',spear:1,cost:1,type:'atk',rar:'mastery',d:[A(80,110)],crit:1,text:'공격 80~110\n치명타 관련 카드\n이번 턴 명중률 +10%p\n대상이 멀수록 최대 +10%p 더',flavor:''},
+  sp_first:{name:'선제격',spear:1,cost:1,type:'atk',rar:'mastery',d:[A(80,120)],crit:1,first:.25,text:'공격 80~120\n이번 턴 첫 카드면 적중 시 치명타, 치명타 피해 +25%',flavor:''},
+  sp_focus:{name:'일점집중',spear:1,cost:1,type:'atk',rar:'mastery',d:[A(80,110)],crit:1,text:'공격 80~110\n이번 턴 명중률 +10%p\n대상이 멀수록 최대 +10%p 더',flavor:''},
   sp_swirl:{name:'휘감기',spear:1,cost:1,type:'atk',rar:'mastery',d:[A(60,90)],text:'공격 60~90\n이번 턴 회피 +15\n회피 성공 시 다음 공격 카드 치명타 확률 +15%p',flavor:''},
   /* 창 숙련도 — 합성 */
-  sp_tri:{get name(){const C=S.C,E=C&&!C.over&&S.screen==='combat'&&C.E;return E&&E.apMax>0&&E.ap<E.apMax?'일격':'삼격'},spear:1,cost:3,type:'atk',rar:'mastery',d:[A(150,190)],crit:1,first:.25,moreHits:C=>{const E=C.E;return E&&E.apMax>0&&E.ap>=E.apMax?2:0},text:'공격 150~190\n치명타 관련 카드\n이번 턴 첫 카드면 모든 타가 적중 시 치명타, 치명타 피해 +25%\n대상 남은 거리가 최대면 삼격: 3번 공격\n아니면 일격\n다음 턴부터 일격필살',flavor:''},
+  sp_tri:{get name(){const C=S.C,E=C&&!C.over&&S.screen==='combat'&&C.E;return E&&E.apMax>0&&E.ap<E.apMax?'일격':'삼격'},spear:1,cost:3,type:'atk',rar:'mastery',d:[A(150,190)],crit:1,first:.25,moreHits:C=>{const E=C.E;return E&&E.apMax>0&&E.ap>=E.apMax?2:0},text:'공격 150~190\n이번 턴 첫 카드면 모든 타가 적중 시 치명타, 치명타 피해 +25%\n대상 남은 거리가 최대면 삼격: 3번 공격\n아니면 일격\n다음 턴부터 일격필살',flavor:''},
   sp_wave:{name:'사분활 파도',spear:1,cost:3,type:'atk',rar:'mastery',d:[A(150,220)],text:'공격 150~220\n가중치 3\n이번 턴 회피 +30\n이번 턴 회피 성공마다 그 적 남은 거리 +1\n다음 턴부터 해수면',flavor:''},
-  sp_pierce:{name:'필중의 집념',spear:1,cost:3,type:'atk',rar:'mastery',d:[A(250,350)],crit:1,sure:true,text:'공격 250~350\n치명타 관련 카드\n반드시 적중\n다음 턴부터 필살의 집념',flavor:''},
+  sp_pierce:{name:'필중의 집념',spear:1,cost:3,type:'atk',rar:'mastery',d:[A(250,350)],crit:1,sure:true,text:'공격 250~350\n반드시 적중\n다음 턴부터 필살의 집념',flavor:''},
   sp_zone:{name:'권역 선포',spear:1,cost:5,type:'atk',rar:'mastery',d:[A(350,500)],apPush:3,text:'공격 350~500\n가중치 5\n적중한 적마다 남은 거리 +3\n다음 턴부터 권역',flavor:''},
   /* 둔기 숙련도 — 자세 */
   hm_throw:{name:'던져 찍기',hammer:1,cost:1,type:'atk',rar:'mastery',throwAny:1,d:[A(90,130)],text:'공격 90~130\n거리와 상관없이 공격\n턴당 사용 횟수 = 가진 망치 수',flavor:''},

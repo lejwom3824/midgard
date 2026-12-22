@@ -103,6 +103,19 @@ const PRIEST3_DECK={'막기':3,'내려찍기':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
   pr=o=>{const e=makeEnemy('priest');if(o)e.deckO=PRIEST3_DECK;return e};
   const k=ri(0,3);return k===0?[pr(1),pr(1),pr(1)]:k===1?[ein(),pr(),pr()]:k===2?[ein(),pr()]:[ein(),ein()]}
+/* 1장 갈래: 전투가 아닌 칸은 자리가 고정 — 막: {줄: [칸, 사건]} (줄 0 왼쪽 · 1 가운데 · 2 오른쪽) */
+const CH1_FIX={2:{2:['event','burnnight']},3:{0:['shop']},4:{1:['event','spear']},6:{0:['event','campfire'],2:['shop']},7:{1:['event','home']},8:{0:['shop'],2:['event','extort']},9:{1:['event','campfire']},13:{1:['event','whitefire']}};
+const ch1Fixed=r=>r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&!r.tutB;
+/* 1~4막 성직자 · 5막부터 성직자 · 단원 · 주교 후보자 */
+const ch1Foe=row=>row<5?'priest':pick(['priest','cultist','cultist','candidate','candidate']);
+/* 다음 막의 전투 칸마다 적과 보상 카드를 미리 정해 둠 — 칸에 표시하고, 들어가면 그대로 나옴 */
+function dmPlan(r){const M=r.map,row=M.row+1;if(!ch1Fixed(r)||row>BOSS_ROW)return null;
+  if(M.plan&&M.plan.row===row&&M.plan.n===M.opts.length)return M.plan.a;const used=[],seen=[];
+  const a=M.opts.map(t=>{if(t!=='battle')return null;
+    let foes;if(tow12(r,row))foes=tower12();else{let k=ch1Foe(row);if(row>=5&&seen.includes(k)&&rnd()<.7){const o=['priest','cultist','candidate'].filter(x=>!seen.includes(x));if(o.length)k=pick(o)}seen.push(k);foes=[makeEnemy(k)]}
+    const rw=shuffle(rwPool()).find(id=>wpnOk(id)&&!used.includes(id)&&!START_DECK.some(d=>d[0]===id))||null;/* 시작 덱 카드는 내걸지 않음 */used.push(rw);return{foes,rw}});
+  M.plan={row,n:M.opts.length,a};return a}
+const dmFoeName=p=>{const g=[];for(const f of p.foes){const x=g.find(y=>y.n===f.name);if(x)x.k++;else g.push({n:f.name,k:1,lv:f.lv})}return g.map(x=>x.k>1?`${x.n} ${x.k}`:x.n).join(' · ')};
 function genOpts(r,row){
   if(row>BOSS_ROW)return[];
   if(row===BOSS_ROW)return['boss'];
@@ -111,6 +124,7 @@ function genOpts(r,row){
   if(r.mode==='human'&&(!r.act||r.act===1)&&row===11)return['rift'];
   if(rapRow(r,row))return['event'];
   if(row===1)return['battle','battle','battle'];
+  if(ch1Fixed(r))return[0,1,2].map(i=>CH1_FIX[row]&&CH1_FIX[row][i]?CH1_FIX[row][i][0]:'battle');
   if(tow12(r,row))return ch1TowerOpts(r,row);
   /* 튜토리얼: 휴식과 상점에 한 번씩 꼭 들름 (건너뛰면 일반 지도) */
   const out=[],shops=(r.map&&r.map.shops)||0;
@@ -128,17 +142,18 @@ function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   if(M.row===4&&rapRow(r,5)&&!(M.opts.length===1&&M.opts[0]==='event'))M.opts=['event'];/* 이전 저장: 4막에 서 있으면 5막을 라피에 칸으로 */
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
-  dmLaneFix(M);discMap(openScreen(''),r);
+  if(!ch1Fixed(r))dmLaneFix(M);else if(M.row<BOSS_ROW&&M.fixV!==1){M.fixV=1;M.opts=genOpts(r,M.row+1)}/* 이전 저장: 갈래를 고정 자리로 */
+  dmPlan(r);save();discMap(openScreen(''),r);
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
 function enterNode(i){
   const r=S.run,M=r.map,t=M.opts[i];if(!t||!dmReach(M).includes(i)||tutLocked('node'))return;
   tutEvent('node');
-  const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
-  M.opts=genOpts(r,row+1);dmLaneFix(M);
+  const row=M.row+1,pl=(dmPlan(r)||[])[i]||null;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
+  M.opts=genOpts(r,row+1);if(!ch1Fixed(r))dmLaneFix(M);
   let at;
-  if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
-  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?'priest':pick(['priest','cultist','cultist']))/* 새 기획서: 1~4막 성직자, 5막부터 단원 */}}
+  if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:pl?pl.foes:tower12(),rw:pl?pl.rw:null}}
+  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:pl?pl.foes[0]:makeEnemy(ch1Foe(row)),rw:pl?pl.rw:null}}
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
   else if(t==='boss')at={kind:'combat',enemy:makeEnemy('bishop')};

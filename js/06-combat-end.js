@@ -18,6 +18,8 @@ function winCombatGo(res){
   const curseBy=(r.act||1)===1&&!r.flags.curseSeen?killed.find(f=>f.key==='priest'&&!f.tut):null;if(curseBy)r.flags.curseSeen=1;
   for(const E of killed){
     r.kills++;if(E.key==='cadet')r.flags.cadetGone=1;
+    /* 제압: 처치 시 갱신도(상대 Lv × 20 + 30)의 1/20 · 도망간 적은 없음 · 킬 카운트(kl)는 오르지 않음 */
+    if(typeof glGain==='function'&&r.mode==='human'&&!r.tutB&&!r.train&&!E.tut){const g=Math.max(1,Math.round(((E.lv||1)*20+30)/20));glGain(g);lines.push(['제압',`갱신도 +${g}`])}
     /* 잡았죠?: 처치·제압 시 갱신도 (상대 Lv × 2 + 3 = 살해 갱신도의 10%) */
     if(pt('killHeal')&&typeof glGain==='function'&&r.mode==='human'&&!r.tutB&&!r.train){const g=(E.lv||1)*2+3;glGain(g);lines.push([PTRAIT.killHeal.n,`갱신도 +${g}`])}
   }
@@ -43,13 +45,18 @@ function winCombatGo(res){
   const chase=fled.length?JSON.parse(JSON.stringify(fled)):null;
   setTimeout(()=>{
     hideCombatUI();
-    if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,cards:(evb||(!killed.length&&fled.length>0))?[]:rewardCards()};save();
+    if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,cards:(evb||(!killed.length&&fled.length>0))?[]:rewardCards(info.rw||null,top)};save();
     {const ck=curseBy?'win':typeof cutAfterWin==='function'?cutAfterWin(r,top):null;if(ck&&typeof cutScene==='function'){save();return cutScene(ck,()=>showReward(gold,lines,loot))}}
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }
-function rewardCards(){
-  const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
+/* 보상 3장: 지도 칸에 적혀 있던 카드 1장 + 나머지. 적어도 2장은 지금 무기로 쓸 수 있는 카드 · 정예는 희귀 1장 */
+const rwPool=()=>Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});
+function rewardCards(first,top){const pool=shuffle(rwPool()),out=[],add=id=>{if(id&&!out.includes(id))out.push(id)};
+  if(first&&CARDS[first])add(first);else if(top&&top.tier==='elite'&&!top.rwNormal)add(pool.find(id=>cardGrade(id)==='rare'&&wpnOk(id)));
+  for(const id of pool){if(out.length>=2)break;if(wpnOk(id))add(id)}
+  for(const id of pool){if(out.length>=3)break;add(id)}
+  return shuffle(out)}
 function showReward(gold,lines,loot){setTimeout(()=>sitTry('1-3'),700);
   S.screen='reward';renderTop();viewFor('map');
   const loots=(Array.isArray(loot)?loot:[loot]).filter(k=>typeof k==='string'&&GEAR[k]);/* V15 저장(카드 보상)은 무시 */

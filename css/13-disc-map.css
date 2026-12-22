@@ -19,10 +19,15 @@
 .dmlegb:hover,.dmlegb[aria-expanded=true]{border-color:var(--t-gold)}
 .dmleg{position:absolute;right:24px;top:58px;width:300px}
 .dmleg .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:15px}
-.dmsel{position:absolute;left:50%;translate:-50% 0;bottom:18px;width:min(860px,calc(100% - 700px));flex-direction:row!important;align-items:center;gap:20px!important;padding:16px 20px 16px 24px!important;border-color:var(--t-gold2)!important}
-.dmsel .dmtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.dmsel .dmtxt b{font-family:'Song Myung',serif;font-size:26px;font-weight:400;color:var(--t-gold)}
-.dmsel .btn-main{flex:none;align-self:center}
 .dmap.port .dmlegb{top:20px;font-size:20px;padding:10px 22px}.dmap.port .dmleg{top:78px;width:420px}.dmap.port .dmleg .legend{font-size:20px}
-.dmap.port .dmsel{width:calc(100% - 48px);bottom:104px;flex-direction:column!important;align-items:stretch;font-size:20px}.dmap.port .dmsel .dmtxt b{font-size:34px}.dmap.port .dmsel small{font-size:17px}
-.dmap.port .dmsel .m2dim{font-size:19px}
+/* 아래 줄: 갈 수 있는 칸마다 적 · 보상 */
+.dmopts{position:absolute;left:50%;translate:-50% 0;bottom:18px;width:min(1040px,calc(100% - 620px));display:flex;justify-content:center;align-items:flex-end;gap:12px}
+.dmopt{flex:1 1 0;max-width:360px;min-width:0;gap:3px!important;padding:12px 16px!important;cursor:pointer}
+.dmopt b{font-family:'Song Myung',serif;font-size:21px;font-weight:400;color:var(--t-text);line-height:1.2}
+.dmopt small{font-size:14px;color:var(--t-dim)}.dmopt p{margin:0;font-size:15px;color:var(--t-gold)}
+.dmopt.t-event p,.dmopt.t-shop p,.dmopt.t-elite p,.dmopt.t-rift p,.dmopt.t-boss p{color:var(--t-dim)}
+.dmopt:hover{border-color:var(--t-gold2)!important}.dmopt.sel{border-color:var(--t-gold)!important}
+.dmopt .btn-main{margin-top:8px;align-self:stretch}
+.dmopt:focus{outline:none}.dmopt:focus-visible{border-color:#fff!important}
+.dmap.port .dmopts{width:calc(100% - 32px);bottom:104px;gap:8px}
+.dmap.port .dmopt{padding:12px!important}.dmap.port .dmopt b{font-size:25px;word-break:keep-all}.dmap.port .dmopt small{font-size:18px}.dmap.port .dmopt p{font-size:19px;word-break:keep-all}

@@ -439,7 +439,7 @@ function gameOver(){
   setTimeout(()=>{hideCombatUI();S.screen='over';renderTop();
     const sc=openScreen('',{dim:true});
     sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div class="psub">세계수 등반</div><div class="ptitle">${title}</div>
-      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.floor} / ${ROWS}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
+      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.floor} / ${ROWS}</b></div><div><span>제압</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
       ${deathBtns()}</div>`;
     deathBind();},REDUCED?100:700);
 }
@@ -447,7 +447,7 @@ function showVictory(gold,lines,loot){
   S.screen='victory';renderTop();
   const r=S.run,sc=openScreen('',{dim:true});lines=lines||[];
   sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 쓰러뜨렸다</div>
-    <div class="lines" style="min-width:min(420px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()} · 보유 ${money(r.gold)}</b></div>`:''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}<div><span>처치</span><b>${r.kills}</b></div><div><span>남은 체력</span><b>${r.hp} / ${r.maxHp}</b></div><div><span>덱</span><b>${r.deck.length}장</b></div></div>
+    <div class="lines" style="min-width:min(420px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()} · 보유 ${money(r.gold)}</b></div>`:''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}<div><span>제압</span><b>${r.kills}</b></div><div><span>남은 체력</span><b>${r.hp} / ${r.maxHp}</b></div><div><span>덱</span><b>${r.deck.length}장</b></div></div>
     <button class="btn-main" id="goT">처음으로</button></div>`;
   $('#goT').onclick=()=>showTitle({menu:true});
 }

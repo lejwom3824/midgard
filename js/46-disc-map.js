@@ -108,8 +108,10 @@ const discMap=(()=>{
     reach.forEach(i=>{const t=opts[i],q=at(nr,opts.length===1?1:i);edges+=`<path class="medge" d="M${prev.x} ${prev.y}L${q.x} ${q.y}"/>`;
       node(q,'avail',t,t==='boss',` data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"`)});
     /* 앞으로 정해진 막 */
+    /* 자리가 고정된 사건 · 상점은 앞으로 갈 막도 보임 */
+    if(ch1Fixed(r))for(const row of Object.keys(CH1_FIX).map(Number)){if(row<=nr||(!inside&&row>GATE_ROW)||(inside&&row<=GATE_ROW))continue;for(const ln of Object.keys(CH1_FIX[row])){const q=at(row,+ln);if(on(q))node(q,'ahead',CH1_FIX[row][ln][0])}}
     for(const[row,t]of[[5,'event'],[10,'elite'],[11,'elite'],[15,'boss']]){if(row<=nr||(row===11&&r.mode!=='human')||(row===5&&!rapRow(r,5)))continue;const q=at(row,1);if(!on(q)||(!inside&&row>GATE_ROW))continue;node(q,'ahead',t,t==='boss')}
-    const fs=port?21:14,pill=(txt,p,onz)=>{const w=txt.length*fs*1.07+18,h=fs+10;labs+=`<g class="dmzone${onz?' on':''}"><rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}"/><text x="${p.x}" y="${p.y+1}">${txt}</text></g>`};
+    const fs=port?21:14,pill=(txt,p0,onz)=>{const w=txt.length*fs*1.07+18,h=fs+10,p={x:clamp(p0.x,w/2+16,W-w/2-16),y:p0.y};labs+=`<g class="dmzone${onz?' on':''}"><rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}"/><text x="${p.x}" y="${p.y+1}">${txt}</text></g>`};
     if(inside){const t=proj({x:0,y:0,z:(FL-1)*FH+15},cam);labs+=`<text class="mrow dmboss" x="${t.x}" y="${t.y}" text-anchor="middle">순수유물주의자 사히테</text>`;pill('바벨탑 내부',port?proj({x:-flR(0)*.72,y:flR(0)+9,z:0},cam):proj({x:-flR(1)-10,y:0,z:FH*1.5},cam),true)}
     else{for(const z of ZONES.slice(1,4)){const d=(z[1]+z[2])/2,off=port?-58:62;pill(z[0],proj({x:HX*d-HY*off,y:HY*d+HX*off},cam),z===zone)}
       pill('0구역 · 교단',proj({x:-HY*(port?-60:66),y:HX*(port?-60:66)},cam),false)}
@@ -119,7 +121,7 @@ const discMap=(()=>{
     sc.innerHTML=`<div class="dmap${port?' port':''}"><canvas class="dmcv"></canvas><svg class="dmov" viewBox="0 0 ${W} ${H}">${edges}${labs}${nodes.map(n=>n[1]).join('')}</svg>
       <button class="dmlegb" id="dmLegB" aria-expanded="false">범례</button>
       <div class="m2box dmleg" id="dmLeg" hidden><div class="legend">${['battle','elite','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div><p class="m2dim">점선 칸 = 갈 수 있는 곳 · 상점 ${M.shops} / ${SHOP_MAX}</p></div>
-      <div class="m2box dmsel" id="dmSel" hidden></div></div>`;
+      <div class="dmopts" id="dmSel"></div></div>`;
     /* 바탕 그리기 — 화면 배율에 맞춰 또렷하게 */
     const cv=$('.dmcv',sc),ov=$('.dmov',sc),ratio=clamp((cv.getBoundingClientRect().width/W||1)*(devicePixelRatio||1),1,2.5);cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio);
     if(M.row===GATE_ROW&&!M.dmIn&&!REDUCED&&!r.tut){/* 교단에 들어설 때 한 번: 바깥 지도에서 탑으로 다가간 뒤 내부로 바뀐다 */
@@ -128,11 +130,14 @@ const discMap=(()=>{
     else if(inside){M.dmIn=1;paintIn(cv,cam,ratio)}
     else{delete M.dmIn;paint(cv,cam,fog,zone,ratio)}
     /* 칸: 한 번 누르면 고르고, 두 번 누르면 그 칸으로 간다 */
-    const bx=$('#dmSel',sc),clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.hidden=true;bx.innerHTML=''};let last={i:-1,t:0};
-    sc.querySelectorAll('.mnode.avail').forEach(el=>{const i=+el.dataset.i,t=opts[i],note=t==='shop'?`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`:NOTE[t]||'';
-      const pickIt=()=>{clear();el.classList.add('sel');bx.hidden=false;bx.innerHTML=`<div class="dmtxt"><small>누른 칸 · ${nr}막</small><b>${NODE[t].n}</b><p class="m2dim">${note}</p></div><button class="btn-main" id="dmGo">오른다</button>`;$('#dmGo',sc).onclick=()=>enterNode(i)};
-      el.addEventListener('click',e=>{e.stopPropagation();const now=performance.now();if(last.i===i&&now-last.t<420)return enterNode(i);last={i,t:now};pickIt()});
-      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.contains('sel')?enterNode(i):pickIt()}})});
+    /* 아래 줄: 갈 수 있는 칸을 왼쪽부터 — 적 · 레벨 · 보상 카드. 칸이나 이 줄을 한 번 누르면 고르고, 두 번 누르면 이동 */
+    const bx=$('#dmSel',sc),plan=dmPlan(r)||[],info=i=>{const t=opts[i],pl=plan[i];return pl?[dmFoeName(pl),'Lv '+pl.foes.map(f=>f.lv).join(' · '),`보상 「${CARDS[pl.rw]?CARDS[pl.rw].name:'카드'}」`]:[NODE[t].n,'',t==='shop'?`들른 상점 ${M.shops} / ${SHOP_MAX}`:NOTE[t]||'']};
+    bx.innerHTML=(opts.length?reach:[]).map(i=>{const[a,b,c]=info(i);return`<div class="m2box dmopt t-${opts[i]}" data-o="${i}" role="button" tabindex="0"><b>${a}</b>${b?`<small>${b}</small>`:''}<p>${c}</p><button class="btn-main" data-go="${i}" hidden>오른다</button></div>`}).join('');
+    const clear=()=>{sc.querySelectorAll('.mnode.sel,.dmopt.sel').forEach(x=>x.classList.remove('sel'));bx.querySelectorAll('[data-go]').forEach(b=>b.hidden=true)};let last={i:-1,t:0};
+    const pickIt=i=>{clear();const n=sc.querySelector(`.mnode.avail[data-i="${i}"]`),o=bx.querySelector(`[data-o="${i}"]`);if(n)n.classList.add('sel');if(o){o.classList.add('sel');o.querySelector('[data-go]').hidden=false}},
+      hit=(el,i)=>{el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-go]'))return enterNode(i);const now=performance.now();if(last.i===i&&now-last.t<420)return enterNode(i);last={i,t:now};pickIt(i)});
+        el.addEventListener('keydown',e=>{if(e.target!==el)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.contains('sel')?enterNode(i):pickIt(i)}})};
+    sc.querySelectorAll('.mnode.avail').forEach(el=>hit(el,+el.dataset.i));bx.querySelectorAll('[data-o]').forEach(el=>hit(el,+el.dataset.o));
     ov.addEventListener('click',clear);
     const lb=$('#dmLegB',sc),lg=$('#dmLeg',sc);lb.onclick=()=>{lg.hidden=!lg.hidden;lb.setAttribute('aria-expanded',String(!lg.hidden))}};
 })();

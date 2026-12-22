@@ -105,14 +105,14 @@ rewardCards=(f=>function(){const ids=f();return legendize(ids,x=>cardPrice(x)!=n
 shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=shopMul(),ids=legendize(o.cards.map(c=>c.id),x=>cardPrice(x)!=null);o.cards=ids.map(id=>({id,price:Math.round(cardPrice(id)*m)}));return o})(shopStock);
 
 /* ---------- 갱신도(GL)와 레벨 ---------- */
-/* 카드마다 최대 5회, 1회 갱신도는 두 배 (일반 2 · 희귀 5 · 고급 10 · 영웅 20 · 고유와 얻은 궁극기 50) */
-const GL_GRADE={start:2,common:2,rare:5,adv:10,hero:20,ult:50,legend:50};
+/* 카드마다 최대 5회, 1회 갱신도: 일반 40 · 고급 80 · 희귀 120 · 영웅 160 · 고유와 얻은 궁극기 200 */
+const GL_GRADE={start:40,common:40,adv:80,rare:120,hero:160,ult:200,legend:200};
 /* 합성 카드: 최대 2회, 1회 200, 2회 완성 보너스 480 (합계 880) */
 const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
 function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
   r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=fu?2:5;if(n>=cap)return;r.glUse[id]=n+1;
   /* 숙련도 카드: 1회 80, 5회 완성 보너스 480 */
-  let g=d.rar==='mastery'?(fu?200:80)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||2);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
+  let g=d.rar==='mastery'?(fu?200:80)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||40)/Math.max(1,r.kl||1);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
 function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
@@ -128,7 +128,7 @@ gainExp=function(){};
 const MID_CARD={
   e_rend:[2,[40,120]],e_curse:[2,[50,60],[5,5]],gap:[1,[20,70]],smash:[2,[110,160]],c_est:[1,[20,30]],hook:[1,[40,60]],e_charge:[2,[80,130]],e_rush:[3,[220,350]],e_strike:[1,[60,80]],
   e_bash:[2,[120,210]],mimic:[2,[130,190]],e_crush:[2,[70,120]],e_shatter:[2,[100,150]],
-  guard:[1,null,[40,50]],prayer:[1,null,[25,35]],duck:[1,null,[10,20]],c_stance:[1,null,[40,40]],shield:[2,null,[100,130]],sw_guard:[2,null,[50,100]],
+  guard:[1,null,[60,75]],prayer:[1,null,[40,55]],duck:[1,null,[25,40]],c_stance:[1,null,[55,55]],shield:[1,null,[100,130]],sw_guard:[2,null,[90,160]],
   slash:[1,[50,60]],ms_slash:[1,[60,70]],stab:[0,[25,35]],double:[1,[25,35]],parry:[1,[45,60]],skew:[2,[130,170]],f_pi:[3,[120,300]],
   sp_butt:[0,[30,45],[15,25]],sp_counter:[1,[100,140]],
   h_break:[1,[40,70]],h_hit:[1,[45,85]],h_shield:[1,[45,60]],h_pierce:[2,[110,160]],h_double:[2,[120,170]],h_strike:[2,[150,200]],h_sweep:[2,[80,130]],h_sound:[2,[100,140]],
@@ -178,6 +178,20 @@ const MID_CARD={
   if(typeof NORD_IDS!=='undefined'){NORD_IDS.add('n_check');NORD_IDS.add('n_twin')}
   if(typeof PRIEST3_DECK!=='undefined'){for(const k of Object.keys(PRIEST3_DECK))delete PRIEST3_DECK[k];Object.assign(PRIEST3_DECK,{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1})}
 })();
+/* ---------- 방어 숙련도 = 진화 ----------
+   방어 카드는 전부, 카드마다 따로 5회 쓰면 진화 · 최대 2번. 진화마다 방어 위력이 EVO 만큼 오름. 같은 이름 카드는 함께 진화, 적은 진화하지 않음 */
+const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이']};
+const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.tutB&&!r.train?r:null}catch(e){return null}};
+const evoStep=id=>{const r=evoRun();return r&&r.evo?Math.min(EVO_MAX,Math.floor((r.evo[id]||0)/EVO_N)):0};
+(function evoCards(){for(const id of Object.keys(EVO)){const d=CARDS[id];if(!d)continue;const base=d.d,t0=String(d.text||'');
+  Object.defineProperty(d,'d',{configurable:true,enumerable:true,get(){const k=evoStep(id)*EVO[id];return k?base.map(x=>x.t==='def'?{...x,a:x.a+k,b:x.b+k}:x):base}});
+  Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){const k=evoStep(id)*EVO[id],r=evoRun(),n=r?(r.evo&&r.evo[id])||0:0;
+    return(k?t0.replace(/방어 위력 (\d+)(?:~(\d+))?/,(m,a,b)=>'방어 위력 '+(+a+k)+(b?'~'+(+b+k):'')):t0)+(r&&evoStep(id)<EVO_MAX?`\n진화 ${n%EVO_N}/${EVO_N}`:'')}});
+  if(EVO_NAME[id])Object.defineProperty(d,'name',{configurable:true,enumerable:true,get(){return EVO_NAME[id][evoStep(id)]}})}})();
+function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id);if(s0>=EVO_MAX)return;const n0=CARDS[id].name;r.evo=r.evo||{};r.evo[id]=(r.evo[id]||0)+1;
+  if(evoStep(id)>s0){const x=CARDS[id].d.find(q=>q.t==='def'),n1=CARDS[id].name;toast('진화',`${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 +${EVO[id]}`);clog(`진화: ${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 ${x.a}${x.b!==x.a?'~'+x.b:''}`,'h')}
+  save()}
+
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
 (function cardShowStr(){
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
@@ -194,12 +208,13 @@ const MID_CARD={
   Object.assign(ACT,{
     '강타':{k:'atk',d:[A(60,80)],cost:1},
     '기습':{k:'atk',d:[A(20,70)],cost:1,vuln:1},
-    '몸 낮추기':{k:'def',d:[D(10,20)],cost:1,desc:'회피 10',fx:async()=>{const E=S.C.E;E.evaB=(E.evaB||0)+10;clog(`${E.name}: 회피 +10`,'e')}},
-    '검 들어 막기':{k:'def',d:[D(50,100)],cost:2},
+    '몸 낮추기':{k:'def',d:[D(25,40)],cost:1,desc:'회피 10',fx:async()=>{const E=S.C.E;E.evaB=(E.evaB||0)+10;clog(`${E.name}: 회피 +10`,'e')}},
+    '검 들어 막기':{k:'def',d:[D(90,160)],cost:2},
     '약점 확인':{k:'atk',d:[A(25,45)],cost:1,neg:1,desc:'적중 시 드러남',fx:async hit=>{if(!hit)return;const C=S.C,m=C.mk;if(m.lv<=0){m.lv=1;m.setT=C.turn}m.expT=C.turn;m.hitT=C.turn;fxAt('player','드러남','info');clog('약점 확인: 드러남','e')}},
     '양손베기':{k:'atk',d:[A(40,60),A(40,60)],cost:2,neg:1,desc:'2번 공격, 둘 다 적중하면 표식 +1',fx:async()=>{const C=S.C,E=C.E,m=C.mk;if((E.hitN||0)<2)return;if(m.lv<=0){m.lv=1;m.setT=C.turn}else m.lv=Math.min(5,m.lv+1);fxAt('player',`표식${ROMAN[m.lv]}`,'info');clog(`양손베기: 표식 +1 → 표식${ROMAN[m.lv]}`,'e')}},
   });
   for(const k of ['말뿐인 저주','무리한 돌격','뜯어지는 강타'])if(ACT[k])ACT[k].cost=2;
+  if(ACT['명령 이행-방패 세우기'])ACT['명령 이행-방패 세우기'].cost=1;
   const same={'막기':'guard','말뿐인 저주':'e_curse','어설픈 베기':'slash','무리한 돌격':'e_charge','약점 노리기':'n_weak','내려찍기':'smash',
     '명령 이행-베기':'ms_slash','명령 이행-내려찍기':'smash','명령 이행-처단':'u_purge','명령 이행-방패 세우기':'shield','명령 이행-빈틈 노리기':'gap',
     '행동-약점 찢기':'n_tear','행동-표식 강제 부여':'n_force','행동-파쇄':'e_shatter','행동-처형 집행':'u_exec','꿰기':'skew','자루 치기':'sp_butt',

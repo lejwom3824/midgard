@@ -42,7 +42,7 @@ function startCombat(E0){try{ultReset()}catch(e){}
     evaMod:(r.next&&r.next.eva)||0,costMod:(r.next&&r.next.cost)||0,cost1:(r.next&&r.next.cost1)||0};
   if(C.E.tut){C.E.intent=null}
   for(const f of C.foes){if(f.apMax==null){f.apMax=f.boss?10:f.tier==='elite'?6:5}f.ap=f.apMax;f.early=false}
-  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}
+  C.atInfo={rw:(r.at&&r.at.rw)||null,rush:r.at&&r.at.rush!=null?r.at.rush:null,node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}
   C.eqUsed={};C.wsUse={};
   S.C=C;S.screen='combat';viewFor('combat');
   

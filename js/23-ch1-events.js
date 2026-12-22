@@ -49,6 +49,8 @@ function ch1TowerOpts(r,row){const M=r.map||{};if(M.ev12==null)M.ev12=ri(12,14);
 function ch1SpRow(r){const M=r.map||{};if(M.evSp===5&&(M.row||0)<5&&rapRow(r,5))M.evSp=null;/* 5막은 라피에 */if(M.evSp==null){const L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&!rapRow(r,i)&&i>(M.row||0))L.push(i);M.evSp=L.length?pick(L):0}return M.evSp}
 const spLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('spear'));
 function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];let k=null;
+  /* 자리가 고정된 사건 */
+  if(ch1Fixed(r)){const p=r.map.path[r.map.path.length-1],f=CH1_FIX[row]&&CH1_FIX[row][p?p.i:-1],id=f&&f[1];if(id&&EV1[id]){if(id==='campfire'||!r.flags.ev1Used.includes(id)){if(id!=='campfire')r.flags.ev1Used.push(id);return{kind:'ev1',ev:id,node:'start',shown:1,hist:[]}}return{kind:'ev1',ev:'campfire',node:'start',shown:1,hist:[]}}}
   if(row===ch1SpRow(r)&&spLeft(r))k='spear';else if(row===ch1HomeRow(r)&&homeLeft(r))k='home';else
   if(row>=12&&row<=14)k='whitefire';else{const L=ch1EvLeft(r).filter(x=>x!=='extort'||row>=5);/* 단원이 나오는 사건은 5막부터 */if(row>=4&&(!L.length||rnd()<12/27))k='campfire';/* 모닥불: 4막부터 사건으로, 여러 번 나올 수 있음 */else if(L.length)k=pick(L)}
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
@@ -68,11 +70,12 @@ const EV1_ICON={talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z
    세로 화면에서는 선택지가 글 아래로 내려감 */
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
   at.hist=at.hist||[];at.fxd=at.fxd||[];
-  if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}
+  /* 결과는 글을 다 읽은 뒤에 적용 (선택지가 뜨기 전) */
+  const useFx=()=>{if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}};
   S.screen='event';renderTop();viewFor('map');
   const sc=openScreen('',{dim:true}),total=N.L.length,STEP=.42;let tmr=0;
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
-  const draw=anim=>{clearTimeout(tmr);const from=anim?0:total;let prev=null;
+  const draw=anim=>{clearTimeout(tmr);if(!anim)useFx();const from=anim?0:total;let prev=null;
     const lines=N.L.map((l,i)=>{const w=l[0]==='s'?(l[2]||''):'',name=w&&w!==prev?`<b class="ev1-who">${w}</b>`:'';prev=l[0]==='s'?w:null;
       return`<p class="ev1-l l-${l[0]}${anim&&i===0?' new':''}"${anim&&i>0?' hidden':''}>${name}${fill(l[1])}</p>`}).join('');
     const wait=0;

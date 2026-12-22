@@ -278,3 +278,9 @@
 .trn .trctl button{width:30px;height:26px;border-radius:6px;border:1px solid #3a414a;background:#1b2027;color:var(--bone);font-size:15px;cursor:pointer}
 .trn .trctl b{min-width:20px;text-align:center;color:#7d8690;font-size:14px}.trn .trcell.in .trctl b{color:var(--brass-hi)}
 .trn .trtop .cfilt{margin:0;justify-content:flex-start}.trn .trfoes>.trf:first-child{grid-column:1/-1}
+
+/* 상황 튜토리얼: 그 자리를 짚음 */
+#sitpt{position:fixed;inset:0;z-index:9999;cursor:pointer;overflow:hidden}
+#sitpt .sp-hole{position:absolute;border:2px solid #e4c48e;border-radius:12px;box-shadow:0 0 0 200vmax #05070acc}
+#sitpt .sp-tip{position:absolute;max-width:min(420px,calc(100vw - 24px));padding:14px 18px;border:1px solid #8b7449;border-radius:12px;background:#101215;color:#e7e0d2;outline:none}
+#sitpt small{color:#e4c48e;font-size:13px}#sitpt p{margin:4px 0 6px;font-size:17px;line-height:1.5;word-break:keep-all}#sitpt em{font-style:normal;font-size:13px;color:#9a948a}

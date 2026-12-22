@@ -418,3 +418,9 @@
 @keyframes pkGlow{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(3.2)}}
 @media (prefers-reduced-motion:reduce){.evpack{animation:none}}
 @media (max-width:640px){.evchk-c{zoom:.6}.evpack{zoom:.7}}
+/* 세로 화면 위쪽 줄: 장 이름과 체력 막대를 빼 겹치지 않게 */
+#stage.port #topbar .tb-ch b,#stage.port #topbar .tb-hpbar{display:none}
+#stage.port #topbar .tb-chip,#stage.port #topbar #menuBtn{font-size:20px;padding:0 11px;height:36px;flex:none}
+#stage.port #topbar .tb-r{gap:7px}
+/* 수치가 없는 카드(지원)의 앞면 글 */
+.ctext:not(.hasv) .cfx{font-size:.8em;line-height:1.25}

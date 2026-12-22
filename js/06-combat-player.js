@@ -227,6 +227,7 @@ async function playCardRaw(uid,o={}){
   if(!C.over){renderCombat();if(r.hp<=0)gameOver()}
   {const T=C.E;if(U&&c.id!=='n_weak'&&T&&alive(T)&&T.pwkT===C.turn&&T.pwkN>0&&pExpo(T)&&!C.over&&r.hp>0){T.pwkN--;clog(`약점 노리기: 추가타 (남은 ${T.pwkN}회)`);await pStrike(A(12,20),{atk:pAtk(),label:'약점 노리기 추가타'})}}
   if(U&&typeof glUse==='function')glUse(c.id);
+  if(U&&typeof evoUse==='function')evoUse(c.id);
   if(U&&!C.over&&!C.dead&&r.hp>0){const mc=msCls({...d,id:c.id});if(mc)await masteryUse(mc,c.id)}
   /* 검도-변화: 같은 카드가 패에 있으면 행동 포인트 없이 재사용, 재사용 코스트·드로우는 최대 2 */
   if(c.id==='ms_kendo2'&&!o.reuse){for(let n=1;;n++){if(C.over||C.dead||r.hp<=0)break;const dup=C.hand.find(x=>x.id==='ms_kendo2');if(!dup)break;dup.free=true;if(canPlay(dup)){dup.free=false;break}clog('발도술 재사용','h');await playCardRaw(dup.uid,{noTick:true,reuse:n})}}
@@ -237,7 +238,7 @@ async function playCardRaw(uid,o={}){
   if(U&&!C.over&&!C.dead&&r.hp>0&&C.E&&C.E.pendPhase&&C.phase==='player'){S.busy=false;await endTurn()}/* 순수유물주의자: 체력 0이면 즉시 턴 종료 후 회복 */
 }
 /* 숙련도: 레벨 1일 때만, 검 계열 사용 횟수를 합쳐서 셈 — 단계마다 별도의 공방렙 +1, 체력 값 +1% (히든 보너스, 알림 없음) */
-const MS_STEP=[5,10,15,20,25];/* 5 · 10 · 15 · 20회에 자세, 25회에 합성 */
+const MS_STEP=[5,20,35,50,65];/* 첫 자세 5회, 그 뒤 15회마다 · 5 · 20 · 35 · 50회에 자세, 65회에 합성 */
 const STANCE=[{id:'ms_kendo2',k:'발도술',q:'목덜미를 세워 턱을 아래로 당겨 검을 뽑아낸다'},{id:'ms_kendo',k:'검도',q:'검을 비스듬히 하여 몸을 보호하게 검을 잡는다'},{id:'ms_flash',k:'일섬',q:'자세를 당장이라도 뛰쳐나갈수있게 다리에 힘을 준상태로 검을 역수로 쥔다'},{id:'ms_split',k:'갈라내기',q:'팔을 강하게 핀상태로 손잡이가 으스러질정도로 검을 강하게 잡는다'}];
 /* V2.43.97.32 숙련도는 무기 종류(검·창·둔기)마다 따로 쌓이고 같은 종류의 다른 무기로 바꿔도 이어짐 · 합성은 한 번 열리면 무기를 바꿔도 열려 있음 */
 const SP_STANCE=[{id:'sp_push',k:'밀어내기',q:''},{id:'sp_first',k:'선제격',q:''},{id:'sp_focus',k:'일점집중',q:''},{id:'sp_swirl',k:'휘감기',q:''}];
@@ -246,7 +247,7 @@ const MS_CLS={'검':{key:'ms',st:()=>STANCE,fz:'갈라내기×3은 해체 검식
   '창':{key:'msP',st:()=>SP_STANCE,fz:'밀어내기×3은 권역 선포, 선제격×3은 삼격, 일점집중×3은 필중의 집념, 휘감기×3은 사분활 파도'},
   '둔기':{key:'msH',st:()=>HM_STANCE,fz:'회전 견제×3은 진회전, 들어 올리기×3은 대강타, 던져 찍기×3은 관성 연타, 내려부수기×3은 천근추'}};
 const msOf=(r,cls='검')=>{const k=MS_CLS[cls].key;return r[k]||(r[k]={uses:0,step:0,got:[],stance:null})};
-const msCls=d=>{const w=S.run&&WCLS[S.run.weapon];if(!w)return null;if(w==='검'&&d.sword)return'검';if(w==='창'&&(d.spear||(CARD_WPN[d.id]||[]).includes('창')))return'창';if(w==='둔기'&&d.hammer)return'둔기';return null};
+const msCls=d=>{const w=S.run&&WCLS[S.run.weapon];if(!w)return null;if(w==='검'&&(d.sword||(CARD_WPN[d.id]||d.wpn||[]).includes('검')))return'검';if(w==='창'&&(d.spear||(CARD_WPN[d.id]||d.wpn||[]).includes('창')))return'창';if(w==='둔기'&&d.hammer)return'둔기';return null};
 async function masteryUse(cls,id){const r=S.run;if(!cls||r.mode!=='human')return;if(r.tutB||r.train)return;const m=msOf(r,cls);m.uses+=1;
   while(m.step<5&&m.uses>=MS_STEP[m.step]){m.step++;save();
     if(m.step<=4){await sitTry('1-7');await stanceWindow(m.step,cls)}else{const first=!fusionOpen0();r.fuseOpen=1;save();if(first)await sitTry('1-8');await fuseOpenWindow(cls)}if(S.C&&!S.C.over)renderCombat()}}
@@ -257,7 +258,7 @@ function swapStance(id,cls='검'){const r=S.run,m=msOf(r,cls),C=S.C;
 function stanceWindow(step,cls='검'){const r=S.run,m=msOf(r,cls),box=$('#modal'),L=MS_CLS[cls].st();return new Promise(res=>{box.hidden=false;S.modalLock=true;$('#tut').hidden=true;
   const tag=o=>m.stance===o.id?'사용 중':m.got.includes(o.id)?'이전에 선택함':'';
   const done=()=>{S.modalLock=false;closeModal();tutEvent('stance');res()};
-  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${cls} 숙련도 ${step}단계</div><div class="ptitle">뭔가 새로운 자세가 떠올랐다...</div>${step===1?`<div class="psub">${cls} 카드를 5회 쓸 때마다 한 단계씩 오릅니다. 다섯째 단계(25회)에는 합성이 열립니다. 단계가 오르면 네 자세 중 하나를 고릅니다. 고른 자세의 카드 3장이 덱에 새로 들어오고, 쓰던 카드는 그대로 남습니다. 한 번 고른 자세는 다시 고를 수 없습니다. 숙련도 카드는 주황색으로 빛납니다.</div>`:''}</div>
+  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">${cls} 숙련도 ${step}단계</div><div class="ptitle">뭔가 새로운 자세가 떠올랐다...</div>${step===1?`<div class="psub">${cls} 카드를 5 · 20 · 35 · 50회 쓰면 한 단계씩 오릅니다. 다섯째 단계(65회)에는 합성이 열립니다. 단계가 오르면 네 자세 중 하나를 고릅니다. 고른 자세의 카드 3장이 덱에 새로 들어오고, 쓰던 카드는 그대로 남습니다. 한 번 고른 자세는 다시 고를 수 없습니다. 숙련도 카드는 주황색으로 빛납니다.</div>`:''}</div>
     <div class="st-cross">${L.map(o=>{const t=tag(o),c=CARDS[o.id];return`<button class="st-opt" data-st="${o.id}" ${t?'disabled':''}><b>${o.k}</b>${o.q?`<span class="st-q">${o.q}</span>`:''}<span class="st-c">불씨 ${c.cost} · ${c.text.replace(/\n/g,', ')}</span>${t?`<em>${t}</em>`:''}</button>`}).join('')}<div class="st-hub">${step}단계</div></div></div>`;
   box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{swapStance(b.dataset.st,cls);done()})})}
 function fuseOpenWindow(cls='검',id){const box=$('#modal');return new Promise(res=>{box.hidden=false;S.modalLock=true;

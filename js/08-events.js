@@ -74,7 +74,7 @@ function eventDeath(text){
   const r=S.run;deathSave();S.screen='over';renderTop();
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div class="psub">세계수 등반</div><div class="ptitle">쓰러졌다</div><div class="ptext">${text}</div>
-    <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.floor} / ${ROWS}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
+    <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.floor} / ${ROWS}</b></div><div><span>제압</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
     ${deathBtns()}</div>`;
   deathBind();
 }
