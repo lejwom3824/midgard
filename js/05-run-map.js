@@ -96,6 +96,8 @@ const ROWS=15,ELITE_ROWS=[10],BOSS_ROW=15,SHOP_MAX=3;/* 새 기획서: 10막 이
 const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
 const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
+/* 5막 라피에: 사건 칸 하나 (대화만, 전투 없음) */
+const rapRow=(r,row)=>row===5&&r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&!r.tutB&&typeof filmHas==='function'&&filmHas('rapie');
 /* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
 const PRIEST3_DECK={'막기':3,'내려찍기':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
@@ -107,6 +109,7 @@ function genOpts(r,row){
   if(ELITE_ROWS.includes(row))return['elite'];
   if(fixRow(r,row))return[fixRow(r,row)];
   if(r.mode==='human'&&(!r.act||r.act===1)&&row===11)return['rift'];
+  if(rapRow(r,row))return['event'];
   if(row===1)return['battle','battle','battle'];
   if(tow12(r,row))return ch1TowerOpts(r,row);
   /* 튜토리얼: 휴식과 상점에 한 번씩 꼭 들름 (건너뛰면 일반 지도) */
@@ -123,6 +126,7 @@ function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.
 function showMap(){setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
+  if(M.row===4&&rapRow(r,5)&&!(M.opts.length===1&&M.opts[0]==='event'))M.opts=['event'];/* 이전 저장: 4막에 서 있으면 5막을 라피에 칸으로 */
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
   dmLaneFix(M);discMap(openScreen(''),r);
 }
@@ -141,6 +145,7 @@ function enterNode(i){
   else if(t==='rest')at={kind:'ev1',ev:'campfire',node:'start',shown:1,hist:[]};/* 휴식 = 모닥불 사건 */
   else if(t==='shop'){r.shop=null;at=r.tut?{kind:'shop'}:{kind:'shopAsk'}}
   /* 특수무기 사건은 1%, 나머지 일반 사건 99% */
+  else if(t==='event'&&rapRow(r,row))at={kind:'rapie'};
   else if((!r.act||r.act===1)&&r.mode==='human')at=ch1EvAt(r,row);
   else at={kind:'event',ev:pickEvent()};
   r.at=at;if(at.kind==='shop')genShop();
@@ -170,6 +175,7 @@ function resumeAt(){
   if(at.kind==='mjol'||at.kind==='laev'){r.at=null;save();return showMap()}/* 예전 저장 — 삭제된 사건 */
   if(at.kind==='rest')return showRest();
   if(at.kind==='shop')return showShop();
+  if(at.kind==='rapie')return typeof showRapie==='function'?showRapie():(r.at=null,save(),showMap());
   if(at.kind==='ev1')return showEv1(at);
   if(at.kind==='event')return showEventKey(at.ev);
   if(at.kind==='reward')return showReward(at.gold,at.lines,at.loot);

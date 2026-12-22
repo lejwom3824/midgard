@@ -115,6 +115,8 @@ async function bossPhaseCut(){
   const C=S.C,E=C.E,p=E.pendPhase;E.pendPhase=0;if(!p||C.over)return;
   if(E.key==='clerk'){E.phase=2;E.idx=0;E.block=0;await wait(400);E.hp=E.maxHp;fxAt('enemy',`+${E.maxHp}`,'heal');toast('페이즈 2','기입관이 서류를 새로 편다');clog('페이즈 2 — 체력 전부 회복','e');chooseIntent();renderCombat();await wait(300);return}
   if(p===2){
+    /* 단죄 장면 — 한 판에 한 번 */
+    {const r=S.run;if(E.key==='bishop'&&typeof cutCh1==='function'&&cutCh1(r)&&typeof filmHas==='function'&&filmHas('phase')&&!(r.flags=r.flags||{}).cutPhase){r.flags.cutPhase=1;await new Promise(res=>cutScene('phase',res));if(!S.C||S.C!==C||C.over)return}}
     E.phase=2;E.idx=0;foeRedeal(E);E.apMax=3;E.ap=3;E.cMax=3;E.c=3;
     summonKnights();await wait(600);
     E.hp=E.maxHp;fxAt('enemy',`+${E.maxHp}`,'heal');toast('페이즈 2 · 단죄','순수유물주의자가 에인헤랴르를 지휘한다');clog('페이즈 2 · 단죄 — 체력 전부 회복, 에인헤랴르 2명 소환','e');

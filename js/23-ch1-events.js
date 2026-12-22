@@ -38,7 +38,7 @@ EV1.home={title:'돌아간 고향',scene:'ash',nodes:{
   rest:{L:[['p','앉아서 핀터와 많은 이야기를 나누었다.'],['s','"네가 나간지 2년 만에 많은 일이 있었어"','핀터'],['s','"수녀주교님은 음... 은퇴하셨어"','핀터'],['s','"그렇구나 너는 주교님 따라서 수녀..? 주교가 된거야?"','주인공'],['s','"응 내가 요즘엔 아이들을 관리하고있.. 관리라기보단 보듬고 있지"','핀터'],['s','"요즘 피로 때문에 말이 헛 나왔네 미안 편히 쉬다가 편할 때 가 너는 언제나 환영이니깐"','핀터'],['p','찜찜하지만 푹 쉰거 같다.'],['y','최대 체력의 35% 회복']],
     fx(r){r.hp=Math.min(r.maxHp,r.hp+Math.round(r.maxHp*.35))},end:1},
   pass:{L:[['y','아무 일도 일어나지 않았다']],end:1}}};
-function ch1HomeRow(r){const M=r.map||{};if(M.evHome==null){const sp=ch1SpRow(r),L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i!==sp&&i>(M.row||0))L.push(i);M.evHome=L.length?pick(L):0}return M.evHome}
+function ch1HomeRow(r){const M=r.map||{};if(M.evHome===5&&(M.row||0)<5&&rapRow(r,5))M.evHome=null;/* 5막은 라피에 */if(M.evHome==null){const sp=ch1SpRow(r),L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i!==sp&&!rapRow(r,i)&&i>(M.row||0))L.push(i);M.evHome=L.length?pick(L):0}return M.evHome}
 const homeLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('home'));
 /* 1~11막 사건 칸에서 나오는 사건 (한 판에 한 번씩) · 백색불의 기사는 12~14막 중 한 막에 한 번만 */
 const EV1_POOL=['burnnight','extort'];
@@ -46,7 +46,7 @@ function ch1EvLeft(r){const u=(r.flags&&r.flags.ev1Used)||[];return EV1_POOL.fil
 function ch1TowerOpts(r,row){const M=r.map||{};if(M.ev12==null)M.ev12=ri(12,14);const out=['battle','battle','battle'];
   if(row===M.ev12&&!((r.flags&&r.flags.ev1Used)||[]).includes('whitefire'))out[ri(0,2)]='event';return out}
 /* V2.43.97.32 창 사건: 1장 1~9막 중 무작위 한 막의 갈래 하나가 사건 */
-function ch1SpRow(r){const M=r.map||{};if(M.evSp==null){const L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i>(M.row||0))L.push(i);M.evSp=L.length?pick(L):0}return M.evSp}
+function ch1SpRow(r){const M=r.map||{};if(M.evSp===5&&(M.row||0)<5&&rapRow(r,5))M.evSp=null;/* 5막은 라피에 */if(M.evSp==null){const L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&!rapRow(r,i)&&i>(M.row||0))L.push(i);M.evSp=L.length?pick(L):0}return M.evSp}
 const spLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('spear'));
 function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];let k=null;
   if(row===ch1SpRow(r)&&spLeft(r))k='spear';else if(row===ch1HomeRow(r)&&homeLeft(r))k='home';else

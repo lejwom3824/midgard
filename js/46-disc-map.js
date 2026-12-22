@@ -108,7 +108,7 @@ const discMap=(()=>{
     reach.forEach(i=>{const t=opts[i],q=at(nr,opts.length===1?1:i);edges+=`<path class="medge" d="M${prev.x} ${prev.y}L${q.x} ${q.y}"/>`;
       node(q,'avail',t,t==='boss',` data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"`)});
     /* 앞으로 정해진 막 */
-    for(const[row,t]of[[10,'elite'],[11,'elite'],[15,'boss']]){if(row<=nr||(row===11&&r.mode!=='human'))continue;const q=at(row,1);if(!on(q)||(!inside&&row>GATE_ROW))continue;node(q,'ahead',t,t==='boss')}
+    for(const[row,t]of[[5,'event'],[10,'elite'],[11,'elite'],[15,'boss']]){if(row<=nr||(row===11&&r.mode!=='human')||(row===5&&!rapRow(r,5)))continue;const q=at(row,1);if(!on(q)||(!inside&&row>GATE_ROW))continue;node(q,'ahead',t,t==='boss')}
     const fs=port?21:14,pill=(txt,p,onz)=>{const w=txt.length*fs*1.07+18,h=fs+10;labs+=`<g class="dmzone${onz?' on':''}"><rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}"/><text x="${p.x}" y="${p.y+1}">${txt}</text></g>`};
     if(inside){const t=proj({x:0,y:0,z:(FL-1)*FH+15},cam);labs+=`<text class="mrow dmboss" x="${t.x}" y="${t.y}" text-anchor="middle">순수유물주의자 사히테</text>`;pill('바벨탑 내부',port?proj({x:-flR(0)*.72,y:flR(0)+9,z:0},cam):proj({x:-flR(1)-10,y:0,z:FH*1.5},cam),true)}
     else{for(const z of ZONES.slice(1,4)){const d=(z[1]+z[2])/2,off=port?-58:62;pill(z[0],proj({x:HX*d-HY*off,y:HY*d+HX*off},cam),z===zone)}

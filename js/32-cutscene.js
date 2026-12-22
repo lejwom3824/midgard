@@ -80,7 +80,8 @@ const SC_MONO_ROWS=[];
 const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아!"'};
 /* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
 function cutBeep(kind){try{sfx('cut:'+kind)}catch(e){}}
-function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.remove();if(!sc){if(done)done();return}
+function cutScene(key,done){if(typeof filmHas==='function'&&filmHas(key))return filmScene(key,done);/* 도형 애니메이션이 있는 장면 (47-film-cut.js) */
+  const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.remove();if(!sc){if(done)done();return}
   L=document.createElement('div');L.id='cutlayer';L.className='cut'+(sc.lb?' lb':'');
   L.innerHTML='<div class="cut-art"></div><div class="cut-st"></div><div class="cut-shade"></div><div class="cut-mono"></div><div class="cut-bar t"></div><div class="cut-bar b"></div><div class="cut-sub" hidden><div class="cut-who"></div><div class="cut-line"></div></div><div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';
   stage.appendChild(L);requestAnimationFrame(()=>L.classList.add('on'));

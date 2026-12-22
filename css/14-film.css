@@ -1,0 +1,11 @@
+/* 1장 컷신 — 도형 애니메이션 (js/47-film-cut.js). 그림에 위아래 띠가 들어 있어 컷신 띠는 쓰지 않는다 */
+.cut-film{position:absolute;left:0;right:0;top:50%;translate:0 -50%;aspect-ratio:16/9;pointer-events:none}
+#cutlayer.film .cut-shade{height:34%}
+#cutlayer.film .cut-sub{bottom:12%}
+.cut-line.mono{font-style:italic;color:#d8d1c5}
+.port .cut-film{top:40%}
+.port #cutlayer.film .cut-shade{display:none}
+.port #cutlayer.film .cut-sub{bottom:auto;top:59%}
+/* 선택지는 가운데 인물을 가리지 않게 오른쪽에 (세로 화면은 그림 아래) */
+#cutlayer.film .cut-over:has([data-ch]){place-items:center end;padding-right:9%}
+.port #cutlayer.film .cut-over:has([data-ch]){place-items:end center;padding:0 0 16%}
