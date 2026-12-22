@@ -424,3 +424,6 @@
 #stage.port #topbar .tb-r{gap:7px}
 /* 수치가 없는 카드(지원)의 앞면 글 */
 .ctext:not(.hasv) .cfx{font-size:.8em;line-height:1.25}
+/* 들려오는 이야기 */
+.cuthear{position:absolute;z-index:30;transform:translate(-50%,-50%);max-width:46%;pointer-events:none;text-align:center;word-break:keep-all;font-size:30px;line-height:1.35;color:#e8e2d4;text-shadow:0 0 14px #000,0 0 4px #000;filter:blur(var(--b));opacity:0;animation:cuthear 5s ease-in-out forwards}
+@keyframes cuthear{0%{opacity:0}22%{opacity:.85}68%{opacity:.8}100%{opacity:0}}

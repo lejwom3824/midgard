@@ -95,8 +95,6 @@
 .cut-over{position:absolute;inset:0;display:grid;place-items:center;background:#000a;cursor:default;zoom:var(--uiz,1)}
 .cut-ask{align-items:center;text-align:center;min-width:380px}.cut-askb{display:flex;gap:12px;justify-content:center}.cut-askb button{min-width:120px}
 .cut-logbox{width:min(760px,86%);max-height:76%}.cut-loglist{overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.5}.cut-loglist p{margin:0}.cut-loglist b{color:var(--t-gold);margin-right:10px;font-weight:400}
-#cutmono{position:absolute;left:0;right:0;bottom:13%;z-index:40;text-align:center;padding:0 12%;font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(28px*var(--uiz,1));text-shadow:0 2px 10px #000,0 0 24px #000;opacity:0;transition:opacity .5s;pointer-events:none}
-#cutmono.on{opacity:1}
 .cutsay{position:absolute;z-index:40;font-family:'Nanum Myeongjo','Song Myung',serif;font-weight:700;color:var(--t-text);font-size:calc(28px*var(--uiz,1));text-shadow:0 2px 8px #000,0 0 18px #000;opacity:0;transition:opacity .25s;pointer-events:none}
 .cutsay.on{opacity:1;animation:cutshake .3s ease}.cutsay.me{left:44px;bottom:320px}.cutsay.foe{left:50%;top:150px;translate:-50% 0}
 .cut-st{position:absolute;inset:0;pointer-events:none}.cut-st .fig{position:absolute;bottom:11%;left:50%;height:74%;aspect-ratio:4/9;translate:-50% 0}.cut-st .fig svg{width:100%;height:100%;display:block}.cut-st .fig.r{left:70%}.cut-st .fig.fg{left:24%;bottom:0;height:96%}.cut-st .fig.sil svg *{fill:#020203}.cut-st .fig.sil{filter:drop-shadow(0 0 1.5px #6b717c)}

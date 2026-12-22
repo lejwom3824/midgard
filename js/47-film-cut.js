@@ -64,6 +64,7 @@ function filmScene(key,done){let L=$('#cutlayer');if(L)L.remove();
     if(pick()&&li===n-1&&lines.length<=n&&(st==='waiting'||open)){open=false;film.pause();return ask(pick())}/* 선택지는 마지막 줄의 그림 위에서 고른다 (장면 끝의 어두워짐까지 가지 않음) */
     if(st==='waiting'){gap(li);mark=now;return film.play()}
     if(st==='paused'||st==='ready')return film.play();
+    if(!n&&!/^(phase|fall)$/.test(cur))return end();/* 대사 없는 전투 앞 장면은 누르면 넘어감 */
     if(st!=='playing'||!n)return;
     if(open){open=false;gap(li);mark=now;return film.jump()}
     if(now-mark<600)return;mark=now;film.jump()};

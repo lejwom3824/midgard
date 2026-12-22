@@ -1,7 +1,7 @@
 "use strict";
 /* ================= 장면 연출 (소유자 고정 12월 11일 — 시험판 「1장 장면 연출 시험판」) =================
    큰 장면: 위아래 검은 띠 + 가운데 자막 + 금색 화자 이름, 대사 없는 컷으로 호흡 (cutScene)
-   지도 위 독백: 누르지 않음, 칸에 도착하면 한 줄, 3~6초 뒤 사라짐 (mapMono)
+   들려오는 이야기: 누르지 않음, 막을 지나 지도에 서면 뿌옇게 떴다 사라짐 (mapHear)
    전투 중 한마디: 말한 쪽 근처에 2.5초, 조작을 막지 않음 (battleSay)
    건너뛰기는 가운데에서 한 번 더 묻는다. 대사는 새 기획서 「시나리오 작성안」 문장 그대로 — 고치지 않는다.
    그림은 실제 그림이 올 때까지 회색 실루엣 자리 그림. */
@@ -44,11 +44,9 @@ const SC_CUT={
     {art:'fallen',dim:true,snd:'low'}]},
   fall:{lb:true,steps:[{art:'tower'},{art:'pushed',snd:'low'},{art:'watch'}]},
   /* 아래는 예시안 v5 (소유자 확인 12월 11일) — 전투 앞 컷은 칸을 눌렀을 때, 전투 화면보다 먼저 */
-  cultist:{lb:true,steps:[{art:'corridor',st:'cultist',sil:true,mono:'"형제라고 부를 때는 언제고, 이렇게 적대하나?"'}]},
-  knight1:{lb:true,steps:[{art:'corridor',st:'inquisitor',sil:true,snd:'step',mono:'평소라면 그냥 가만히 있을 저 은빛기사가 나를 향해 다가온다'},
-    {art:'corridor',st:'inquisitor',snd:'step',mono:"아까 그 사람이 말한 '낙인'이 그런 것인가 보다."}]},
-  knight2:{lb:true,steps:[{art:'corridor',st:'inquisitor',sil:true,snd:'step',mono:'또 다른 기사, 똑같은 모습.'},
-    {art:'corridor',st:'inquisitor',mono:'지켜졌을 때의 모습은 어땠을까.'}]},
+  cultist:{lb:true,steps:[{art:'corridor',st:'cultist',sil:true}]},
+  knight1:{lb:true,steps:[{art:'corridor',st:'inquisitor',sil:true,snd:'step'},{art:'corridor',st:'inquisitor',snd:'step'}]},
+  knight2:{lb:true,steps:[{art:'corridor',st:'inquisitor',sil:true,snd:'step'},{art:'corridor',st:'inquisitor'}]},
   council:{lb:true,steps:[{art:'council',snd:'crowd'},
     {art:'council',who:'???',text:'"이대로는 안 됩니다. 이단이 교단 안으로 들어왔다니까요?"'},
     {art:'council',who:'???',text:'"빌헬름 씨 진정하세요. 아직까지 피해자는 없으니 섣불리 판단하는 건..."'},
@@ -73,9 +71,16 @@ const SC_CUT={
     {art:'council',st:'bishop',stpos:'fg',sil:true,dim:true,who:'사히테',text:'"... 네"'},
     {art:'corridor',st:'bishop',snd:'step'}]}
 };
-/* 1장 지도 독백 없음 (새 기획서 시나리오 적용안) */
-const SC_MONO=[];
-const SC_MONO_ROWS=[];
+/* 들려오는 이야기 (시나리오 적용안 1~5노드 · 6~10노드): 막을 지나 지도에 설 때마다 뿌옇게 떴다 사라짐, 갈수록 또렷해짐. 누르지 않고 조작도 막지 않음
+   [문구, 왼쪽 %, 위 %, 흐림 px, 늦게 뜨는 ms] · 문구는 시나리오 작성안 1장 수군거림 · 교단 사람들의 소리 */
+const SC_HEAR={
+  1:[['이단..',20,34,2.4,0]],
+  2:[['저 검..',74,46,1.9,0]],
+  3:[['맞지?',26,28,1.4,0],['이단이다...',80,64,1.2,1300]],
+  4:[['교단에 연락해',40,38,.6,0]],
+  6:[['이 에인헤랴르는 여기에 배치되면 안 된다',27,24,.7,0]],
+  7:[['지금 누군가 침입했다',62,40,.6,0]],
+  9:[['이전에 사라진 에인헤랴르가 괴상한 몰골로 복귀했다',27,24,.4,0]]};
 /* 전투 중 지문 · 외침 */
 const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아!"'};
 /* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
@@ -113,10 +118,9 @@ function cutScene(key,done){if(typeof filmHas==='function'&&filmHas(key))return 
   L.querySelector('[data-k="log"]').addEventListener('click',e=>{e.stopPropagation();if(paused)return;
     over(`<div class="panel cut-logbox"><div class="ptitle">기록</div><div class="cut-loglist">${hist.map(h=>`<p>${h[0]?`<b>${h[0]}</b>`:''}${h[1]}</p>`).join('')||'<p>아직 지나간 대사가 없다.</p>'}</div><button class="btn-ghost" data-c="1">닫기</button></div>`,(o,close)=>{o.querySelector('[data-c]').onclick=close})});
   next()}
-/* 지도 위 독백 — 누르지 않는다. 지도를 떠나면 사라진다 */
-function mapMono(text){let m=$('#cutmono');if(m)m.remove();if(!text)return;m=document.createElement('div');m.id='cutmono';m.textContent=text;stage.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));
-  /* 예시안 v5: 다음 칸을 누를 때(지도를 떠날 때)까지 남는다 */
-  const iv=setInterval(()=>{if(!m.isConnected)return clearInterval(iv);if(S.screen!=='map'){clearInterval(iv);m.classList.remove('on');setTimeout(()=>m.remove(),500)}},200)}
+/* 지도 위에 들려오는 말 — 지도를 떠나면 사라진다 */
+function mapHear(L){document.querySelectorAll('.cuthear').forEach(e=>e.remove());for(const [t,x,y,b,d] of L){setTimeout(()=>{if(S.screen!=='map')return;const m=document.createElement('div');m.className='cuthear';m.textContent=t;m.style.cssText=`left:${x}%;top:${y}%;--b:${b}px`;stage.appendChild(m);
+  const iv=setInterval(()=>{if(!m.isConnected||S.screen!=='map'){clearInterval(iv);m.remove()}},200);setTimeout(()=>m.remove(),5200)},900+d)}}
 /* 전투 중 한마디 — side 'me' = 내 체력 칸 위, 그 밖 = 적 머리 위. 2.5초 뒤 사라지고 조작을 막지 않는다 */
 function battleSay(text,side){const m=document.createElement('div');m.className='cutsay '+(side==='me'?'me':'foe');m.textContent=text;stage.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),300)},2500)}
 /* 전투 로그 띠 — 위 가운데 모서리 깎인 반투명 판, 3초. 조작을 막지 않는다 */
@@ -130,7 +134,7 @@ const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&!
   if(cutCh1(r)&&r.map.row===0&&!(r.flags=r.flags||{}).cutOpen){r.flags.cutOpen=1;save();return cutScene('open',()=>{_sm();const M=r.map;if(S.screen==='map'&&M.row===0&&M.opts&&M.opts[0]==='battle')enterNode(0)})}
   if(cutCh1(r)&&r.map.row===11&&!(r.flags=r.flags||{}).cutCouncil){r.flags.cutCouncil=1;save();return cutScene('council',()=>showMap())}
   _sm();
-  if(cutCh1(r)&&S.screen==='map'){r.flags=r.flags||{};const k=SC_MONO_ROWS.indexOf(r.map.row),seen=r.flags.cutMono||0;if(k>=0&&seen<=k){r.flags.cutMono=k+1;save();mapMono(SC_MONO[k])}}}}
+  if(cutCh1(r)&&S.screen==='map'){r.flags=r.flags||{};const n=r.map.row;if(SC_HEAR[n]&&(r.flags.cutHear||0)<n){r.flags.cutHear=n;save();mapHear(SC_HEAR[n])}}}}
 /* 첫 성직자 제압 뒤 장면은 js/06-combat-end.js 가 부른다 (r.flags.curseSeen) */
 
 /* 전투 앞 컷 — 칸을 눌러 전투가 정해진 뒤, 전투 화면보다 먼저 (한 번씩) */
