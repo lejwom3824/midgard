@@ -151,16 +151,14 @@
 #stage.port .orb.eorbs .ecnt{font-size:32px}
 /* ===== 간격 표시 (V2.39.86.27) — 바닥 블록 · 간격 막대 · 방어 카드 파란 화면 ===== */
 #gapfloor{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-#gapfloor .gb{fill:#ffffff08;stroke:#ffffff1f;stroke-width:1}
-#gapfloor .gb.on{fill:#d9d4cc26;stroke:#e8e3da;stroke-width:2}
-#gapfloor .gb.w{fill:#ff6a4859;stroke:#ff8a6a}
-#gapfloor .gedge{fill:#ff5a3c;opacity:.85}
-#gapfloor .gcur{stroke:#fff3dc;stroke-width:5;stroke-linecap:round}
-#gapfloor .gpre{stroke:#fff3dc;stroke-width:3;stroke-dasharray:8 6}
-#gapfloor .gcur.w,#gapfloor .gpre.w{stroke:#ff5a3c}
-#gapfloor text{font:800 26px "Nanum Myeongjo",serif;fill:#fff3dc;paint-order:stroke;stroke:#000;stroke-width:4px}
-#gapfloor text.gpt{font-size:19px}
-#gapfloor text.w{fill:#ff5a3c}
+#gapfloor .ghot{animation:gapblink .8s ease-in-out infinite}
+@keyframes gapblink{50%{opacity:.35}}
+.gghost{opacity:.38!important;filter:brightness(1.35)!important;animation:none!important;transition:none!important;pointer-events:none}
+.gghost.w{filter:brightness(1.1) sepia(1) saturate(7) hue-rotate(-52deg)!important}
+.gapbar .gtrk i.cut{background:#8a5a24e6;box-shadow:inset 0 0 0 2px #ffc987;animation:gapblink .8s ease-in-out infinite}
+.gapbar .gtrk i.cut.go{background:#8a2a18e6;box-shadow:inset 0 0 0 2px #ff8a6a}
+.gapbar .gmk.gsh{opacity:.5;transition:none}
+@media(prefers-reduced-motion:reduce){#gapfloor .ghot,.gapbar .gtrk i.cut{animation:none}}
 #eart,.ufoe .uf-art{transition:translate .42s cubic-bezier(.2,.9,.2,1),scale .42s cubic-bezier(.2,.9,.2,1),filter .15s}
 .gapbar{position:relative;flex:0 0 100%;width:100%;display:flex;align-items:center;gap:8px;padding:2px 0 4px;pointer-events:none}
 #stage[data-ui] #ppanel:has(.gapbar),#stage #ppanel:has(.gapbar){flex-wrap:wrap}

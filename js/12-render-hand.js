@@ -177,7 +177,7 @@ function bindCard(el,key){
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!drag)el.classList.add('hover')});
   el.addEventListener('pointerleave',()=>el.classList.remove('hover'));
   el.addEventListener('pointerdown',e=>{
-    if(drag&&(!document.contains(drag.el)||drag.el===el))drag=null;
+    if(drag&&(!document.contains(drag.el)||drag.el===el)){drag=null;gapLift(null)}
     if(e.button>0||drag)return;
     const C=S.C;if(!C||C.over)return;
     const c=first();if(!c)return;
@@ -193,7 +193,7 @@ function bindCard(el,key){
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(drag.sel){if(Math.hypot(dx,dy)>12)clearTimeout(drag.lp);return}
     if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext');if(bt&&bt.scrollHeight>bt.clientHeight+2&&Math.abs(dy)>4){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
-    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag')}
+    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag');{const c0=first();if(c0&&S.C.phase==='player'&&!S.busy)gapLift(el._fuse&&!drag.single?el._fuse:c0.id)}}
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
@@ -207,7 +207,7 @@ function bindCard(el,key){
   });
   const up=e=>{
     if(!drag||drag.el!==el)return;
-    const d=drag;drag=null;clearTimeout(d.lp);showDragInfo(null);hpPreview(null);dropGlow(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
+    const d=drag;drag=null;clearTimeout(d.lp);gapLift(null);showDragInfo(null);hpPreview(null);dropGlow(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
     if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}flipCard(el);tutEvent('flip');return}
     if(tutLocked('drag')){layoutHand();return}
     const C=S.C;

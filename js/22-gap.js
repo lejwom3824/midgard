@@ -1,7 +1,7 @@
 "use strict";
 /* ===== 간격 표시 (V2.39.86.27) =====
    행동 포인트 = 공방 사이의 간격
-   바닥 블록: 적마다 자기 발밑, 모든 적은 같은 거리에서 시작하고 그 거리를 최대 행동 포인트만큼 나눔
+   빛의 줄기: 적마다 자기 발밑, 모든 적은 같은 거리에서 시작하고 그 거리를 최대 행동 포인트만큼 나눔
    적은 남은 간격의 맨 앞에 섬 — 간격이 좁을수록 앞으로 나와 커짐, 0이면 원래 자리(도달)
    간격 막대: 내 체력 위, 위치 = 남은 행동 포인트 ÷ 최대 행동 포인트
    적이 여럿이면 나는 한쪽 끝, 같은 위치의 적은 표식 하나에 수 */
@@ -17,38 +17,36 @@ function gapFigs(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
     out.push({f,el,art:el.querySelector(f===C.E?'#eart':'.uf-art'),x,y,w,h})});return out}
 function gapLayer(){let s=$('#gapfloor');if(!s){const sc=$('#scene');if(!sc)return null;s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='gapfloor';s.setAttribute('aria-hidden','true');sc.insertBefore(s,sc.firstChild)}
   const o=L[S.orient];s.setAttribute('viewBox',`0 0 ${o.W} ${o.H}`);s.setAttribute('width',o.W);s.setAttribute('height',o.H);return s}
-/* 간격의 띠 (V2.39.87.29) — 테두리 없는 빛의 띠, 양 끝이 가늘게 사라짐, 띠 하나 = 행동 포인트 1
-   모든 적은 같은 거리에서 시작 → 최대 9면 띠 9개가 촘촘히(한 장마다 조금씩), 최대 2면 띠 2개가 굵게(한 장에 눈앞까지)
-   꺼진 띠는 옅은 흔적, 행동 포인트 1이면 마지막 띠가 붉게, 도달선은 가는 붉은 선(칸 수에 넣지 않음) */
+/* 빛의 줄기 (V1.14.74.22) — 줄 하나 = 행동 포인트 1. 평소에는 숨기고(남은 칸은 내 체력 위 막대가 보여 줌)
+   카드를 드는 동안: 남은 줄 전부, 이 카드로 사라질 줄은 밝게 깜박이고 적이 올 자리에 잔상이 섬. 적이 움직이게 되면 붉게
+   행동 포인트 1: 마지막 줄 하나만 붉게 */
 const GAP_NEAR_S=1.1,GAP_BIG_S=1.2;
-const GAP_DEFS='<defs><linearGradient id="gbW"><stop offset="0" stop-color="#fff3dc" stop-opacity="0"/><stop offset=".18" stop-color="#fff3dc" stop-opacity=".95"/><stop offset=".82" stop-color="#fff3dc" stop-opacity=".95"/><stop offset="1" stop-color="#fff3dc" stop-opacity="0"/></linearGradient><linearGradient id="gbR"><stop offset="0" stop-color="#ff5a3c" stop-opacity="0"/><stop offset=".18" stop-color="#ff6a48"/><stop offset=".82" stop-color="#ff6a48"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></linearGradient><linearGradient id="gbD"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".2" stop-color="#000" stop-opacity=".55"/><stop offset=".8" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="gbBlur" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+const GAP_DEFS='<defs>'+[['gbA','#ffb25e'],['gbR','#ff5a38']].map(([i,c])=>`<radialGradient id="${i}"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')+'</defs>';
+/* 가운데가 살짝 솟고 양 끝이 가늘어지는 줄 */
+const gapArc=(cx,y,hw,th)=>{const g=hw*.13,n=v=>v.toFixed(1);return`M${n(cx-hw)} ${n(y+g)}Q${n(cx)} ${n(y-g-th)} ${n(cx+hw)} ${n(y+g)}Q${n(cx)} ${n(y-g+th)} ${n(cx-hw)} ${n(y+g)}Z`};
 function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
+  document.querySelectorAll('.gghost').forEach(e=>e.remove());
   if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();const ln=$('#gapLane');if(ln)ln.hidden=true;return}
   let h=GAP_DEFS;
-  const figs=gapFigs();gapFigs.n=figs.length;
-  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
-    const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t),cx=x+w/2;
-    /* 띠: 칸 가운데에 놓고, 두께는 칸 높이를 따라 원근으로(촘촘하면 얇게) */
-    const bar=(a,b,fill,op)=>{const t=(a+b)/2,y=yAt(t),hh=clamp((yAt(b)-yAt(a))*.42,2.5,14),hw=half(t);
-      return`<rect x="${cx-hw}" y="${y-hh/2}" width="${hw*2}" height="${hh}" rx="${hh/2}" fill="url(#${fill})" opacity="${op}"/>`};
-    for(let j=0;j<am;j++){const a=j/am,b=(j+1)/am,on=j>=am-ap,red=on&&warn&&j===am-1;
-      if(on){const t=(a+b)/2,y=yAt(t),hh=clamp((yAt(b)-yAt(a))*.42,2.5,14),hw=half(t);
-        h+=`<rect x="${cx-hw}" y="${y-hh}" width="${hw*2}" height="${hh*2}" fill="url(#gbD)" filter="url(#gbBlur)"/>`}
-      h+=bar(a,b,red?'gbR':'gbW',on?1:.12)}
-    {const y=yAt(1),hw=half(1);h+=`<rect x="${cx-hw}" y="${y-1}" width="${hw*2}" height="2" fill="url(#gbR)" opacity=".85"/>`}
-    /* 튜토리얼이 짚을 자리 — 지금 대상의 띠 전체 */
+  const figs=gapFigs(),port=S.orient==='port',myT=C.phase==='player';gapFigs.n=figs.length;
+  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),cx=x+w/2;
+    const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t);
+    const pre=S.gapPre!=null&&myT&&!f.apShow0,to=pre?gapAfter(f):ap,go=pre&&to<ap&&to<=0,warn=ap===1&&myT;
+    if(pre||warn)for(let j=am-ap;j<am;j++){const t=(j+.5)/am,y=yAt(t),hw=half(t),hot=pre&&j<am-to,red=warn||go,k=(port?1.35:1)*(.7+.5*t),th=(hot||warn?4.4:2.8)*k,c=red?'#ff7a58':'#ffc987';
+      if(hot||warn)h+=`<ellipse class="${hot?'ghot':''}" cx="${cx}" cy="${y}" rx="${hw}" ry="${Math.max(7,(yAt((j+1)/am)-yAt(j/am))*.34)}" fill="url(#${red?'gbR':'gbA'})" opacity="${red?.75:.5}"/>`;
+      h+=`<path class="gln${hot?' ghot':''}" d="${gapArc(cx,y,hw,th)}" fill="${c}" opacity="${hot||warn?1:port?.75:.6}"/>`}
+    /* 튜토리얼이 짚을 자리 — 지금 대상의 줄 전체 */
     if(f===C.E){let ln=$('#gapLane');if(!ln){ln=document.createElement('div');ln.id='gapLane';ln.setAttribute('aria-hidden','true');$('#scene').appendChild(ln)}
       const L0=cx-half(1)-30,T0=yAt(0)-14;Object.assign(ln.style,{left:L0+'px',top:T0+'px',width:(half(1)*2+60)+'px',height:(yAt(1)-T0+8)+'px'});ln.hidden=false}
-    /* 지금 남은 칸 수(숫자)와, 고른 카드를 쓴 뒤의 예상 위치(점선) */
-    const t0=1-clamp(ap/am,0,1);h+=`<text class="gct${ap<=1?' w':''}" x="${cx-half(t0)-10}" y="${yAt(t0)+9}" text-anchor="end">${ap}</text>`;
-    if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap){const t=1-clamp(p/am,0,1),y=yAt(t),hw=half(t)+8,red=p<=1;
-      h+=`<line class="gpre${red?' w':''}" x1="${cx-hw}" y1="${y}" x2="${cx+hw}" y2="${y}"/><text class="gpt${red?' w':''}" x="${cx+hw+6}" y="${y+6}">${p<=0?'도달':p}</text>`}}
     /* 적: 남은 간격의 맨 앞에 섬 — 멀면 작게, 마지막 칸에서는 눈앞 */
-    if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?GAP_BIG_S:GAP_FAR_S+(GAP_NEAR_S-GAP_FAR_S)*t,dy=big?0:-(D-D*gapEase(t));
+    if(g.art){const big=C.burstF===f&&C.apBurst,at=r=>[big?0:-(D-D*gapEase(1-r)),big?GAP_BIG_S:GAP_FAR_S+(GAP_NEAR_S-GAP_FAR_S)*(1-r)];
+      const[dy,sc]=at(gapRatio(f));
       /* 다른 적이 맞을 때마다 옆 적의 그림이 새로 그려짐 — 새 그림은 움직임 없이 바로 제자리에 둠 */
       const a=g.art,fresh=!a.dataset.gap;a.dataset.gap=1;if(fresh){a.style.transition='none'}
-      a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);if(fresh){void a.offsetWidth;a.style.transition=''}}}
-  s.innerHTML=h}
+      a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);if(fresh){void a.offsetWidth;a.style.transition=''}
+      /* 잔상: 이 카드를 낸 뒤 적이 올 자리 */
+      if(pre&&to<ap){const c=a.cloneNode(true),[gy,gs]=at(to/am);c.classList.add('gghost');if(go)c.classList.add('w');c.setAttribute('aria-hidden','true');c.style.translate=`0 ${gy}px`;c.style.scale=String(gs);a.after(c)}}}
+  s.innerHTML=h;gapBarPre()}
 function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf-art')){a.style.translate='';a.style.scale=''}}
 /* 간격 막대 — 내 체력 패널 위 */
 function gapBarHTML(){const C=S.C;if(!C||C.over)return'';const fs=foes().filter(f=>alive(f)&&!f.noAct&&f.apMax>0);if(!fs.length)return'';
@@ -60,12 +58,18 @@ function gapBarHTML(){const C=S.C;if(!C||C.over)return'';const fs=foes().filter(
   const mk=pts.map(p=>{const f=p.fs[0],ap=gapAp(f),w=p.fs.some(x=>gapAp(x)<=1);
     return`<b class="gmk${w?' w':''}" style="left:calc(17px + (100% - 34px)*${p.k/100})" title="${p.fs.map(x=>`${x.name} ${gapAp(x)} / ${x.apMax}`).join(' · ')}">${p.fs.length>1?`적<small>${p.fs.length}</small>`:ap}</b>`}).join('');
   return`<div class="gapbar many" aria-label="적과의 간격"><span class="gw me">나</span><div class="gtrk">${mk}</div><span class="gw foe">적</span></div>`}
-/* 고른 카드의 예상 위치: 패의 카드를 누르고 있는 동안 */
-(function(){const hand=$('#hand');if(!hand)return;
-  const clear=()=>{if(S.gapPre==null)return;S.gapPre=null;try{gapRender()}catch(e){}};
-  hand.addEventListener('pointerdown',e=>{const C=S.C;if(!C||C.phase!=='player'||S.busy)return;const el=e.target.closest('[data-uid]');if(!el)return;const c=C.hand.find(x=>x.uid===+el.dataset.uid);if(!c||!CARDS[c.id])return;
-    const n=C.freeAP>0&&c.id!=='quick'?0:(CARDS[c.id].ap||1);S.gapPre=n;try{gapRender()}catch(e){}},true);
-  addEventListener('pointerup',()=>setTimeout(clear,60));addEventListener('pointercancel',clear)})();
+/* 막대에도 같은 답: 줄어들 칸이 깜박임, 적이 여럿이면 각자 갈 자리에 흐린 표식 */
+function gapBarPre(){const C=S.C,b=$('#ppanel .gapbar');if(!b)return;b.querySelectorAll('.cut').forEach(e=>e.classList.remove('cut','go'));b.querySelectorAll('.gsh').forEach(e=>e.remove());
+  if(S.gapPre==null||!C||C.phase!=='player')return;const fs=foes().filter(f=>alive(f)&&!f.noAct&&f.apMax>0),trk=b.querySelector('.gtrk');
+  if(fs.length===1){const f=fs[0],ap=gapAp(f),to=gapAfter(f);trk.querySelectorAll('i').forEach((e,i)=>{if(i>=to&&i<ap)e.classList.add('cut',...(to<=0?['go']:[]))});return}
+  for(const f of fs){const ap=gapAp(f),to=gapAfter(f);if(to>=ap)continue;const m=document.createElement('b');m.className='gmk gsh'+(to<=1?' w':'');m.style.left=`calc(17px + (100% - 34px)*${to/f.apMax})`;m.textContent=to;trk.prepend(m)}}
+/* 이 카드를 내면 줄어들 남은 거리 — apTick과 같은 차례로 봄. 확률로 정해지는 것(성급함 등)은 세지 않음 */
+function gapCost(id){const C=S.C,d=CARDS[id];if(!d||d.noAP)return 0;const k=link2Of(id);if(k&&k[3].free)return 0;
+  if(C.freeAP>0&&id!=='quick')return 0;if(C.keepAp>0||id==='ms_kendo2')return 0;if(pt('offbeat')&&C.offT!==C.turn)return 0;return d.ap||1}
+/* 끌어당기기(h_pull)는 대상만 2 당기고 1에서 멈춤 */
+const gapAfter=f=>{const ap=gapAp(f);if(f.key==='connector')return ap;if(S.gapId==='h_pull')return f===S.C.E?Math.min(ap,Math.max(1,ap-2)):ap;return Math.max(0,ap-(S.gapPre||0))};
+/* 카드를 드는 동안 (js/12 bindCard가 부름), null이면 끔 */
+function gapLift(id){const n=id==null?null:gapCost(id);if((S.gapPre==null?null:S.gapPre)===n)return;S.gapPre=n;S.gapId=id;try{gapRender()}catch(e){console.error(e)}}
 /* 방어 카드: 화면이 잠시 파랗게 됐다가 돌아옴 (임시) */
 function blueWash(){if(REDUCED)return;const st=$('#stage');if(!st)return;const d=document.createElement('div');d.className='bluewash';st.appendChild(d);
   d.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>d.remove()}
