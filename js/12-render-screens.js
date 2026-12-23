@@ -242,7 +242,7 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
     if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
-    if(C.select){if(C.select.type==='toss'){const n=C.select.min||0;if((C.select.pick||[]).length<n)C.select.pick=C.hand.slice(0,n).map(x=>x.uid);finishToss();continue}if(C.select.type==='discard'){C.select.pick=C.hand.slice(-overHand()).map(x=>x.uid);finishDiscard();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
+    if(C.select){const s=C.select;if(s.type==='toss'||s.type==='discard'){const q=tossNeed();if((s.pick||[]).length<q.min||!s.pick.length)s.pick=tossAuto(q.n,q.min,s.src).map(x=>x.uid);finishPick();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
     const st=handStacks();let did=false;
     for(let i=st.length-1;i>=0;i--){const c=st[i].cards[st[i].cards.length-1];if(skip.has(c.uid))continue;if(canPlay(c))continue;
       {if(C.E&&!alive(C.E)){const f=liveFoes()[0];if(f)C.E=f}await playStack([c.uid])}
@@ -251,16 +251,18 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
   }}finally{AUTO_RUN=false}}
 function autoToggle(){if(!SET.auto&&S.tb&&S.screen==='combat'){toast('자동 전투','튜토리얼 중에는 쓸 수 없다');return}SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
-  const tutA=S.screen==='combat'&&!!S.tb;
+  const tutA=S.screen==='combat'&&!!S.tb,ts=S.screen==='combat'&&C.select&&(C.select.type==='toss'||C.select.type==='discard')?C.select:null;
+  /* 버릴 카드를 고르는 동안: 턴 종료 자리가 버리기, 도망치기 자리가 취소 */
+  if(ts){const q=tossNeed(),n=(ts.pick||[]).length;label=`버리기 ${n}/${q.n}`;dis=n<q.min;onEnd=finishPick}
   /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 · 계산 로그 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
   $('#piles').innerHTML=`<div class="pcol"><div class="pilegrp"><button class="pile" id="pDraw">뽑을 카드<b>${C.draw.length}</b></button><button class="pile" id="pDisc">버린 카드<b>${C.disc.length}</b></button></div>
-    <div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
+    <div class="pilex">${ts?(ts.src!=null?'<button class="plate-btn" id="tossCancel">취소</button>':''):S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
     <button id="endTurn" ${dis?'disabled':''}>${label}</button>`;
   $('#pDraw').onclick=()=>openList('뽑을 카드 더미',[...C.draw].sort(deckSort),'순서는 섞여 있습니다');
   $('#pDisc').onclick=()=>openList('버린 카드 더미',[...C.disc]);
   if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
-  $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;
+  $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;if($('#tossCancel'))$('#tossCancel').onclick=cancelToss;$('#endTurn').classList.toggle('tossb',!!ts);
   if(SET.auto&&!AUTO_RUN&&!tutA)setTimeout(autoLoop,60);
 }
 function openLog(){

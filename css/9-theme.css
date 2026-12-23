@@ -330,3 +330,9 @@
 .ev1-ff{margin-left:auto;font:inherit;font-size:13px;letter-spacing:.06em;color:#a9a194;background:transparent;border:1px solid #3b434d;border-radius:999px;padding:5px 14px;cursor:pointer}
 .ev1-ff.on{color:#15110c;background:var(--t-gold,#e4c48e);border-color:var(--t-gold,#e4c48e)}
 #stage.port .ev1-ff{font-size:21px;padding:8px 20px}
+
+/* 버릴 카드 고르기 (12월 23일) */
+#stage #prompt.tossp{z-index:3;pointer-events:none;background:#0d1013cc;border:0;border-radius:6px;padding:6px 16px;font-size:18px;color:#e4c48e;white-space:nowrap}#stage.port #prompt.tossp{font-size:26px}
+#stage:has(#prompt.tossp:not([hidden])) #hand{z-index:4}
+#hand.tossing .card:not(.picked){filter:brightness(.6)}#hand .card.tosrc{filter:brightness(.4) saturate(.5)}
+#endTurn.tossb{font-size:25px!important}#stage.port #endTurn.tossb{font-size:36px!important}

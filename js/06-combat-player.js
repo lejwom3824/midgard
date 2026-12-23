@@ -103,11 +103,13 @@ function cardStrikeOpts(c){
   return{flat,atk:pAtk(),pierce:!!d.pierce,leech:false,onHit:d.onHitFn?()=>d.onHitFn(S.C):null,x:(E&&E.key==='bishop'?.95:1)*(1+.1*(C.rot||0))*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*(gs('dmg2')?2:1)*linkDmgX(),scale:1};
 }
 /* 카드 사용 중 오류가 나도 조작이 멈추지 않게 (S.busy가 남아 드로우·턴 종료가 막히는 것 방지) */
-async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{return await playCardRaw(uid)}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{try{if(ULT_ON)ultBack();else if(typeof ultSettle==='function')ultSettle()}catch(e){}S.busy=false;if(S.C){S.C.hamSelf=false;S.C.ultCut=false}if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
+async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{const R=await playCardRaw(uid);if(S.tb&&c0&&S.C&&S.C.hand.includes(c0))S.tb.lock=false;return R}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{try{if(ULT_ON)ultBack();else if(typeof ultSettle==='function')ultSettle()}catch(e){}S.busy=false;if(S.C){S.C.hamSelf=false;S.C.ultCut=false}if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
 async function playCardRaw(uid,o={}){
   const C=S.C,r=S.run,E=C.E;
   const c=C.hand.find(x=>x.uid===uid);if(!c)return;
   const why=canPlay(c);if(why){toast('',why);layoutHand();return}
+  /* 버릴 카드는 불씨를 내기 전에 고름 — 취소하면 낸 카드도 불씨도 그대로 */
+  if(!o.reuse&&await tossAsk(c)===false)return;
   S.busy=true;
   const d=CARDS[c.id],k=costOf(c),ctx={killed:false},U=!o.reuse;
   /* U: 사용시 효과는 카드를 낼 때 한 번만, 재사용은 타격시 효과만 */
@@ -193,7 +195,7 @@ async function playCardRaw(uid,o={}){
       case'e_spin':{const E0=C.E,far=!!(E0&&E0.apMax>0&&E0.ap/E0.apMax>.3);if(far){C.energy+=1;fxAt('player','불씨 +1','info');clog('망치 돌리기: 거리 30% 초과 — 불씨 +1')}else{drawN(1);clog('망치 돌리기: 거리 30% 이하 — 드로우 +1')}break}
       case'gasp':{if(!(C.lk&&C.lk.nodisc))await pickToss(1,'숨 몰아쉬기',1);break}
       case'e_rush':if(hitAny&&C.E&&alive(C.E)){C.E.rushT=C.turn;fxAt('enemy','회피 -20','info');clog('돌격: 이번 턴 상대 회피 -20')}break;
-      case'tidy':{const n=await pickToss(3,'정리');if(n)drawN(n);tutEvent('toss');break}
+      case'tidy':{const n=await pickToss(3,'정리',1);if(n)drawN(n);tutEvent('toss');break}
       case'parry':{C.evaB+=10;C.parryN=(C.parryN||0)+1;fxAt('player','회피 +10','info');clog('흘려 베기: 이번 턴 회피 +10 · 회피에 성공하면 반격');break}
       case'c_est':if(hitAny){C.pStr=(C.pStr||0)+20;fxAt('player','위력 +20','info');clog(`견적 내기: 위력 +20 (카드 위력 +${C.pStr})`)}break;
       case'c_stance':C.pStr=(C.pStr||0)+20;fxAt('player','위력 +20','info');clog(`자세잡기: 위력 +20 (카드 위력 +${C.pStr})`);break;

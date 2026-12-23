@@ -133,10 +133,11 @@ function renderHand(){
     if(C.brand.includes(c.uid))marks.push(`<span class="mark brand">낙인</span>`);
     if(c.temp)marks.push(`<span class="mark temp">복제</span>`);
     {const lg=fuse?'':linkGlow(c);el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
-    {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0)}
+    {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0);const src=!!C.select&&C.select.src!=null&&cards.some(x=>x.uid===C.select.src);if(src)marks.push('<span class="mark temp">사용 중</span>');el.classList.toggle('tosrc',src&&n===1);if(C.select)el.classList.remove('cant')}
     el.querySelector('.marks').innerHTML=marks.join('');
     el.classList.toggle('sealed',!!C.seal[c.uid]);
   });
+  hand.classList.toggle('tossing',!!(C.select&&(C.select.pick||[]).length));
   fitFront(hand);requestAnimationFrame(layoutHand);
 }
 function handPos(i,n){
@@ -153,7 +154,7 @@ function layoutHand(){
   const C=S.C;if(!C)return;
   const st=handStacks(),n=st.length;
   st.forEach(({key},i)=>{const el=handEls.get(key);if(!el||el.classList.contains('dragging')||el.classList.contains('zoom'))return;
-    const p=handPos(i,n);el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg)`;el.style.zIndex=10+i;});
+    const p=handPos(i,n);el.style.transform=`translate(${p.x}px,${p.y-(el.classList.contains('picked')?28:0)}px) rotate(${p.r}deg)`;el.style.zIndex=10+i;});
 }
 /* 뭉치는 묶음 표시 — 쓰면 1장만 나가고 나머지는 패에 남음 */
 async function playStack(uids){return playCard(uids[0])}
@@ -180,9 +181,9 @@ function bindCard(el,key){
     if(e.button>0||drag)return;
     const C=S.C;if(!C||C.over)return;
     const c=first();if(!c)return;
-    if(C.select){if(c){doSelect(c)}return}
-    if(tutLocked('card',c))return;
-    drag={el,sx:e.clientX,sy:e.clientY,moved:false,zoomed:el.classList.contains('zoom')};
+    if(C.select&&!C.select.type){doSelect(c);return}
+    const sel=!!C.select;if(!sel&&tutLocked('card',c))return;
+    drag={el,sel,sx:e.clientX,sy:e.clientY,moved:false,zoomed:el.classList.contains('zoom')};
     /* 길게 누르기: 끌지 않고 그 자리에서 길게 누르면 카드가 확대되어 화면 정중앙에 놓임 */
     if(!drag.zoomed)drag.lp=setTimeout(()=>{if(drag&&drag.el===el&&!drag.moved){drag.long=true;zoomCard(el,true)}},450);
     try{el.setPointerCapture(e.pointerId)}catch(err){}
@@ -190,6 +191,7 @@ function bindCard(el,key){
   el.addEventListener('pointermove',e=>{
     if(!drag||drag.el!==el)return;
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+    if(drag.sel){if(Math.hypot(dx,dy)>12)clearTimeout(drag.lp);return}
     if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext');if(bt&&bt.scrollHeight>bt.clientHeight+2&&Math.abs(dy)>4){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
     if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag')}
     if(!drag.moved)return;
@@ -206,7 +208,7 @@ function bindCard(el,key){
   const up=e=>{
     if(!drag||drag.el!==el)return;
     const d=drag;drag=null;clearTimeout(d.lp);showDragInfo(null);hpPreview(null);dropGlow(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
-    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}flipCard(el);tutEvent('flip');return}
+    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}flipCard(el);tutEvent('flip');return}
     if(tutLocked('drag')){layoutHand();return}
     const C=S.C;
     if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);C.hamSelf=!!d.hs;if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
@@ -249,27 +251,50 @@ function zoomCard(el,on){
 }
 /* 버리기 — 카드 효과로 버린 장수는 이번 턴·이번 전투 동안 셈 */
 function tossCards(list){const C=S.C;let played=false;for(const c of list){const i=C.hand.indexOf(c);if(i<0)continue;if(!played){combatSound.play('discard');played=true}C.hand.splice(i,1);C.disc.push(c);C.tossed=(C.tossed||0)+1;C.tossTurn=(C.tossTurn||0)+1;if(pt('focus')){if(C.focusT!==C.turn){C.focusT=C.turn;C.focusP=0}C.focusP=Math.min(50,C.focusP+5)}}renderCombat()}
-function pickToss(max,label,min){const C=S.C;if(!C.hand.length)return Promise.resolve(0);
-  return new Promise(res=>{C.select={type:'toss',max:Math.min(max,C.hand.length),min:Math.min(min||0,C.hand.length),n:0,label,done:res};S.busy=false;renderCombat()}).then(n=>{S.busy=true;return n})}
-function finishToss(){const C=S.C,s=C&&C.select;if(!s||s.type!=='toss')return;const list=C.hand.filter(x=>(s.pick||[]).includes(x.uid));if(s.min&&list.length<s.min){toast(s.label,`${s.min}장을 골라야 합니다`);return}C.select=null;$('#prompt').hidden=true;tossCards(list);s.n=list.length;clog(`${s.label}: ${s.n}장 버림`);renderCombat();s.done(s.n)}
+/* 버릴 카드를 고르는 카드 — 내기 전에 먼저 고름 (취소 가능) */
+const TOSS_ASK={gasp:{max:1,min:1},tidy:{max:3,min:1}};
+async function tossAsk(c){const C=S.C,a=TOSS_ASK[c.id];C.tossPre=null;if(!a)return true;
+  const lk=c.id==='gasp'&&link2Of(c.id);if(lk&&lk[3].nodisc)return true;
+  if(C.hand.length<2)return true;
+  const list=await tossSelect(a.max,CARDS[c.id].name,a.min,c.uid);
+  if(!list||S.C!==C||C.over||!C.hand.includes(c)||canPlay(c))return false;C.tossPre=list.map(x=>x.uid);return true}
+/* 고르기를 열고 고른 카드들을 돌려줌. src = 지금 내는 카드(못 고름, 있으면 취소 가능) */
+function tossSelect(max,label,min,src){const C=S.C,n=C.hand.filter(x=>x.uid!==src).length;if(!n)return Promise.resolve([]);
+  max=Math.min(max,n);min=Math.min(min||0,n);
+  if(SET.auto&&!S.tb)return Promise.resolve(tossAuto(max,min,src));
+  return new Promise(res=>{C.select={type:'toss',max,min,label,src,pick:[],done:res};S.busy=false;renderCombat()})}
+/* AUTO: 지금 못 내는 카드 가운데 약한 것부터. 궁극기 · 합성 카드 · 숙련도 카드는 다른 카드가 없을 때만 */
+function tossAuto(max,min,src){const C=S.C,v=c=>{const d=CARDS[c.id],pw=(d.d||[]).reduce((n,x)=>n+(x.a+x.b)/2,0);return(/^u_/.test(c.id)||d.ult?1e6:0)+(FUSE[c.id]||d.rar==='mastery'?1e5:0)+(d.cost||0)*1000+pw};
+  const all=C.hand.filter(x=>x.uid!==src).sort((a,b)=>v(a)-v(b)),out=all.filter(x=>v(x)<1e5&&canPlay(x)).slice(0,max);
+  for(const x of all)if(out.length<min&&!out.includes(x))out.push(x);return out}
+async function pickToss(max,label,min){const C=S.C;let list;
+  if(C.tossPre){list=C.hand.filter(x=>C.tossPre.includes(x.uid));C.tossPre=null}else list=await tossSelect(max,label,min);
+  S.busy=true;if(!list.length)return 0;tossCards(list);clog(`${label}: ${list.length}장 버림`);return list.length}
+const tossNeed=()=>{const s=S.C.select;return s.type==='discard'?{n:overHand(),min:overHand()}:{n:s.max,min:s.min||0}};
+function finishToss(){const C=S.C,s=C&&C.select;if(!s||s.type!=='toss')return;const list=C.hand.filter(x=>s.pick.includes(x.uid));if(list.length<(s.min||0))return;C.select=null;renderCombat();s.done(list)}
+function cancelToss(){const C=S.C,s=C&&C.select;if(!s||s.src==null)return false;C.select=null;renderCombat();s.done(null);return true}
+const finishPick=()=>S.C.select.type==='discard'?finishDiscard():finishToss();
 /* 패 초과 버림도 고른 뒤 확인을 눌러야 버려짐 */
 const overHand=()=>{const C=S.C,fz=fusionOpen()?handStacks().filter(x=>x.fuse).length*2:0;return Math.max(0,C.hand.length-fz-MAX_HAND)};
 function finishDiscard(){const C=S.C,s=C&&C.select;if(!s||s.type!=='discard'||(s.pick||[]).length<overHand())return;for(const c of C.hand.filter(x=>s.pick.includes(x.uid))){C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);if(C.log)clog(`패 초과: 「${CARDS[c.id].name}」 버림`)}C.select=null;$('#prompt').hidden=true;renderCombat()}
-/* 고르기: 같은 뭉치는 누를 때마다 1장씩 더 고르고, 한도에 닿으면 1장 뺌 */
-function togglePick(c,max){const C=S.C,s=C.select,pk=s.pick=s.pick||[],same=C.hand.filter(x=>stackKey(x)===stackKey(c)),free=same.find(x=>!pk.includes(x.uid));if(free&&pk.length<max)pk.push(free.uid);else{const on=[...same].reverse().find(x=>pk.includes(x.uid));if(on)pk.splice(pk.indexOf(on.uid),1)}}
+/* 고르기: 한 번 누르면 고르고, 1장만 버릴 때는 다른 카드를 누르면 바뀌고 두 번 누르면 바로 버림. 같은 뭉치는 누를 때마다 1장씩 더 고름 */
+function togglePick(c,max){const s=S.C.select,pk=s.pick=s.pick||[],same=S.C.hand.filter(x=>x.uid!==s.src&&stackKey(x)===stackKey(c));if(!same.length)return;
+  const on=same.filter(x=>pk.includes(x.uid)),free=same.find(x=>!pk.includes(x.uid)),t=Date.now(),k=stackKey(c);
+  if(max===1){if(on.length){if(s.tapK===k&&t-s.tapT<400)return finishPick();s.pick=[]}else s.pick=[free.uid];s.tapK=k;s.tapT=t;return}
+  if(free&&pk.length<max)pk.push(free.uid);else if(on.length)pk.splice(pk.indexOf(on[on.length-1].uid),1);else toast('버림',`${max}장까지 고를 수 있습니다`)}
 function doSelect(c){
   const C=S.C;if(!C.select)return;
-  if(C.select.type==='toss'){
-    togglePick(c,C.select.max);
-  }else if(C.select.type==='discard'){
-    togglePick(c,overHand());
-  }
-  $('#prompt').hidden=true;renderCombat();
+  if(C.select.type==='toss'||C.select.type==='discard')togglePick(c,tossNeed().n);
+  renderCombat();
 }
 function showSelectPrompt(){
   const C=S.C,p=$('#prompt');
-  if(C&&C.select&&C.select.type==='toss'){p.hidden=false;p.innerHTML=`<span>${C.select.label} — 버릴 카드를 패에서 고른다 <b>${(C.select.pick||[]).length} / ${C.select.max}</b></span><button class="plate-btn" id="tossDone">확인</button>`;$('#tossDone').onclick=finishToss}
-  else if(C&&C.select&&C.select.type==='discard'){p.hidden=false;p.innerHTML=`<span>패가 ${MAX_HAND}장을 넘었다 — 버릴 카드를 패에서 고른다 <b>${(C.select.pick||[]).length} / ${overHand()}</b></span><button class="plate-btn" id="discDone" ${(C.select.pick||[]).length<overHand()?'disabled':''}>확인</button>`;$('#discDone').onclick=finishDiscard}
+  p.classList.remove('tossp');p.style.top='';
+  if(C&&C.select&&(C.select.type==='toss'||C.select.type==='discard')){const s=C.select,q=tossNeed();p.hidden=false;p.classList.add('tossp');
+    p.textContent=s.type==='discard'?`패가 ${MAX_HAND}장을 넘었습니다 · ${q.n}장을 골라 버립니다`:`${s.label} · 버릴 카드를 ${q.n>1?`${q.n}장까지 `:''}고릅니다`;
+    /* 카드를 가리지 않게 패 바로 위(세로는 내 체력 칸 위)에 */
+    const st=stage.getBoundingClientRect(),y=S.orient==='port'?($('#ppanel').getBoundingClientRect().top-st.top)/S.scale:L.land.H-23.6*L.land.cfs*1.12-44;
+    p.style.top=(y-14)/UIZ-p.offsetHeight+'px'}
   else if(C&&C.select){p.hidden=false;p.innerHTML=`복제할 카드를 패에서 고른다 <button class="plate-btn" id="selCancel">취소</button>`;$('#selCancel').onclick=()=>{C.select=null;p.hidden=true;renderCombat()}}
   else p.hidden=true;
 }

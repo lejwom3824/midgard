@@ -157,5 +157,5 @@ function openGameMenu(){if(!inGame())return;
   $('#gmSv').onclick=()=>{save();openSlots('save',openGameMenu)};$('#gmDev').onclick=()=>{S.devBack=openGameMenu;openDevMenu()};
   $('#gmSave').onclick=()=>{if(save()){toast('저장','저장 기록에 저장했다');leaveToTitle()}else toast('저장 실패','저장할 수 없다')};
 }
-addEventListener('keydown',e=>{if(e.key!=='Escape'||!inGame())return;const m=$('#modal');if(m.hidden){e.preventDefault();openGameMenu()}});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!inGame())return;const m=$('#modal');if(m.hidden&&S.screen==='combat'&&S.C&&cancelToss()){e.preventDefault();return}if(m.hidden){e.preventDefault();openGameMenu()}});
 
