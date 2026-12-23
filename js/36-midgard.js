@@ -131,12 +131,12 @@ const MID_CARD={
   guard:[1,null,[60,75]],prayer:[1,null,[40,55]],duck:[1,null,[25,40]],c_stance:[1,null,[55,55]],shield:[1,null,[100,130]],sw_guard:[2,null,[90,160]],
   slash:[1,[50,60]],ms_slash:[1,[60,70]],stab:[0,[25,35]],double:[1,[25,35]],parry:[1,[45,60]],skew:[2,[130,170]],f_pi:[3,[120,300]],
   sp_butt:[0,[30,45],[15,25]],sp_counter:[1,[100,140]],
-  h_break:[1,[40,70]],h_hit:[1,[45,85]],h_shield:[1,[45,60]],h_pierce:[2,[110,160]],h_double:[2,[120,170]],h_strike:[2,[150,200]],h_sweep:[2,[80,130]],h_sound:[2,[100,140]],
-  e_anat:[3,[200,360],[50,75]],h_wall:[3,[220,240]],h_crush:[3,[150,330]],
+  h_break:[1,[40,70]],h_hit:[1,[45,85]],h_shield:[1,[45,60]],h_pierce:[2,[165,235]],h_double:[2,[120,170]],h_strike:[2,[150,200]],h_sweep:[2,[80,130]],h_sound:[2,[100,140]],
+  e_anat:[3,[200,360],[50,75]],h_wall:[3,[330,360]],h_crush:[3,[240,490]],
   n_weak:[1,[50,60]],n_tear:[1,[35,75]],n_force:[1,[10,20]],
   ms_split:[2,[120,170]],ms_flash:[0,[50,75]],ms_kendo:[1,[50,70],[5,40]],ms_kendo2:[1,[40,80]],f_ryeo:[3,[100,300]],f_dae:[5,[350,500]],f_shin:[5,[220,320]],
   sp_push:[0,[25,40]],sp_first:[1,[50,75]],sp_focus:[1,[50,70]],sp_swirl:[1,[40,60]],sp_zone:[5,[230,330]],sp_tri:[3,[90,120]],sp_pierce:[3,[170,230]],sp_wave:[3,[100,150]],
-  hm_spin:[1,[55,85]],hm_lift:[1,[60,95]],hm_throw:[1,[50,80]],hm_drop:[2,[160,220]],hf_spin:[4,[210,300]],hf_big:[3,[220,320]],hf_inert:[3,[40,65]],hf_heavy:[4,[300,420]],
+  hm_spin:[1,[55,85]],hm_lift:[1,[60,95]],hm_throw:[1,[50,80]],hm_drop:[2,[240,320]],hf_spin:[4,[270,380]],hf_big:[3,[290,410]],hf_inert:[3,[52,82]],hf_heavy:[4,[390,530]],
   u_purge:[4,[36,40]],u_exec:[3,[150,250]],
 };
 (function cardValues(){
@@ -169,6 +169,8 @@ const MID_CARD={
   fix('mimic',t=>t.replace('방어도 100','방어 위력 100'));
   fix('temper',t=>t.replace(/공격 카드 (?:데미지|위력) \+25/,'공격 카드 위력 +25 (중첩 불가)'));
   fix('e_charge',t=>t.replace('명중률 -30%','명중률 -30%\n1턴간 회피 -20%'));
+  /* 둔기: 크게 휘두르는 카드는 남은 거리를 2 줄임 */
+  for(const id of['h_pierce','h_wall','h_crush','e_anat','hm_drop','hf_big','hf_inert','hf_spin','hf_heavy'])if(CARDS[id]){CARDS[id].ap=2;fix(id,t=>t+'\n남은 거리 2 감소')}
   if(CARDS.hardtack){CARDS.hardtack.heal=13;fix('hardtack',t=>t.replace('체력 14 회복','체력 13 회복'))}
 })();
 /* 새 카드 가격(임시) · 12~14막 성직자 덱도 새 덱으로 */
@@ -180,7 +182,7 @@ const MID_CARD={
 })();
 /* ---------- 방어 숙련도 = 진화 ----------
    방어 카드는 전부, 카드마다 따로 5회 쓰면 진화 · 최대 2번. 진화마다 방어 위력이 EVO 만큼 오름. 같은 이름 카드는 함께 진화, 적은 진화하지 않음 */
-const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이']};
+const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도']};
 const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.tutB&&!r.train?r:null}catch(e){return null}};
 const evoStep=id=>{const r=evoRun();return r&&r.evo?Math.min(EVO_MAX,Math.floor((r.evo[id]||0)/EVO_N)):0};
 (function evoCards(){for(const id of Object.keys(EVO)){const d=CARDS[id];if(!d)continue;const base=d.d,t0=String(d.text||'');
