@@ -159,6 +159,7 @@ const MID_CARD={
   fix('n_force',t=>t.split('\n')[0]+'\n적중 시 표식 +1\n표식이 이미 있으면 +2');
   fix('ms_kendo2',t=>t.split('\n')[0]+'\n패에 같은 카드가 있으면 카드를 소모해 재사용\n사용 시 거리 유지 1');
   fix('f_shin',t=>t.split('\n')[0]+'\n방어도 전부 소모, 소모 2당 명중률 +1%\n크리티컬 피해량 +25%\n다음 턴부터 무아지경');
+  if(CARDS.f_yeon)CARDS.f_yeon.d=[A(150,150)];/* 카드에 보이는 값도 실제 위력으로 */
   fix('f_yeon',()=>'불씨 1 + 패의 다른 카드 수\n패를 전부 버리고 위력 150\n버린 장수만큼 재사용\n패를 3장 이상 버렸을 시 위력 +100');
   fix('e_excom',()=>'대상 패에서 가장 가격이 낮은 카드에 낙인 ((중첩 불가))'.replace('((','(').replace('))',')'));
   if(CARDS.u_exec){CARDS.u_exec.xFn=(C,E)=>{const lv=E&&E.pmk?E.pmk.lv||0:0;return(1+.2*lv)/(1+.1*lv)};fix('u_exec',t=>t.replace(/표식을 전부 소모해 (위력 [\d~]+)/,'표식을 전부 소모해 $1\n표식당 위력 +20%'))}
@@ -197,16 +198,16 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
   if(evoStep(id)>s0){const x=CARDS[id].d.find(q=>q.t==='def'),n1=CARDS[id].name;toast('진화',`${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 +${EVO[id]}${evoEva(id)>v0?` · 회피 +${evoEva(id)-v0}`:''}`);clog(`진화: ${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 ${x.a}${x.b!==x.a?'~'+x.b:''}`,'h')}
   save()}
 
-/* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
-(function cardShowStr(){
+/* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 — 나중 파일의 카드까지 들어가도록 39-doc-sync.js 끝에서 한 번 부름 ---------- */
+function cardShowStr(){
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
   const lv=()=>{try{return S&&S.run&&S.run.mode==='human'?lvAddOf(S.run.lvl):0}catch(e){return 0}};
   /* 레벨당 +1은 카드당 한 번이라 첫 위력에만 더해 보여 줌 */
-  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>{const add=first?L:0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
+  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.%]|배)/g,(m,p,a,b)=>{const add=first?L:0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
   for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
     const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){const g=ds.get;Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(g.call(this))}})}
     else{const base=String(d.text||'');Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){return mul(base)},set(v){Object.defineProperty(d,'text',{configurable:true,enumerable:true,writable:true,value:v})}})}}
-})();
+}
 
 /* ---------- 적 카드 = 같은 카드인 내 카드와 같은 값, 적 덱 (새 기획서 캐릭터 탭) ---------- */
 (function enemySame(){

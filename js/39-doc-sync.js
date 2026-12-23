@@ -96,3 +96,5 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
 /* 연계 (참고서 2 카드구상): 숨 고르기 → 숨 몰아쉬기, 몸 낮추기 → 기습 */
 try{if(CARDS.breath&&CARDS.gasp)LINK2.push(['숨 고르기 → 숨 몰아쉬기','breath','gasp',{free:1,nodisc:1},'버리지 않음 · 적 남은 거리가 줄지 않음']);if(CARDS.sw_aim&&CARDS.e_deep)LINK2.push(['급소','sw_aim','e_deep',{bleed:5},'적중 시 출혈 5']);if(CARDS.duck&&CARDS.gap)LINK2.push(['몸 낮추기 → 기습','duck','gap',{},'연계'])}catch(e){}
 
+/* 카드 설명의 위력에 지금 힘을 곱해 보여 줌 (36-midgard.js) — 모든 카드가 정해진 뒤 */
+cardShowStr();

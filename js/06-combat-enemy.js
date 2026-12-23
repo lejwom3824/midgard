@@ -157,7 +157,7 @@ async function enemyTurn(){
   if(has(E,'광기')){E.hp-=3;fxAt('enemy','광기 -3','self');renderCombat();if(checkEnemy())return}
   if(E.boss&&E.phase>=2)for(const k of knAlive())k.block=Math.floor(k.block/2);
   E.turn++;
-  if(E.apRec){const g=Math.min(E.apRec,Math.max(0,(E.cMax||0)-(E.c||0)));E.apRec=0;if(g>0){E.c+=g;clog(`${E.name}: 남은 거리가 0이 되어 불씨 +${g}`,'e');renderCombat()}}
+  if(E.apRec){const g=Math.min(E.apRec,Math.max(0,(E.cMax||0)-(E.c||0)));E.apRec=0;if(g>0){E.c+=g;clog(`${E.name}: 이번 턴에 남은 거리가 0이 되어 불씨를 되찾음 (+${g})`,'e');renderCombat()}}
   let acted=true;
   if(has(E,'겁쟁이')&&!E.coward&&E.hp<=E.maxHp*.3){E.coward=true;toast('겁쟁이','겁에 질려 행동하지 않는다');acted=false}
   if(acted){await foeBurst();if(C.over||r.hp<=0)return}

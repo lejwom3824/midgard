@@ -110,14 +110,8 @@ function eTraits(){
 }
 function enemyAcc(){const E=S.C.E;if(holdF(E))return E.acc;if(ACT[E.intent]&&ACT[E.intent].sure)return 999;return E.acc-(E.boss?E.human*5:0)}
 /* 예상 피해 범위 (카드·의도 표시용) */
-function pPreview(c,d){
-  const C=S.C,E=C.E,r=S.run,o=cardStrikeOpts(c);
-  const[a,b]=pDieRange(d),sc=atkScale()*(o.scale||1);
-  const oo={...o,nul:false};
-  const lo=formula(Math.round(pAdj(a,oo,b)*sc),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
-  const hi=formula(Math.round(pAdj(b,oo,b)*sc),o.flat,o.atk,pTraits(o),E.def,{ignoreDef:pt('pierceDef')||!!CARDS[c.id].pierce,x:(o.x||1)*trMul()}).fin;
-  return{lo,hi,ch:CARDS[c.id].sure?100:pHit(E,CARDS[c.id].acc||0)};
-}
+function pPreview(c,d,lv=true){/* 카드에 보이는 위력(cardPower)과 같은 값 · lv: 레벨 보정이 붙는 첫 주사위인지 */
+  const[lo,hi]=cardPower(c,d,lv);return{lo,hi,ch:CARDS[c.id].sure?100:pHit(S.C.E,CARDS[c.id].acc||0)}}
 function ePreview(d){
   const C=S.C,E=C.E,r=S.run,x=has(E,'무모함')&&E.firstAtk?2:1;
   const g=gimOf(E),gmx=g?(g==='read'?(GIM.read.ok()?0:1.5):GIM[g].m()):1,m=(E.dmgMul||1)*gmx;return{lo:Math.round(formula(eAdj(d.a),E.revenge,E.atk,eTraits(),pDefR(),{x}).fin*m),hi:Math.round(formula(eAdj(d.b),E.revenge,E.atk,eTraits(),pDefR(),{x}).fin*m),ch:g==='read'?(GIM.read.ok()?0:100):eHit(E)};

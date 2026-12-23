@@ -19,16 +19,29 @@ const frontOf=d=>CARD_FRONT[d.name]||d.front||(d.type==='atk'?'적을 타격합�
 function refFoe(){const C=S.C;if(!C)return null;const r=C.refFoe;if(r&&alive(r)&&foes().includes(r))return r;return liveFoes()[0]||C.E}
 function atRef(fn){const C=S.C,prev=C.E,f=refFoe();if(f)C.E=f;try{return fn()}finally{C.E=prev}}
 const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst));
-/* 위력 — 내 버프·디버프와 기준 적의 조건을 모두 적용한 값 (공격레벨·적 방어 감소는 제외) */
-function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),ms=1,oo={...o,nul:false};
-  const tt=pTraits(o),m=Math.max(0,tt.filter(t=>t.r).reduce((s,t)=>s*(1+t.v),1)+tt.filter(t=>!t.r).reduce((s,t)=>s+t.v,0))*(o.x||1)*trMul(),f=v=>Math.max(0,Math.round((Math.round(pAdj(v,oo,b)*sc*ms)+o.flat)*m));return[f(a),f(b)]}
-/* 카드 앞면 수치 — 전투 중 패에 있으면 적용된 값, 그 밖에는 기본 값 */
-function frontVals(id,inst){const live=liveCard(inst),dice=(CARDS[id].d)||[];if(!dice.length)return'';
-  const g=[];for(const x of dice){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
-  return g.map((x,gi)=>{let lo=x.a,hi=x.b,cls='';
-    if(live){if(x.t==='atk')[lo,hi]=atRef(()=>cardPower(inst,x));else if(x.t==='def'){/* 실제로 얻는 방어도: (카드 방어 위력 + 레벨 보정) × 힘 — 레벨 보정은 카드의 첫 값에만 */const ad=gi===0&&typeof pLvShow==='function'?pLvShow():0,k=typeof pAtk==='function'?pAtk():1,f=v=>Math.floor(Math.max(0,(v+ad)*k*(1+(pt('defDown')?-.25:0))));lo=f(x.a);hi=f(x.b)}
-      cls=lo+hi>x.a+x.b?' up':lo+hi<x.a+x.b?' dn':''}
-    return`<span class="cv ${x.t}${cls}">${x.t==='atk'?'위력':x.t==='def'?'방어':'회피'} <em>${lo===hi?lo:`${lo}~${hi}`}</em>${x.n>1?` × ${x.n}`:''}</span>`}).join('')}
+/* 위력 — 힘과 내 버프·디버프, 기준 적의 조건을 모두 적용한 값. 카드를 적에게 댔을 때의 예상 피해와 같은 계산 (formula) */
+function cardPower(c,x,lv=true){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false};
+  const cut=lv?0:pLvShow(),f=v=>formula(Math.round(pAdj(v-cut,oo,b)*sc),o.flat,o.atk,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)/* 드러남 +25% */*trMul()}).fin;return[f(a),f(b)]}
+/* 낼 때 위력이 정해지는 카드는 지금 상황의 값 (방패 밀기: 방어도의 50% · 연속절단: 다른 카드 3장 이상이면 250) */
+function liveDice(id,inst){const C=S.C,d=CARDS[id].d||[];if(!liveCard(inst))return d;
+  if(id==='shpush'){const v=Math.round((C.block||0)*.5);return[{...A(v,v)}]}
+  if(id==='f_yeon'){const v=C.hand.filter(x=>x!==inst).length>=3?250:150;return[{...A(v,v)}]}
+  return d}
+/* 카드 수치 — base: (카드 위력 + 레벨 보정) × 힘, 뒷면 글과 같은 값 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드의 첫 값에만 */
+function cardNums(id,inst){const live=liveCard(inst),g=[];
+  const B=(CARDS[id].d)||[],V=liveDice(id,inst);
+  B.forEach((x,i)=>{const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1,v:V[i]||x})});
+  const first=g.findIndex(x=>x.t==='atk'||x.t==='def');
+  const r=S.run,h=!!(r&&r.mode==='human'),k=h?STR(r.lvl||1):1;
+  return g.map((x,i)=>{const ad=i===first?pLvShow():0,p=x.t==='atk'||x.t==='def',f=v=>!p?v:(x.t==='def'?Math.floor:Math.round)((v+ad)*k),base=[f(x.a),f(x.b)];let v=base;
+    if(live){if(x.t==='atk')v=atRef(()=>cardPower(inst,x.v,i===first));else if(x.t==='def'){const q=n=>Math.floor(Math.max(0,(n+ad)*pAtk()*(1+(pt('defDown')?-.25:0))));v=[q(x.v.a),q(x.v.b)]}}
+    return{t:x.t,n:x.n,base,lo:v[0],hi:v[1],cls:v[0]+v[1]>base[0]+base[1]?' up':v[0]+v[1]<base[0]+base[1]?' dn':''}})}
+const numTxt=(a,b)=>a===b?''+a:`${a}~${b}`;
+/* 카드 앞면 수치 */
+function frontVals(id,inst){return cardNums(id,inst).filter(x=>x.t==='eva'||(CARDS[id].d||[]).some(y=>y.t===x.t&&y.b>0)||liveCard(inst)).map(x=>`<span class="cv ${x.t}${x.cls}">${x.t==='atk'?'위력':x.t==='def'?'방어':'회피'} <em>${numTxt(x.lo,x.hi)}</em>${x.n>1?` × ${x.n}`:''}</span>`).join('')}
+/* 뒷면 글의 위력 · 방어 위력도 앞면과 같은 지금 값으로 */
+function liveText(d,inst){if(!liveCard(inst))return d.text;const L=cardNums(inst.id,inst).filter(x=>x.t==='atk'||x.t==='def');
+  return String(d.text).replace(/(방어 )?위력 (\d+(?:~\d+)?)(?![\d.]|배)/g,(m,p,v)=>{const i=L.findIndex(x=>x.t===(p?'def':'atk')&&(numTxt(...x.base)===v||x.base.join('~')===v));if(i<0)return m;const x=L.splice(i,1)[0];return(p||'')+'위력 '+numTxt(x.lo,x.hi)})}
 /* 카드 조건 — 지금 켜진 조건은 뒷면에서 빛남 (결과로 정해지는 조건은 미리 켜지지 않음) */
 const otherSame=(c,C)=>C.hand.some(x=>x.id===c.id&&x.uid!==c.uid);
 const CARD_COND=[
@@ -54,11 +67,11 @@ function cardWpns(id){const d=CARDS[id];if(d.hammer)return['둔기'];if(MS_IDS.h
 function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!WPN3.includes(x));if(f.length===L[0].split(/\s*·\s*/).length)return t;if(f.length)L[0]=f.join(' · ');else L.shift();return L.join('\n')}
 /* 카드별 숙련도 (사용 횟수 / 최대) — 카드 뒷면 */
 function cardMsLine(id){const r=S.run;if(!r||r.mode!=='human'||r.train)return'';const cap=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,n=Math.min(cap,(r.glUse||{})[id]||0);
-  return`<div class="bms" style="font-size:12px;color:${n>=cap?'#8a8272':'#e4c48e'};text-align:center;margin-bottom:3px">숙련도 ${n} / ${cap}${n>=cap?' · 완성':''}</div>`}
+  return`<div class="bms" style="font-size:12px;color:${n>=cap?'#8a8272':'#e4c48e'};text-align:center;margin-bottom:3px">카드 숙련도 ${n} / ${cap}${n>=cap?' · 완성':''}</div>`}
 function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id);
   return`<div class="bfoot">${cardMsLine(id)}<div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div></div>`}
 function cardLines(d,inst){
-  return wpnStrip(d.text).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
+  return wpnStrip(liveText(d,inst)).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
     const t=p.replace(/공격 (\d+)~(\d+)/g,'위력 $1~$2').replace(/(\d+)~(\d+)/g,'<span class="rng">$1~$2</span>');
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
 function facesHTML(id,costBlock,inst,n=1){
@@ -222,9 +235,9 @@ function bindCard(el,key){
 function hpPreview(c,n,f){
   document.querySelectorAll('.hppv,.hppvt').forEach(x=>x.remove());
   const C=S.C;if(!c||!C||!f||!alive(f)||S.screen!=='combat')return;
-  const d=CARDS[c.id],dice=(d.d||[]).filter(x=>x.t==='atk');if(!dice.length)return;
+  const d=CARDS[c.id],all=liveDice(c.id,c),lead=all.find(x=>x.t==='atk'||x.t==='def'),dice=all.filter(x=>x.t==='atk');if(!dice.length)return;
   const prev=C.E;C.E=f;let lo=0,hi=0,ch=100;
-  try{for(const x of dice){const v=pPreview(c,x);lo+=v.lo;hi+=v.hi;ch=v.ch}}catch(e){C.E=prev;return}
+  try{dice.forEach((x,i)=>{const v=pPreview(c,x,i===0&&x===lead);lo+=v.lo;hi+=v.hi;ch=v.ch})}catch(e){C.E=prev;return}
   const o=(()=>{try{return cardStrikeOpts(c)}catch(e){return{}}})();C.E=prev;
   lo*=n;hi*=n;const bl=o.pierce?0:(f.block||0);
   const aLo=Math.max(0,f.hp-Math.max(0,hi-bl)),aHi=Math.max(0,f.hp-Math.max(0,lo-bl));
