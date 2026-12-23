@@ -181,8 +181,12 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
   sc.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{const n=+b.dataset.row;
     M.path=M.path.slice(0,n-1);M.row=n-1;r.floor=n-1;M.shops=M.path.filter(p=>p.t==='shop').length;M.bossDone=false;M.opts=genOpts(r,n);
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
+/* 사용 무기가 바뀐 카드 (12월 23일): 예전 저장의 덱에 있고 지금 무기로 쓸 수 없으면 카드 보관함으로 */
+const WPN_MOVED=new Set(['e_bash','e_crush','e_shatter','double','parry','n_twin','sw_guard','skew']);
+function wpnMovedOut(r){if(!r||r.mode!=='human'||r.tutB||r.train||!Array.isArray(r.deck))return;const out=r.deck.filter(c=>WPN_MOVED.has(c.id)&&!wpnOk(c.id));if(!out.length)return;
+  r.deck=r.deck.filter(c=>!out.includes(c));r.store=(r.store||[]).concat(out);save();toast('덱',`사용 무기가 바뀐 카드 ${out.length}장은 카드 보관함으로`)}
 function resumeAt(){
-  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return showA1End();if(!at)return showMap();
+  wpnMovedOut(S.run);const r=S.run,at=r.at;if(at&&at.kind==='a1end')return showA1End();if(!at)return showMap();
   if(at.kind==='combat')return startCombat(JSON.parse(JSON.stringify(at.enemies||at.enemy)));
   if(at.kind==='shopAsk')return eventPanel('상점','','길가에 상점이 열려 있다.',[{b:'상점에 입장한다',s:'물건을 둘러본다',f:()=>{r.at={kind:'shop'};r.shop=null;genShop();save();transition(resumeAt)}},{b:'지나간다',s:'들르지 않고 다음 막으로',f:()=>{r.at=null;save();showMap()}}]);
   if(['fall','land','dir','a2first','a2rain'].includes(at.kind))return showA1End();/* 예전 저장 — 2장은 지움 */

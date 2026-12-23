@@ -65,7 +65,7 @@ const WEAPON={
   w_h3:{n:'멋들어진 망치',c:'둔기',g:'rare',tier:3,atk:2,wd:6,hb:8,t:'공격레벨 +2 · 무기 피해 +6 · 가까울 때 공격하면 방어도 8'}};
 for(const k in WEAPON){const w=WEAPON[k],cl=w.c==='검'?'검 계열':w.c==='창'?'창 계열 · 창 거리 보정':'둔기 계열 · 가까울 때만 공격';w.t=cl+' · '+w.t}
 /* 카드마다 쓸 수 있는 무기: 물리적으로 불가능한 동작인 카드만 그 무기에서 막음, 목록에 없는 카드는 검·창·둔기 모두 */
-const CARD_WPN={sp_butt:['창'],sp_counter:['창'],e_spin:['둔기'],e_anat:['둔기'],slash:['검','창'],ms_slash:['검','창'],double:['검','창'],parry:['검','창'],f_pi:['검','창'],stab:['검','창'],n_tear:['검','창']};
+const CARD_WPN={sp_butt:['창'],sp_counter:['창'],e_spin:['둔기'],e_anat:['둔기'],slash:['검','창'],ms_slash:['검','창'],double:['검'],parry:['검'],n_twin:['검'],sw_guard:['검'],skew:['창'],f_pi:['검','창'],stab:['검','창'],n_tear:['검','창']};
 const MS_IDS=new Set(['ms_slash','ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi','f_ryeo','f_dae','f_shin','f_yeon']),NORD_IDS=new Set(['n_weak','n_tear','n_force','u_exec']),SP_IDS=new Set(['sp_push','sp_first','sp_focus','sp_swirl','sp_zone','sp_tri','sp_pierce','sp_wave']);
 const WCLS=new Proxy({},{get:(o,k)=>WEAPON[k]?WEAPON[k].c:undefined}),NORD_W={has:k=>!!(WEAPON[k]&&WEAPON[k].nord)};
 const wNow=()=>{const r=S.run;return r&&r.mode==='human'&&WEAPON[r.weapon]||null},wpnAtk=()=>{const w=wNow();return w&&w.atk||0},wpnDmg=()=>{const w=wNow();return w&&w.wd||0},wpnAcc=()=>{const w=wNow();return w&&w.acc||0};

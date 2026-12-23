@@ -7,7 +7,7 @@
    연계가 켜질 카드는 패에서 테두리가 빛남 (발견 전에도). 기록: 한 번 발동하면 열리고 안 쓴 연계는 이름까지 ???, 판이 끝나도 유지. */
 /* 새 카드 3장 — 원문에 수치까지 적혀 있던 것 */
 CARDS.shpush={name:'방패 밀기',cost:1,type:'atk',rar:'rare',d:[A(0,0)],apPush:1,text:'지금 방어도의 50%를 소모하고 그 값으로 공격\n적중 시 대상 남은 거리 +1\n방어도가 0이어도 사용 가능',flavor:''};
-CARDS.skew={name:'꿰기',cost:2,type:'atk',rar:'adv',d:[A(130,180)],text:'공격 130~180',flavor:''};
+CARDS.skew={name:'꿰기',wpn:['창'],cost:2,type:'atk',rar:'adv',d:[A(130,180)],text:'공격 130~180',flavor:''};
 CARDS.weave2={name:'엮기',cost:1,type:'skill',rar:'rare',heal:25,draw:1,text:'체력 25 회복\n드로우 1\n패에 이름에 실이 든 카드가 없으면 코스트 0',flavor:''};
 Object.assign(CARD_PRICE,{shpush:80,skew:180,weave2:90});
 /* 2단 연계 — [이름, 앞 카드, 뒤 카드, 효과] (V3.0 재작성: 소유자 "이 카드 쓴 다음 이 카드 쓰면 강해지는구나" — 연계마다 이름과 그 카드에 맞는 효과)

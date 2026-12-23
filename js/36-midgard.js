@@ -127,7 +127,7 @@ gainExp=function(){};
 /* ---------- 카드 값: 카드마다 따로 (새 기획서 카드 탭) — [불씨, 공격 위력, 방어 위력] ---------- */
 const MID_CARD={
   e_rend:[2,[40,120]],e_curse:[2,[50,60],[5,5]],gap:[1,[20,70]],smash:[2,[110,160]],c_est:[1,[20,30]],hook:[1,[40,60]],e_charge:[2,[80,130]],e_rush:[3,[220,350]],e_strike:[1,[60,80]],
-  e_bash:[2,[120,210]],mimic:[2,[130,190]],e_crush:[2,[70,120]],e_shatter:[2,[100,150]],
+  e_bash:[2,[120,210]],mimic:[2,[130,190]],e_crush:[2,[70,120]],e_shatter:[1,[70,100]],
   guard:[1,null,[60,75]],prayer:[1,null,[40,55]],duck:[1,null,[25,40]],c_stance:[1,null,[55,55]],shield:[1,null,[100,130]],sw_guard:[2,null,[90,160]],
   slash:[1,[50,60]],ms_slash:[1,[60,70]],stab:[0,[25,35]],double:[1,[25,35]],parry:[1,[45,60]],skew:[2,[130,170]],f_pi:[3,[120,300]],
   sp_butt:[0,[30,45],[15,25]],sp_counter:[1,[100,140]],
@@ -222,7 +222,7 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
   if(ACT['명령 이행-방패 세우기'])ACT['명령 이행-방패 세우기'].cost=1;
   const same={'막기':'guard','말뿐인 저주':'e_curse','어설픈 베기':'slash','무리한 돌격':'e_charge','약점 노리기':'n_weak','내려찍기':'smash',
     '명령 이행-베기':'ms_slash','명령 이행-내려찍기':'smash','명령 이행-처단':'u_purge','명령 이행-방패 세우기':'shield','명령 이행-빈틈 노리기':'gap',
-    '행동-약점 찢기':'n_tear','행동-표식 강제 부여':'n_force','행동-파쇄':'e_shatter','행동-처형 집행':'u_exec','꿰기':'skew','자루 치기':'sp_butt',
+    '행동-약점 찢기':'n_tear','행동-표식 강제 부여':'n_force','행동-으깨기':'e_shatter','행동-처형 집행':'u_exec','꿰기':'skew','자루 치기':'sp_butt',
     '뼈와 살의 해체학':'e_anat','으스러트리기':'e_crush','박 살':'e_bash','뜯어지는 강타':'e_rend'};
   for(const[k,id] of Object.entries(same)){const a=ACT[k],c=CARDS[id];if(!a||!c||!Array.isArray(c.d))continue;
     const t=a.k==='def'?'def':'atk';const d=c.d.filter(x=>x&&x.t===t).map(x=>({...x}));if(d.length)a.d=d}
@@ -248,7 +248,7 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
   deck('priest',{'막기':2,'강타':2,'말뿐인 저주':1,'파문 선고':1,'내려찍기':1});
   deck('cultist',{'어설픈 베기':2,'무리한 돌격':1,'약점 노리기':2,'숨 고르기':1,'기습':1,'몸 낮추기':2});
   deck('inquisitor',{'명령 이행-베기':2,'명령 이행-내려찍기':2,'명령 이행-처단':1,'검 들어 막기':2});
-  deck('nordJudge',{'행동-약점 찢기':2,'행동-표식 강제 부여':2,'행동-파쇄':1,'행동-처형 집행':1,'양손베기':1,'약점 확인':2});
+  deck('nordJudge',{'행동-약점 찢기':2,'행동-표식 강제 부여':2,'행동-으깨기':1,'행동-처형 집행':1,'양손베기':1,'약점 확인':2});
   if(ENEMY.nordJudge){ENEMY.nordJudge.passives=(ENEMY.nordJudge.passives||[]).filter(p=>p[0]!=='번진 재');ENEMY.nordJudge.passives.push(['번진 재','회피 -25%'])}
 })();
 
