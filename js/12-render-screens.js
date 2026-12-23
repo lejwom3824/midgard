@@ -210,6 +210,7 @@ function renderPlayer(){
   if(C.pBurn)chips.push(kwChip('burn',C.pBurn,`소각 ${C.pBurn}`));
   if(C.temper)chips.push(stChip('temper',C.temper*20,`단련 +${C.temper*20}`,'steel'));
   if(C.recoil)chips.push(stChip('recoil',C.recoil,`반동 ${C.recoil}`));
+  if(C.critNext>0)chips.push(stChip('focus',`+${C.critNext}`,`다음 공격 카드 치명타 확률 +${C.critNext}%p`));
   if(C.hold)chips.push(stChip('hold','','버팀'));
   if(C.ashBonus)chips.push(stChip('ash',`+${C.ashBonus}`,`재의 흔적 · 다음 카드 +${C.ashBonus}`));
   if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 불씨 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){for(const[u,nm]of[[false,'합성 재료'],[true,'궁극기']]){const L=C.lockDisc.filter(x=>!!x.u===u);if(L.length){const t=Math.min(...L.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`${nm} ${t}턴 뒤 복귀`,'steel'))}}}

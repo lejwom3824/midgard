@@ -31,7 +31,7 @@ const linkGlow=c=>{const C=S.C;if(!C||C.over||C.phase!=='player')return'';return
 const linkShieldFree=()=>!!link2Of('shpush');
 /* 카드를 낼 때 — 남은 거리를 줄이지 않으면 true. 피해 배율은 L.x, 나머지 효과는 카드가 끝난 뒤 linkAfter */
 function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post={};L.nodisc=0;
-  const add=(r,why)=>{if(r.x)L.x*=r.x;if(r.free)free=true;for(const k of['blk','push'])if(r[k])L.post[k]=(L.post[k]||0)+r[k]};
+  const add=(r,why)=>{if(r.x)L.x*=r.x;if(r.free)free=true;for(const k of['blk','push','bleed'])if(r[k])L.post[k]=(L.post[k]||0)+r[k]};
   const p=link2Of(id);if(p){add(p[3]);if(p[3].nodisc)L.nodisc=1;fxAt('player',p[0],'info');clog(`연계 「${p[0]}」: ${CARDS[p[1]].name} → ${d.name} — ${p[4]}`,'h');linkOpen('2:'+p[0],p[0])}
   for(const x of LINK_DEEP){if(L.done[x.k])continue;const st=L.step[x.k]||0;if(x.s[st]!==id)continue;L.step[x.k]=st+1;
     if(st+1<x.s.length){clog(`심화 연계 ${st+1} / ${x.s.length}`);continue}
@@ -40,6 +40,7 @@ function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post
   L.prev=id;L.pt=C.turn;return free}
 function linkAfter(){const C=S.C;if(!C||!C.lk||!C.lk.post)return;const L=C.lk,p=L.post;L.post=null;L.x=1;if(C.over)return;const E=C.E;
   if(p.blk&&!noBlk()){C.block+=p.blk;fxAt('player',`+${p.blk} 방어도`,'block')}
+  if(p.bleed&&C.lastAtkHit&&E&&alive(E))bleedGiveE(E,p.bleed);/* 적중했을 때만 */
   if(p.push&&E&&alive(E)&&!E.noAct&&E.apMax>0){const a0=E.ap;E.ap=Math.min(E.apMax,E.ap+p.push);if(E.ap>a0){clog(`${E.name}: 남은 거리 +${E.ap-a0}`);knockFx(E,E.ap-a0)}}
   renderCombat()}
 /* 턴 시작 — 자유로울 지니 */

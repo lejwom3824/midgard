@@ -122,7 +122,7 @@ async function playCardRaw(uid,o={}){
     C.distT=C.distT||[];if(!C.distT.includes(c.id))C.distT.push(c.id);if(pt('picky')&&C.distT.length>=4&&!C.pickyT){C.pickyT=true;C.drawPen=(C.drawPen||0)+1;clog(`${PTRAIT.picky.n}: 다음 턴 드로우 -1`)}
     const ce=k.e!=null?k.e:(k.pct||0);C.climaxNow=pt('climax')&&d.type==='atk'&&C.lastCost!=null&&ce>C.lastCost?15:0;if(C.climaxNow)clog(`${PTRAIT.climax.n}: 공격 위력 +15`);C.lastCost=ce;
     C.critP=0;C.firstNow=d.first&&C.cardsT===1?d.first:0;if(C.firstNow)clog(`${cardName(c.id,c)}: 이번 턴 첫 카드 — 적중 시 치명타`);
-    C.stopNow=0;C.accNow=0;if(d.type==='atk'){if(C.critNext){C.critP=C.critNext;C.critNext=0;clog(`휘감기: 이번 카드 치명타 확률 +${C.critP}%p`)}if(C.stopArm){C.stopNow=20;C.stopArm=0;clog(`${PTRAIT.stopHere.n}: 공격 위력 +20`)}if(pt('hurry')&&!C.firstAtkT)C.accNow-=15;C.firstAtkT=true;if(C.gapArm){C.accNow+=15;C.gapArm=false;clog(`${PTRAIT.gapSpot.n}: 명중률 +15%p`)}}
+    C.stopNow=0;C.accNow=0;if(d.type==='atk'){if(C.critNext){C.critP=C.critNext;C.critNext=0;clog(`이번 카드 치명타 확률 +${C.critP}%p`)}if(C.stopArm){C.stopNow=20;C.stopArm=0;clog(`${PTRAIT.stopHere.n}: 공격 위력 +20`)}if(pt('hurry')&&!C.firstAtkT)C.accNow-=15;C.firstAtkT=true;if(C.gapArm){C.accNow+=15;C.gapArm=false;clog(`${PTRAIT.gapSpot.n}: 명중률 +15%p`)}}
     if(d.type==='atk')C.atkT=true;if(d.type==='def')C.defT=true;if(pt('impro')&&C.atkT&&C.defT&&!C.improT){C.improT=true;drawN(1);clog(`${PTRAIT.impro.n}: 드로우 1`)}}
   C.hand.splice(C.hand.indexOf(c),1);removeHandEl(uid);
   if(U){const pid=C.lastCid;if(pid!=null){if(pt('fresh'))C.freshN=pid!==c.id?Math.min(10,(C.freshN||0)+1):0;if(pt('same'))C.sameN=pid===c.id?Math.min(10,(C.sameN||0)+1):0}C.lastCid=c.id}
@@ -184,6 +184,7 @@ async function playCardRaw(uid,o={}){
       }
     C._lastUse=c.id;if(U&&d.onUse)try{d.onUse(hitAny,c)}catch(e){}
     if(U)switch(c.id){
+      case'sw_aim':C.critNext=(C.critNext||0)+20;fxAt('player','치명타 확률 +20%p','info');clog('칼끝 겨누기: 다음 공격 카드 치명타 확률 +20%p');break;
       case'steam':C.nextEnergy+=2;break;
       case'mimic':if(!hitAny)gainBlock(Math.floor(100*pAtk()),0,'어딘가의 무구',true);break;
       case'ornament':C.discount=true;break;
