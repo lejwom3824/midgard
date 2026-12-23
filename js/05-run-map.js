@@ -113,7 +113,7 @@ function dmPlan(r){const M=r.map,row=M.row+1;if(!ch1Fixed(r)||row>BOSS_ROW)retur
   if(M.plan&&M.plan.row===row&&M.plan.n===M.opts.length)return M.plan.a;const used=[],seen=[];
   const a=M.opts.map(t=>{if(t!=='battle')return null;
     let foes;if(tow12(r,row))foes=tower12();else{let k=ch1Foe(row);if(row>=5&&seen.includes(k)&&rnd()<.7){const o=['priest','cultist','candidate'].filter(x=>!seen.includes(x));if(o.length)k=pick(o)}seen.push(k);foes=[makeEnemy(k)]}
-    const rw=shuffle(rwPool()).find(id=>wpnOk(id)&&!used.includes(id)&&!START_DECK.some(d=>d[0]===id))||null;/* 시작 덱 카드는 내걸지 않음 */used.push(rw);return{foes,rw}});
+    const rw=shuffle(rwPool()).find(id=>wpnOk(id)&&!used.includes(id)&&!START_DECK.some(d=>d[0]===id)&&(!pt('legend')||CARDS[id].type==='atk'))||null;/* 시작 덱 카드는 내걸지 않음 */used.push(rw);return{foes,rw}});
   M.plan={row,n:M.opts.length,a};return a}
 const dmFoeName=p=>{const g=[];for(const f of p.foes){const x=g.find(y=>y.n===f.name);if(x)x.k++;else g.push({n:f.name,k:1,lv:f.lv})}return g.map(x=>x.k>1?`${x.n} ${x.k}`:x.n).join(' · ')};
 function genOpts(r,row){

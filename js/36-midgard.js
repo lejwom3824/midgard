@@ -100,8 +100,8 @@ rollHero=function(diff){diff=CDIFF[diff]?diff:'easy';const D=CDIFF[diff];
 /* 레전드 편식: 얻는 카드 중 공격 카드가 아닌 것은 같은 등급의 공격 카드로 */
 function legendize(ids,okFn){if(!pt('legend'))return ids;const used=new Set(ids);
   return ids.map(id=>{const d=CARDS[id];if(!d||d.type==='atk')return id;const g=cardGrade(id);
-    const alt=shuffle(Object.keys(CARDS).filter(x=>CARDS[x].type==='atk'&&cardGrade(x)===g&&!used.has(x)&&(!okFn||okFn(x))));if(!alt.length)return id;used.add(alt[0]);return alt[0]})}
-rewardCards=(f=>function(){const ids=f();return legendize(ids,x=>cardPrice(x)!=null)})(rewardCards);
+    let alt=shuffle(Object.keys(CARDS).filter(x=>CARDS[x].type==='atk'&&cardGrade(x)===g&&!used.has(x)&&(!okFn||okFn(x))));if(wpnOk(id)&&alt.some(wpnOk))alt=alt.filter(wpnOk);/* 지금 무기로 쓸 수 있던 카드는 쓸 수 있는 카드로 */if(!alt.length)return id;used.add(alt[0]);return alt[0]})}
+rewardCards=(f=>function(first,top){const ids=f(first,top);/* 지도에 적힌 카드 · 정예 희귀 보장을 그대로 넘김 */return legendize(ids,x=>cardPrice(x)!=null)})(rewardCards);
 shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=shopMul(),ids=legendize(o.cards.map(c=>c.id),x=>cardPrice(x)!=null);o.cards=ids.map(id=>({id,price:Math.round(cardPrice(id)*m)}));return o})(shopStock);
 
 /* ---------- 갱신도(GL)와 레벨 ---------- */
