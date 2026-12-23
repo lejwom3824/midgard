@@ -84,7 +84,7 @@ function canPlay(c){
   if(c.id==='u_exec'&&!(C.E&&C.E.pmk&&C.E.pmk.lv>=3))return'대상의 표식이 Ⅲ 이상이어야 사용할 수 있습니다';
   if((SP_IDS.has(c.id)||c.id==='sp_butt'||c.id==='sp_counter')&&!spearOn())return'창이 있어야 쓸 수 있습니다';
   if(c.id==='sp_butt'&&!(C.E&&C.E.apMax>0&&C.E.ap/C.E.apMax<=.3))return'남은 거리가 30% 이하일 때 사용할 수 있습니다';
-  if(c.id==='sp_counter'&&!(C.E&&C.E.apMax>0&&C.E.ap===1))return'대상 남은 거리가 1일 때 사용할 수 있습니다';
+  if(c.id==='sp_counter'&&!(C.E&&C.E.apMax>0&&C.E.ap<=2))return'대상 남은 거리가 2 이하일 때 사용할 수 있습니다';
   if(c.id==='e_anat'&&!(C.E&&C.E.apActN>0))return'상대가 행동 포인트 소모로 한 번 이상 행동해야 사용할 수 있습니다';
   if(c.id==='u_purge'&&(C.pPurge||0)<3)return`아직 쓸 수 없다 · ${Math.min(3,C.pPurge||0)}/3`;
   }
@@ -177,6 +177,7 @@ async function playCardRaw(uid,o={}){
     if(U)if(d.hold)C.hold=true;
     if(U)if(d.heal)heal(d.heal);
     if(!(o.reuse>2)){if(d.draw)drawN(d.draw);if(d.gainE)C.energy+=d.gainE}
+    if(U&&C.critAny&&c.id==='sw_flurry'){C.energy+=1;fxAt('player','불씨 +1','info');clog('몰아 베기 · 치명타: 불씨 +1')}
     if(critCard&&C.critAny&&c.id==='ms_flash'){drawN(1);clog('일섬 · 치명타: 드로우 +1')}
     if(U){C.pas=C.pas||{};const PS={f_ryeo:['storm','몰아치는 격류'],f_dae:['legend','전설'],f_shin:['trance','무아지경'],sp_zone:['zone','권역'],sp_tri:['ilgyeok','일격필살'],sp_pierce:['fixate','필살의 집념'],sp_wave:['sea','해수면'],...HM_PAS}[c.id];
       if(PS&&C.pas[PS[0]]==null){C.pas[PS[0]]=PS[0]==='legend'?{t:C.turn,dmg:0}:C.turn;clog(`${PS[1]}: 다음 턴부터 적용`)}

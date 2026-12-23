@@ -34,10 +34,11 @@ const CARDS={
   ms_slash:{name:'베기',sword:1,cost:1,type:'atk',rar:'common',d:[A(100,150)],text:'공격 100~150',flavor:''},
   double:{name:'연속 베기',wpn:['검'],cost:1,type:'atk',rar:'common',d:[A(40,55),A(40,55)],text:'공격 40~55 × 2',flavor:''},
   parry:{name:'흘려 베기',wpn:['검'],cost:1,type:'atk',rar:'common',text:'이번 턴 회피 +10\n회피 성공 시 공격 90~120',flavor:''},
-  f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'adv',ap:2,d:[A(200,430)],text:'공격 200~430\n남은 거리 2 감소',flavor:''},
+  f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'rare',ap:2,d:[A(200,430)],text:'공격 200~430\n남은 거리 2 감소',flavor:''},
+  sw_flurry:{name:'몰아 베기',sword:1,wpn:['검'],cost:2,type:'atk',rar:'rare',crit:1,d:[A(45,60),A(45,60),A(45,60)],text:'공격 45~60 × 3\n치명타가 한 번이라도 나면 불씨 +1',flavor:''},
   /* 창 — 공격 */
   sp_butt:{name:'자루 치기',cost:0,type:'atk',rar:'common',d:[A(60,90),D(30,45)],text:'남은 거리 30% 이하일 때 사용\n공격 60~90\n방어 30~45',flavor:''},
-  sp_counter:{name:'맞찌르기',cost:1,type:'atk',rar:'adv',d:[A(200,260)],text:'대상 남은 거리가 1일 때 사용\n공격 200~260',flavor:''},
+  sp_counter:{name:'맞찌르기',cost:1,type:'atk',rar:'rare',d:[A(200,260)],text:'대상 남은 거리가 2 이하일 때 사용\n공격 200~260',flavor:''},
   /* 둔기 — 공격 */
   h_break:{name:'깨뜨리기',hammer:1,cost:1,type:'atk',rar:'common',shatter:1,d:[A(90,130)],text:'공격 90~130\n파쇄',flavor:''},
   h_hit:{name:'때리기',hammer:1,cost:1,type:'atk',rar:'common',d:[A(105,155)],text:'공격 105~155',flavor:''},
