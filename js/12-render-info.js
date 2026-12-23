@@ -28,7 +28,7 @@ function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='s
     <div class="face back r-${ult?'ult':'none'} t-${ty}"><div class="bname">${n}</div><div class="btext"><div>${det.length?det.join('<br><br>'):'추가 효과 없음'}</div></div></div>
   </div></div></div>`;z.hidden=false;
   const cd=z.firstChild;cd.onclick=e=>{e.stopPropagation();cd.classList.toggle('flipped')};z.onclick=e=>{e.stopPropagation();z.hidden=true;z.innerHTML=''};
-  cd.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1)'});tbEv('foeZoom')}
+  cd.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1)'})}
 /* 상태 목록 — 캐릭터 창 안에서 봄: 상태 칩을 눌러도 캐릭터를 눌러도 같은 창이 열림 (작은 칩을 정확히 누를 필요 없음) */
 function stRows(box,first){const all=box?[...box.querySelectorAll('.chip')]:[];if(!all.length)return'';const hit=first!=null&&all.find(x=>chipText(x)===first),sorted=hit?[hit,...all.filter(x=>x!==hit)]:all;
   return`<div class="st-list">${sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return`<div${x===hit?' class="on"':''}><b>${sv?sv.outerHTML:''}${t}</b><span>${statusRule(t)||'설명이 아직 없습니다.'}</span></div>`}).join('')}</div>`}
@@ -40,7 +40,7 @@ function foeMini(n,f,k,mark){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill
 function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key]||{};if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
-  tab=tab||(S.tb?'hand':C.foeTab||'sum');if(f.noAct&&tab!=='pas')tab='pas';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
+  tab=tab||(C.fb?'hand':C.foeTab||'sum');if(f.noAct&&tab!=='pas')tab='pas';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
   const m=$('#modal');m.hidden=false;m.classList.add('side','fleft');
   const hid=f.key==='connector',Q=v=>hid?'???':v;
   const fac=f.nord||d.nord?'노르드교':['priest','inquisitor','einherjar','bishop','burner','husk'].includes(f.key)?'노른교':'';
@@ -77,7 +77,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
     const tip=statusRule(el.textContent);if(!tip)return;const r=el.getBoundingClientRect(),pr=pn.getBoundingClientRect(),sc=pr.width/pn.offsetWidth||1,d=document.createElement('div');d.className='kwtip';
     d.innerHTML=`<b>${el.textContent}</b>${tip}`;pn.appendChild(d);d.style.left=Math.max(8,Math.min(pn.offsetWidth-d.offsetWidth-8,(r.left-pr.left)/sc))+'px';d.style.top=((r.bottom-pr.top)/sc+6)+'px'});
   m.querySelector('.foep').addEventListener('click',()=>m.querySelectorAll('.kwtip').forEach(x=>x.remove()));
-  $('#mClose').onclick=closeModal;tbEv('foePanel')}
+  $('#mClose').onclick=closeModal;fbEv('foe')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
 function openMePanel(first){const C=S.C,r=S.run;if(!C||drag)return;if(typeof first!=='string')first=null;
   const m=$('#modal');m.hidden=false;m.classList.add('side');m.classList.remove('fleft');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
@@ -86,7 +86,7 @@ function openMePanel(first){const C=S.C,r=S.run;if(!C||drag)return;if(typeof fir
       <div data-st="atk"><span>레벨</span><b>${(S.run&&S.run.lvl)||1}</b></div><div data-st="def"><span>힘</span><b>${pAtk().toFixed(2)}</b></div>
       <div data-st="acc"><span>명중률</span><b>${pAcc()}%</b></div><div data-st="eva"><span>회피</span><b>${pEva()+(C.evaB||0)}%</b></div></div>
     </div>`;
-  $('#mClose').onclick=closeModal;tbEv('mePanel')}
+  $('#mClose').onclick=closeModal}
 
 function openEnemyInfo(){
   const C=S.C;if(!C||drag)return;const E=C.E,d=ENEMY[E.key],r=S.run;
@@ -111,7 +111,7 @@ addEventListener('keydown',e=>{
 
 
 /* V2.39.85.24 상태창은 다른 조작을 하면 자동으로 닫힘 */
-document.addEventListener('pointerdown',e=>{const m=$('#modal');if(!m||m.hidden||!m.classList.contains('side')||S.modalLock||(S.tb&&!S.tb.paused))return;
+document.addEventListener('pointerdown',e=>{const m=$('#modal');if(!m||m.hidden||!m.classList.contains('side')||S.modalLock)return;
   const t=e.target;if(t&&t.closest&&(t.closest('.fpanel')||t.closest('#fczoom')))return;closeModal()},true);
 
 function foeChipsOf(E){const C=S.C;

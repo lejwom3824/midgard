@@ -1,16 +1,16 @@
 "use strict";
 /* ================= 남긴 카드 (새 기획서 12월 20일) =================
    세계선을 삭제할 때만 고를 수 있는 보상: 그 세계선의 보관함에서 카드 5장을 골라 영구히 남김
-   세계선을 지울 때마다 쌓임 · 새로 시작할 때 그중 5장까지 골라 들고 감 (튜토리얼 제외) — 들고 간 카드는 1막부터 바로 덱에 넣을 수 있음 (소유자 12월 23일) */
+   세계선을 지울 때마다 쌓임 · 새로 시작할 때 그중 5장까지 골라 들고 감 — 들고 간 카드는 1막부터 바로 덱에 넣을 수 있음 (소유자 12월 23일) */
 const KEEPC_KEY='midgard-n1-keepcards-v1',KEEPC_N=5;
 function keepCards(){try{const a=JSON.parse(localStorage.getItem(KEEPC_KEY)||'[]');return Array.isArray(a)?a.filter(id=>CARDS[id]):[]}catch(e){return[]}}
 function keepCardsAdd(ids){try{localStorage.setItem(KEEPC_KEY,JSON.stringify(keepCards().concat(ids)))}catch(e){}}
 /* 새 등반: 골라 온 카드(S.carry)만 보관함에 넣음 */
-{const _nr=newRun;newRun=function(hero){const r=_nr.apply(this,arguments),ids=S.carry||[];S.carry=null;try{if(r&&r.mode==='human'&&!S.tutRun&&!(hero&&hero.tut)){r.carry=1;r.store=r.store||[];for(const id of ids){if(!CARDS[id])continue;if(!CARDS[id].keep)r.store.push({uid:UID++,id,kept:1});if(CARDS[id].rar==='ult'){r.ults=r.ults||[];if(!r.ults.includes(id))r.ults.push(id)}}r.seenUid=UID-1}}catch(e){}return r}}/* kept: 이미 남긴 카드 — 다시 고를 수 없음 */
+{const _nr=newRun;newRun=function(hero){const r=_nr.apply(this,arguments),ids=S.carry||[];S.carry=null;try{if(r&&r.mode==='human'){r.carry=1;r.store=r.store||[];for(const id of ids){if(!CARDS[id])continue;if(!CARDS[id].keep)r.store.push({uid:UID++,id,kept:1});if(CARDS[id].rar==='ult'){r.ults=r.ults||[];if(!r.ults.includes(id))r.ults.push(id)}}r.seenUid=UID-1}}catch(e){}return r}}/* kept: 이미 남긴 카드 — 다시 고를 수 없음 */
 /* 들고 갈 카드 고르기 — 지난번에 고른 카드를 미리 골라 둠. 궁극기는 같은 카드를 한 장만. go = 오름, 취소하면 재능 화면으로 */
 const CARRY_KEY='midgard-n1-carry-v1';
-function carryPick(go){const all=keepCards();if(S.tutRun||!all.length){S.carry=null;return go()}
-  const pool=all.slice().sort((p,q)=>{const u=x=>CARDS[x].rar==='ult'?0:CARDS[x].rar==='mastery'?1:2;return u(p)-u(q)||(CARDS[p].name>CARDS[q].name?1:-1)}),sel=new Set(),m=$('#modal');m.hidden=false;$('#tut').hidden=true;
+function carryPick(go){const all=keepCards();if(!all.length){S.carry=null;return go()}
+  const pool=all.slice().sort((p,q)=>{const u=x=>CARDS[x].rar==='ult'?0:CARDS[x].rar==='mastery'?1:2;return u(p)-u(q)||(CARDS[p].name>CARDS[q].name?1:-1)}),sel=new Set(),m=$('#modal');m.hidden=false;
   const ultDup=i=>CARDS[pool[i]].rar==='ult'&&[...sel].some(j=>j!==i&&pool[j]===pool[i]);
   try{for(const id of JSON.parse(localStorage.getItem(CARRY_KEY)||'[]')){const i=pool.findIndex((x,j)=>x===id&&!sel.has(j));if(i>=0&&sel.size<KEEPC_N&&!ultDup(i))sel.add(i)}}catch(e){}
   const need=id=>{const w=cardWpns(id);return w.includes('검')?'':`${w.join(' · ')} 필요`};/* 시작 무기는 단검(검 계열) */

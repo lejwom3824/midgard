@@ -3,7 +3,7 @@
 /* 사건 선택지 카드 판정: 덱에서 위력 있는 카드 한 장, 힘 미적용 위력 · 불씨 0 +50% · 1 그대로 · 2 −25% · 3 −50% · 4 이상 −75% · 100 이상 대성공 */
 function campJudge(r){const pool=(r.deck||[]).filter(c=>{const d=CARDS[c.id];return d&&Array.isArray(d.d)&&d.d.some(x=>x&&(x.t==='atk'||x.t==='def')&&x.b>0)});if(!pool.length)return null;
   const d=CARDS[pick(pool).id],x=d.d.find(x=>x.t==='atk')||d.d.find(x=>x.t==='def'),v=ri(x.a,x.b),c=typeof d.cost==='number'?d.cost:1,k=c<=0?1.5:c===1?1:c===2?.75:c===3?.5:.25;return{name:d.name,v,k,pw:Math.round(v*k)}}
-function showRest(){setTimeout(()=>sitTry('1-2'),600);
+function showRest(){
   S.screen='rest';renderTop();viewFor('rest');
   /* 휴식 (웹게임 문서): 최대 체력의 25% 회복 */
   const r=S.run;
@@ -23,7 +23,6 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
     if(j){const big=j.pw>=100;h=`<p>${j.name} · 위력 ${j.v}${j.k!==1?` × ${j.k}`:''} = ${j.pw} → <b>${big?'대성공':'성공'}</b></p>`;
       if(big&&!(r.flags&&r.flags.warm)){r.flags=r.flags||{};r.flags.warm=true;r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm');h+='<p>모닥불가 사람과 대화</p><p>모닥불이 꺼졌다 · 따뜻한 온기 획득 (턴당 체력 2% 회복)</p>'}}
     ch.hidden=false;ch.innerHTML=h;bx.innerHTML='<button class="choice" id="rGo"><b>떠난다</b></button>';$('#rGo').onclick=()=>showMap();save()};
-  tutShow();
 }
 /* V32 휴식 화면: 모닥불가에 먼저 앉아 있던 사람(남자 또는 여자 무작위)과 이제 막 앉은 주인공 */
 function restScene(fem){
@@ -78,7 +77,7 @@ function genShop(){
   r.shop={at:r.floor,type,...shopStock(type),rer:0};
   if(curPlace()==='midgard'&&r.mode==='human'&&!r.tut)r.shop.wpn=shopWeapon(r);
 }
-function showShop(){setTimeout(()=>sitTry('1-2'),600);
+function showShop(){
   S.screen='shop';viewFor('shop');
   const r=S.run;genShop();renderTop();
   const sh=r.shop,T=SHOPS[sh.type],rerCost=30*(sh.rer+1);
@@ -103,7 +102,6 @@ function showShop(){setTimeout(()=>sitTry('1-2'),600);
   if($('#sWpn'))$('#sWpn').onclick=()=>{const w=sh.wpn;if(!w||w.sold||r.gold<w.price)return;r.gold-=w.price;w.sold=true;wpnGive(w.k,'장비 보관함으로');showShop()};
   $('#sRer').onclick=()=>{if(r.gold<rerCost||sh.free)return;r.gold-=rerCost;sh.rer++;Object.assign(sh,shopStock(sh.type));save();showShop()};
   $('#sLeave').onclick=showMap;
-  tutShow();
 }
 /* 전투 중 카드 고르기 창 (공방 · 안드바리의 액자 · 판자) */
 function pickCardModal(title,sub,cards,skip='고르지 않는다'){

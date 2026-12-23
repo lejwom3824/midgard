@@ -112,7 +112,7 @@ function prepInfo(r,key){const el=$('#prepInfo');if(!el)return;const eq=c=>prepK
   if(!c){el.innerHTML='<div class="hint">카드를 누르면 효과가 나온다</div>';return}
   const g=cardGrade(c.id),w=cardWpns(c.id),why=st.length?prepWhy(c):'';
   el.innerHTML=`${staticCard(c.id,false,c)}<div class="pi-t"><b>${CARDS[c.id].name}</b><span>${g?`${GRADE[g]||''} · `:''}${cardCat(c.id)} · ${w.length>=3?'모든 무기':w.join(' · ')}</span><span>보관함 ${st.length}장 · 덱 ${dk.length}장</span>${why?`<span class="pi-w">${why}</span>`:''}${cardMsLine(c.id)}</div>`;bindStatic(el)}
-function openPrep(v){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,m=$('#modal'),fight=S.screen==='combat'&&S.C&&!S.C.over;if(fight&&(S.busy||S.C.phase!=='player'||S.C.select))return;r.store=r.store||[];if(fight&&S.tb&&!S.tb.prep)return;m.hidden=false;
+function openPrep(v){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,m=$('#modal'),fight=S.screen==='combat'&&S.C&&!S.C.over;if(fight&&(S.busy||S.C.phase!=='player'||S.C.select))return;r.store=r.store||[];m.hidden=false;
   if(S.prepTab==='gear')return openGearBag();
   const PF=S.prepF||'전체',L=prepList(r,PF),dk=[...r.deck].filter(c=>cfPass(c,PF)).sort(deckSort),N=k=>r.deck.filter(c=>cardCat(c.id)===k).length,avg=r.deck.length?(r.deck.reduce((n,c)=>n+(CARDS[c.id].cost||0),0)/r.deck.length).toFixed(1):'0';
   if(!r.store.concat(r.deck).some(c=>prepKey(c)===S.prepSel))S.prepSel=L.length?L[0].k:null;
@@ -121,7 +121,7 @@ function openPrep(v){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,m=$('#m
     <div id="prepInfo" class="prep-i"></div>
     <div id="prepDeck" class="prep-scr prep-r" data-dz="deck"><div class="dk-zone"><div class="ap-h">덱 ${r.deck.length}장<span class="dksum">공격 ${N('공격')} · 방어 ${N('방어')} · 지원 ${N('지원')} · 평균 불씨 ${avg}</span></div><div class="dk-list">${dkGroups(dk).map(x=>dkRow(x,r.deck.length<=PREP_MIN)).join('')||'<div class="hint">비어 있음</div>'}</div></div>
     </div></div></div>`;
-  bindPrepTabs(m);$('#mClose').onclick=()=>{r.seenUid=Math.max(0,...r.store.concat(r.deck).map(c=>c.uid));prepClose(fight)};setTimeout(()=>tbEv('prepOpen'),0);
+  bindPrepTabs(m);$('#mClose').onclick=()=>{r.seenUid=Math.max(0,...r.store.concat(r.deck).map(c=>c.uid));prepClose(fight)};
   const again=()=>openPrep(prepView());
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{S.prepF=b.dataset.cf;openPrep()});
   $('#prepSort').onclick=()=>{const k=Object.keys(PREP_SORT);S.prepS=k[(k.indexOf(S.prepS||'kind')+1)%k.length];openPrep()};
@@ -130,7 +130,7 @@ function openPrep(v){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,m=$('#m
   const move=(uid,to)=>{const A=to==='deck'?r.store:r.deck,B=to==='deck'?r.deck:r.store,c=A.find(x=>x.uid===uid);if(!c)return false;
     if(to==='deck'){const w=prepWhy(c);if(w){toast('덱',`「${CARDS[c.id].name}」 ${w}`);return false}}else if(r.deck.length<=PREP_MIN){toast('덱',`덱은 최소 ${PREP_MIN}장이어야 한다`);return false}
     A.splice(A.indexOf(c),1);B.push(c);S.prepSel=prepKey(c);if(fight){prepSync(c,to==='store');S.C.prepEdit=true;if(to==='deck')toast('덱',`「${CARDS[c.id].name}」 뽑을 카드 맨 위로 · 다음 턴에 패로`)}
-    tutEvent(to==='deck'?'prepIn':'prepOut');save();again();return true};
+    save();again();return true};
   m.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>move(+b.dataset.out,'store'));
   m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>move(+b.dataset.in,'deck'));
   const mark=()=>m.querySelectorAll('[data-row]').forEach(e=>e.classList.toggle('sel',e.dataset.key===S.prepSel));
@@ -141,7 +141,7 @@ function openPrep(v){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,m=$('#m
   bindDrag(m,(from,to,uid)=>{if(from!==to)move(+uid,to)});
   if(v&&typeof v.top==='number'){const a=$('#prepScroll'),d=$('#prepDeck');if(a)a.scrollTop=v.top;if(d)d.scrollTop=v.dt}}
 function showCombatUI(){$('#cui').hidden=false;$('#enemy').hidden=false;$('#enemy').className='';positionScene()}
-function hideCombatUI(){try{ultReset()}catch(e){}S.ppx=0;stage.style.removeProperty('--ppx');{const b=document.getElementById('trFxBtn');if(b)b.remove()}{const b=document.getElementById('trBotBtn');if(b)b.remove()}stSheet(null);for(const k of['#dockL','#dockR']){const e=$(k);if(e){e.style.top='';e.style.bottom=''}}if(S.screen!=='title')endTitleScene();{document.querySelectorAll('.knfig').forEach(k=>k.hidden=true)}$('#foebar').hidden=true;{const bx=$('#foefigs');if(bx){bx.hidden=true;bx.innerHTML=''}const o=L[S.orient];if(o.ex0!=null){o.ex=o.ex0;o.ew=o.ew0;o.eh=o.eh0}}const df=$('#dfocus');if(df)df.hidden=true;$('#tut').hidden=true;stage.removeAttribute('data-tut');$('#cui').hidden=true;$('#enemy').hidden=true;$('#hand').innerHTML='';handEls.clear();hideSpeech();$('#prompt').hidden=true}
+function hideCombatUI(){try{ultReset()}catch(e){}S.ppx=0;stage.style.removeProperty('--ppx');{const b=document.getElementById('trFxBtn');if(b)b.remove()}{const b=document.getElementById('trBotBtn');if(b)b.remove()}stSheet(null);for(const k of['#dockL','#dockR']){const e=$(k);if(e){e.style.top='';e.style.bottom=''}}if(S.screen!=='title')endTitleScene();{document.querySelectorAll('.knfig').forEach(k=>k.hidden=true)}$('#foebar').hidden=true;{const bx=$('#foefigs');if(bx){bx.hidden=true;bx.innerHTML=''}const o=L[S.orient];if(o.ex0!=null){o.ex=o.ex0;o.ew=o.ew0;o.eh=o.eh0}}const df=$('#dfocus');if(df)df.hidden=true;$('#cui').hidden=true;$('#enemy').hidden=true;$('#hand').innerHTML='';handEls.clear();hideSpeech();$('#prompt').hidden=true}
 const EFEET0={land:L.land.efeet,port:L.port.efeet};
 function positionScene(){
   const o=L[S.orient],en=$('#enemy');
@@ -239,7 +239,6 @@ let AUTO_RUN=false;
 async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();let lt=-1;
   try{while(SET.auto){
     if(S.screen!=='combat')break;const C=S.C;if(!C||C.over||C.dead)break;
-    if(S.tb){SET.auto=false;saveSet();toast('자동 전투','튜토리얼 중에는 쓸 수 없다');renderCombat();break}
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
     if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
@@ -250,9 +249,9 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
       if(C.hand.includes(c))skip.add(c.uid);did=true;break}
     if(!did&&SET.auto&&S.C===C&&C.phase==='player'&&!S.busy&&!C.over&&!C.select)await endTurn()
   }}finally{AUTO_RUN=false}}
-function autoToggle(){if(!SET.auto&&S.tb&&S.screen==='combat'){toast('자동 전투','튜토리얼 중에는 쓸 수 없다');return}SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
+function autoToggle(){SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
-  const tutA=S.screen==='combat'&&!!S.tb,ts=S.screen==='combat'&&C.select&&(C.select.type==='toss'||C.select.type==='discard')?C.select:null;
+  const ts=S.screen==='combat'&&C.select&&(C.select.type==='toss'||C.select.type==='discard')?C.select:null;
   /* 버릴 카드를 고르는 동안: 턴 종료 자리가 버리기, 도망치기 자리가 취소 */
   if(ts){const q=tossNeed(),n=(ts.pick||[]).length;label=`버리기 ${n}/${q.n}`;dis=n<q.min;onEnd=finishPick}
   /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 · 계산 로그 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
@@ -264,7 +263,7 @@ function pilesHTML(C,label,dis,onEnd){
   if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
   $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;if($('#tossCancel'))$('#tossCancel').onclick=cancelToss;$('#endTurn').classList.toggle('tossb',!!ts);
-  if(SET.auto&&!AUTO_RUN&&!tutA)setTimeout(autoLoop,60);
+  if(SET.auto&&!AUTO_RUN)setTimeout(autoLoop,60);
 }
 function openLog(){
   const C=S.C;if(!C||!C.log)return;const m=$('#modal');m.hidden=false;
@@ -280,7 +279,7 @@ function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle=
 /* 레벨 창 — 갱신도 · 경험도(킬) · 숙련도만, 서로 나눠서 (상단 Lv를 누르면 열림) · 카드별 숙련도는 카드 뒷면에 */
 function glRawOf(id,n){const d=CARDS[id];if(!d||!n)return 0;const fu=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id),cap=fu?2:5;n=Math.min(n,cap);
   return d.rar==='mastery'?(fu?200:80)*n+(n>=cap?480:0):((typeof GL_GRADE!=='undefined'&&GL_GRADE[d.rar])||40)*n}
-function openLvPanel(){const r=S.run;if(!r||(S.tb&&!S.tb.paused))return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
+function openLvPanel(){const r=S.run;if(!r)return;if(S.screen==='combat'&&(S.busy||(S.C&&S.C.select)))return;const m=$('#modal');m.hidden=false;
   const need=lvNeed(r.lvl),exp=Math.floor(r.exp||0),pct=Math.min(100,Math.round(exp/need*100)),U=r.glUse||{};
   const gl=Math.round(Object.keys(U).reduce((s,id)=>s+glRawOf(id,U[id]),0));
   const box=(t,v,sub)=>`<div style="flex:1 1 0;min-width:0;border:1px solid #6a5a4466;border-radius:8px;padding:14px 12px;text-align:center"><div class="psub">${t}</div><div class="ptitle" style="margin:6px 0 4px">${v}</div><div style="color:var(--bone-dim);font-size:13px">${sub}</div></div>`;

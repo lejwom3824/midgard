@@ -15,7 +15,7 @@ function openScreen(html,o={}){const sc=$('#screen');sc.hidden=false;sc.classNam
 /* 1. 타이틀 */
 /* 시작 메뉴 항목 (V2.39.83.23 시안) — 고르면 양옆 선과 마름모 */
 const mItem=(n,sub)=>`<i></i><em></em><span>${n}${sub?`<small>${sub}</small>`:''}</span><em></em><i></i>`;
-function showTitle(o={}){setTimeout(guideShow,0);
+function showTitle(o={}){
   S.screen='title';S.run=null;S.C=null;hideCombatUI();renderTop();closeModal();
   $('#redout').className='';
   const menu=!!o.menu;S.titleMenu=menu;const cs=loadSave();
@@ -27,7 +27,7 @@ function showTitle(o={}){setTimeout(guideShow,0);
       <button class="mbtn pri" id="mClimb">${mItem('세계수 등반')}</button>
       <button class="mbtn" id="mTrain">${mItem('훈련장')}</button>
       <button class="mbtn" id="mKeep">${mItem('보관함',`남긴 카드 ${keepCards().length}장`)}</button>
-      <button class="mbtn" id="mOut">${mItem('게임 외','튜토리얼 · 저장 기록 · 패치 내역')}</button>
+      <button class="mbtn" id="mOut">${mItem('게임 외','첫 전투 · 저장 기록 · 패치 내역')}</button>
       <button class="mbtn" id="mSet">${mItem('설정')}</button></div>`:`<div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div>`}</div>`,{full:true});
   if(!menu){
     const el=$('#ttl');el.focus({preventScroll:true});

@@ -28,7 +28,7 @@ function migrateRun(r){
   /* 따뜻한 온기: 이미 얻은 판도 장비 보관함에 보이게 */
   if(r.flags&&r.flags.warm){r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm')}
   /* 체력 5배 이전의 저장: 주인공 체력도 5배로 맞춤 */
-  if(r.mode==='human'&&!r.hp5&&!r.tutB&&!r.train){r.base1=(r.base1||0)*5;r.maxHp=Math.round((r.maxHp||0)*5);r.hp=Math.round((r.hp||0)*5);r.hp5=1}
+  if(r.mode==='human'&&!r.hp5&&!r.train){r.base1=(r.base1||0)*5;r.maxHp=Math.round((r.maxHp||0)*5);r.hp=Math.round((r.hp||0)*5);r.hp5=1}
   /* V2.38.81.22: 아랫지형 송출관 삭제 — 저장된 전투에서도 뺌 */
   if(r.at&&Array.isArray(r.at.enemies)){r.at.enemies=r.at.enemies.filter(e=>e&&e.key!=='sender');if(!r.at.enemies.length)r.at=null}
   /* V2.37.78.22: 삭제된 특성 튼튼함으로 오른 체력은 되돌림 */
@@ -97,7 +97,7 @@ const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
 const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
 /* 5막 라피에: 사건 칸 하나 (대화만, 전투 없음) */
-const rapRow=(r,row)=>row===5&&r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&!r.tutB&&typeof filmHas==='function'&&filmHas('rapie');
+const rapRow=(r,row)=>row===5&&r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&typeof filmHas==='function'&&filmHas('rapie');
 /* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
 const PRIEST3_DECK={'막기':3,'내려찍기':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
@@ -105,7 +105,7 @@ function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인
   const k=ri(0,3);return k===0?[pr(1),pr(1),pr(1)]:k===1?[ein(),pr(),pr()]:k===2?[ein(),pr()]:[ein(),ein()]}
 /* 1장 갈래: 전투가 아닌 칸은 자리가 고정 — 막: {줄: [칸, 사건]} (줄 0 왼쪽 · 1 가운데 · 2 오른쪽) */
 const CH1_FIX={2:{1:['event','burnnight']},3:{0:['shop']},4:{1:['event','spear']},6:{0:['event','campfire'],2:['shop']},7:{1:['event','home']},8:{0:['shop'],2:['event','extort']},9:{1:['event','campfire']},13:{1:['event','whitefire']}};
-const ch1Fixed=r=>r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&!r.tutB;
+const ch1Fixed=r=>r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train;
 /* 1~4막 성직자 · 5막부터 성직자 · 단원 · 주교 후보자 */
 const ch1Foe=row=>row<5?'priest':pick(['priest','cultist','cultist','candidate','candidate']);
 /* 다음 막의 전투 칸마다 적과 보상 카드를 미리 정해 둠 — 칸에 표시하고, 들어가면 그대로 나옴 */
@@ -137,8 +137,8 @@ function genOpts(r,row){
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}
-function showMap(){setTimeout(()=>msPend(),700);setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
-  S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
+function showMap(){setTimeout(()=>msPend(),700);setTimeout(()=>{if(S.screen==='map'&&S.run&&(S.run.store||[]).length)onceTip('store')},900);
+  S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   if(M.row===4&&rapRow(r,5)&&!(M.opts.length===1&&M.opts[0]==='event'))M.opts=['event'];/* 이전 저장: 4막에 서 있으면 5막을 라피에 칸으로 */
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
@@ -147,8 +147,8 @@ function showMap(){setTimeout(()=>msPend(),700);setTimeout(()=>{if(S.screen==='m
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
 function enterNode(i){
-  const r=S.run,M=r.map,t=M.opts[i];if(!t||!dmReach(M).includes(i)||tutLocked('node'))return;
-  tutEvent('node');
+  const r=S.run,M=r.map,t=M.opts[i];if(!t||!dmReach(M).includes(i))return;
+  
   const row=M.row+1,pl=(dmPlan(r)||[])[i]||null;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);if(!ch1Fixed(r))dmLaneFix(M);
   let at;
@@ -183,7 +183,7 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
 /* 사용 무기가 바뀐 카드 (12월 23일): 예전 저장의 덱에 있고 지금 무기로 쓸 수 없으면 카드 보관함으로 */
 const WPN_MOVED=new Set(['e_bash','e_crush','e_shatter','double','parry','n_twin','sw_guard','skew']);
-function wpnMovedOut(r){if(!r||r.mode!=='human'||r.tutB||r.train||!Array.isArray(r.deck))return;const out=r.deck.filter(c=>WPN_MOVED.has(c.id)&&!wpnOk(c.id));if(!out.length)return;
+function wpnMovedOut(r){if(!r||r.mode!=='human'||r.train||!Array.isArray(r.deck))return;const out=r.deck.filter(c=>WPN_MOVED.has(c.id)&&!wpnOk(c.id));if(!out.length)return;
   r.deck=r.deck.filter(c=>!out.includes(c));r.store=(r.store||[]).concat(out);save();toast('덱',`사용 무기가 바뀐 카드 ${out.length}장은 카드 보관함으로`)}
 function resumeAt(){
   wpnMovedOut(S.run);const r=S.run,at=r.at;if(at&&at.kind==='a1end')return showA1End();if(!at)return showMap();

@@ -128,7 +128,7 @@ function logStrip(text){const m=document.createElement('div');m.className='cutst
 /* 전투 외침 — 위 가운데 큰 글씨 + 흔들림 + 낮은 소리, 2.5초 */
 function bigSay(text){const m=document.createElement('div');m.className='cutbig';m.textContent=text;stage.appendChild(m);cutBeep('low');requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),400)},2500)}
 /* ---- 1장 연결 ---- */
-const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&!r.tutB&&r.map);
+const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&r.map);
 {const _sm=showMap;showMap=function(){const r=S.run;
   /* 오프닝이 끝나면 지도를 거치지 않고 바로 1막 전투(성직자) */
   if(cutCh1(r)&&r.map.row===0&&!(r.flags=r.flags||{}).cutOpen){r.flags.cutOpen=1;save();return cutScene('open',()=>{_sm();const M=r.map;if(S.screen==='map'&&M.row===0&&M.opts&&M.opts[0]==='battle')enterNode(0)})}

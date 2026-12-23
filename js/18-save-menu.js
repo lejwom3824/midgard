@@ -37,14 +37,14 @@ const atMap=r=>S.screen==='map'&&!r.at;
 /* 플레이 시간(초) — 판을 하는 동안 5초마다, 그리고 저장할 때 더함. 다른 탭에 가 있는 동안은 세지 않음 */
 const PT={r:null,t:0};
 function ptTick(r){const n=Date.now();if(PT.r===r)r.sec=(r.sec||0)+Math.min(15,Math.max(0,(n-PT.t)/1000));PT.r=r;PT.t=n}
-setInterval(()=>{const r=S.run;if(r&&inGame()&&!document.hidden&&!r.tutB&&!r.train&&!r.demo)ptTick(r);else PT.r=null},5000);
-save=function(){const r=S.run;if(!r||r.tutB||r.train||r.demo||S.runDead===r)return false;ptTick(r);if(!r.rid)r.rid=newRid();delete r.slot;
+setInterval(()=>{const r=S.run;if(r&&inGame()&&!document.hidden&&!r.train&&!r.demo)ptTick(r);else PT.r=null},5000);
+save=function(){const r=S.run;if(!r||r.train||r.demo||S.runDead===r)return false;ptTick(r);if(!r.rid)r.rid=newRid();delete r.slot;
   const d=runCopy(r),t=Date.now();if(!wlPut(WL_A(r.rid),{t,data:d}))return false;wlAdd(r.rid);
   if(atMap(r))wlPut(WL_P(r.rid),{t,data:d},true);return true};
 loadSave=function(){const r=S.run;if(!r||!r.rid)return null;const x=wlGet(WL_A(r.rid));return x?x.data:null};
 clearSave=function(){};
 /* 사망 — 자동 저장을 그 막에 들어가기 전으로 되돌림 (지운 것 없음) */
-function deathSave(){const r=S.run;if(!r||r.tutB||r.train)return false;S.runDead=r;if(!r.rid)return false;const p=wlGet(WL_P(r.rid));
+function deathSave(){const r=S.run;if(!r||r.train)return false;S.runDead=r;if(!r.rid)return false;const p=wlGet(WL_P(r.rid));
   if(!p)return false;wlPut(WL_A(r.rid),{t:Date.now(),data:p.data},true);return true}
 function deathBack(){const r=S.runDead||S.run,id=r&&r.rid,p=id?wlGet(WL_P(id)):null;if(!p)return showTitle({menu:true});
   closeModal();S.runDead=null;S.C=null;S.busy=false;S.run=migrateRun(JSON.parse(JSON.stringify(p.data)));syncUID();transition(resumeAt)}
@@ -75,7 +75,7 @@ function svWhere(d){const a=d.at,e=svFoe(d);if(e){const k=typeof e==='string'?e:
   if(a.kind==='ev1'){const v=EV1[a.ev]||EV1[a.key]||EV1[a.id];return v&&v.title?`사건 · ${v.title}`:'사건'}
   return{shop:'상점',shopAsk:'상점 앞',reward:'전투 보상',event:'사건',rapie:'사건',rest:'모닥불',a1end:'1장의 끝'}[a.kind]||'세계수를 오르는 중'}
 function openSlots(mode,back,go,want){
-  const m=$('#modal');m.hidden=false;$('#tut').hidden=true;const ids=wlIds(),over=mode==='over',sv=mode==='save',many=!sv&&ids.length>1;
+  const m=$('#modal');m.hidden=false;const ids=wlIds(),over=mode==='over',sv=mode==='save',many=!sv&&ids.length>1;
   const wl=sv?[S.run.rid]:ids.slice().sort((p,q)=>((wlGet(WL_A(q))||{}).t||0)-((wlGet(WL_A(p))||{}).t||0));
   const E=[];wl.forEach((id,w)=>{const a=wlGet(WL_A(id));if(sv&&wlRecs(id).length<WL_MAN)E.push({id,w,add:1});if(a)E.push({id,w,k:0,x:a});for(const[k,x]of wlRecs(id))E.push({id,w,k,x})});
   let cur=want?E.findIndex(e=>e.k===want):0;if(cur<0)cur=0;
@@ -134,20 +134,19 @@ function openGameMenu(){if(!inGame())return;
     const stop=()=>{closeModal();if(S.C)S.C.over=true;hideCombatUI()};
     $('#gmCont').onclick=closeModal;if($('#gmBot'))$('#gmBot').onclick=()=>{closeModal();trBotPanel()};$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
     $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmQuit').onclick=()=>{stop();trLeave()};return}
-  if(S.run&&S.run.tutB){const m=$('#modal');m.hidden=false;S.setBack=null;if(S.tb){S.tb.paused=true;tbDraw()}
-    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">튜토리얼</div><div class="ptitle">메뉴</div></div></div>
-      <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>튜토리얼로 돌아간다</span></button>
-      <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁 · 튜토리얼</span></button>
+  if(S.run&&S.run.demo){const m=$('#modal');m.hidden=false;S.setBack=null;
+    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">첫 전투 다시 하기</div><div class="ptitle">메뉴</div></div></div>
+      <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>전투로 돌아간다</span></button>
+      <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁</span></button>
       <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
-    $('#gmCont').onclick=()=>{closeModal();if(S.tb){S.tb.paused=false;tbDraw()}};
-    $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};
-    $('#gmQuit').onclick=()=>{S.tb=null;S.tbHands=null;tbDraw();closeModal();S.run=null;S.C=null;S.hero=S.hero0||null;transition(()=>showTitle({menu:true}))};return}
+    $('#gmCont').onclick=closeModal;$('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};
+    $('#gmQuit').onclick=()=>{closeModal();fbLeave()};return}
   const m=$('#modal');m.hidden=false;S.setBack=null;
   const fight=S.screen==='combat';
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">세계수 등반</div><div class="ptitle">메뉴</div></div></div>
     <div class="choices">
       <button class="choice" id="gmCont"><b>돌아가기</b><span>게임으로 돌아간다</span></button>
-      <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁 · 튜토리얼</span></button>
+      <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁 · 처음 안내</span></button>
       <button class="choice" id="gmSv"><b>저장하기</b><span>지금 시점을 시간별 기록으로 저장</span></button>
       <button class="choice" id="gmSave"><b>저장하고 나가기</b><span>${fight?'지금 전투는 시작한 시점부터 다시 한다':'지금 막에서 이어 할 수 있다'} · 시작 화면으로</span></button>
       <button class="choice" id="gmDev" style="margin-top:22px"><b>개발자 모드</b><span>카드 넣기 · 적 고르기 · 체력 · 돈</span></button>

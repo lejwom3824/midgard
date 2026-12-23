@@ -35,7 +35,7 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
     if(pre||warn)for(let j=am-ap;j<am;j++){const t=(j+.5)/am,y=yAt(t),hw=half(t),hot=pre&&j<am-to,red=warn||go,k=(port?1.35:1)*(.7+.5*t),th=(hot||warn?4.4:2.8)*k,c=red?'#ff7a58':'#ffc987';
       if(hot||warn)h+=`<ellipse class="${hot?'ghot':''}" cx="${cx}" cy="${y}" rx="${hw}" ry="${Math.max(7,(yAt((j+1)/am)-yAt(j/am))*.34)}" fill="url(#${red?'gbR':'gbA'})" opacity="${red?.75:.5}"/>`;
       h+=`<path class="gln${hot?' ghot':''}" d="${gapArc(cx,y,hw,th)}" fill="${c}" opacity="${hot||warn?1:port?.75:.6}"/>`}
-    /* 튜토리얼이 짚을 자리 — 지금 대상의 줄 전체 */
+    /* 첫 전투 안내가 짚을 자리 — 지금 대상의 줄 전체 */
     if(f===C.E){let ln=$('#gapLane');if(!ln){ln=document.createElement('div');ln.id='gapLane';ln.setAttribute('aria-hidden','true');$('#scene').appendChild(ln)}
       const L0=cx-half(1)-30,T0=yAt(0)-14;Object.assign(ln.style,{left:L0+'px',top:T0+'px',width:(half(1)*2+60)+'px',height:(yAt(1)-T0+8)+'px'});ln.hidden=false}
     /* 적: 남은 간격의 맨 앞에 섬 — 멀면 작게, 마지막 칸에서는 눈앞 */

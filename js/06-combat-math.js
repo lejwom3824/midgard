@@ -70,7 +70,7 @@ const MS_IDS=new Set(['ms_slash','ms_split','ms_flash','ms_kendo','ms_kendo2','f
 const WCLS=new Proxy({},{get:(o,k)=>WEAPON[k]?WEAPON[k].c:undefined}),NORD_W={has:k=>!!(WEAPON[k]&&WEAPON[k].nord)};
 const wNow=()=>{const r=S.run;return r&&r.mode==='human'&&WEAPON[r.weapon]||null},wpnAtk=()=>{const w=wNow();return w&&w.atk||0},wpnDmg=()=>{const w=wNow();return w&&w.wd||0},wpnAcc=()=>{const w=wNow();return w&&w.acc||0};
 const hammerOn=()=>!!(S.run&&WCLS[S.run.weapon]==='둔기'),nordW=()=>!!(S.run&&S.run.mode==='human'&&NORD_W.has(S.run.weapon));
-function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
+function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
   if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id]||CARDS[id].wpn;return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
 /* 새 기획서: 공격레벨·방어레벨 대신 힘 = 3^((Lv − 1) ÷ 34), 위력과 방어도에 곱함 */
@@ -79,7 +79,6 @@ const pDefR=()=>pDef();
 const pAcc=()=>S.run.acc+wpnAcc()+(pt('accUp')?10:0)-(pt('accDown')?10:0)+gs('acc');
 const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-(S.C.rushEvaT===S.C.turn?20:0)-5*(S.C.rot||0)-(S.C.pNumb||0):0);
 function rollDie(d,player){
-  if(S.run&&S.run.tutB)return Math.round((d.a+d.b)/2);
   let a=d.a,b=d.b;
   if(player&&d.t==='atk'){if(gs('dieWild')){a=Math.max(1,Math.round(a/2));b*=2}}
   let v=ri(a,b);

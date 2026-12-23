@@ -139,7 +139,6 @@
 /* 가중치: 카드의 코스트 반대편 */
 .cwt{position:absolute;right:.6em;top:.6em;width:3.8em;height:3.8em;border-radius:50%;display:grid;place-items:center;z-index:2;font-family:var(--f-display);font-size:1em;background:#14171b;color:#e9dcc3;box-shadow:inset 0 0 0 .22em var(--fr,#c9a35e),0 .2em .5em #0009}
 .cwt b{font-size:2.4em;font-weight:400;line-height:1}
-#tbprog{z-index:900}
 
 /* 가중치: 정다각형 (꼭짓점 = 가중치 + 1) */
 .cwt{border-radius:0!important;background:none!important;box-shadow:none!important}
@@ -196,8 +195,6 @@
   clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%);box-shadow:inset 0 -2px 0 #0003}
 .foep .fpp p{margin:10px 0 0 2px;font-size:17px;line-height:1.6;color:#e9dfc8;word-break:keep-all}
 .foep .fpp p em{font-style:normal;font-weight:700;color:#ff7a5a;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ff7a5a88}
-.foep .fpp.pasflash b{animation:pasFlash .5s ease-in-out 3}
-@keyframes pasFlash{50%{filter:brightness(1.6) drop-shadow(0 0 8px #ffd36a)}}
 .foep .fpst{margin-top:26px;border-top:1px solid #3b434d;padding-top:14px}
 .foep .fpsth{font-size:13px;color:#8e8370;margin-bottom:4px;letter-spacing:1px}
 #stage.port .foep .fpp b{font-size:24px}#stage.port .foep .fpp p{font-size:22px}

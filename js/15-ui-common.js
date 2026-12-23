@@ -18,14 +18,14 @@ const KW_TIP=[[/^드러남/,'받는 피해량 +25% · 그 턴 동안 유지'],[/
   [/^궁극기/,'예고 다음 차례에 나옴 · 낼 수 있으면 먼저 냄 · 맞고 살아남으면 그 카드를 얻음 (공격하지 않는 궁극기 제외)'],[/^도망/,'도망친 적은 보상을 주지 않음']];
 function statusRule(t){for(const[re,x]of KW_TIP)if(re.test(t))return x;if(TRAITS[t])return TRAITS[t].text;for(const[re,x]of STATUS_INFO)if(re.test(t))return x;for(const k in KW)if(KW[k].n===t)return KW[k].t;return''}
 function stSheet(items,anchor){let b=$('#stsheet');if(!items){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='stsheet';stage.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation())}
-  b.innerHTML=items.map(([n,x])=>`<div><b>${n}</b><span>${x||'설명이 아직 없습니다.'}</span></div>`).join('');b.hidden=false;b.scrollTop=0;setTimeout(()=>tbEv('sheet'),0);
+  b.innerHTML=items.map(([n,x])=>`<div><b>${n}</b><span>${x||'설명이 아직 없습니다.'}</span></div>`).join('');b.hidden=false;b.scrollTop=0;
   const o=stage.getBoundingClientRect(),a=anchor.getBoundingClientRect(),sc=S.scale||1,w=440,h=Math.min(260,b.offsetHeight||260),W=o.width/sc,H=o.height/sc;let x=clamp((a.left-o.left)/sc+(a.width/sc)/2-w/2,12,W-w-12),y=(a.bottom-o.top)/sc+8;if(y+h>H-12)y=Math.max(60,(a.top-o.top)/sc-h-8);b.style.left=x+'px';b.style.top=y+'px';b.style.width=w+'px'}
 stage.addEventListener('click',e=>{const kfg=e.target.closest('.knfig');if(kfg&&S.C){e.stopPropagation();stSheet([['명령-보호',statusRule('명령-보호')]],kfg);return}const sh=$('#stsheet');if(sh&&!sh.hidden&&!e.target.closest('#stsheet')){sh.hidden=true}
   const kwE=e.target.closest('.kwt[data-kw]');if(kwE&&!kwE.closest('#hand')){e.stopPropagation();e.preventDefault();stSheet([[kwE.dataset.kw,kwE.dataset.kx||statusRule(kwE.dataset.kw)]],kwE);return}
   const ch=e.target.closest('.chip');
   /* 상태 칩 — 내 칩은 내 상태창, 상대 칩은 그 자리에 작은 설명 창 */
   if(ch&&S.C&&!S.C.over&&S.screen==='combat'&&ch.closest('#echips,#ppanel,#foefigs')){const t=chipText(ch),uf=ch.closest('.ufoe'),me=!!ch.closest('#ppanel'),f=me?null:uf?figFoes()[+uf.dataset.foe]:S.C.E;
-    if(me){e.stopPropagation();openMePanel(t);setTimeout(()=>tbEv('sheet'),0);return}}
+    if(me){e.stopPropagation();openMePanel(t);return}}
   if(ch&&ch.closest('#echips,#ppanel,#foebar,#foefigs')){e.stopPropagation();const box=ch.parentElement,all=[...box.querySelectorAll('.chip')],sorted=[ch,...all.filter(x=>x!==ch)];stSheet(sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return[(sv?sv.outerHTML:'')+t,statusRule(t)]}),box);return}
   const it=e.target.closest('#intent');if(it&&S.C&&S.C.E&&ACT[S.C.E.intent]){e.stopPropagation();const E=S.C.E,g=gimOf(E),a=ACT[E.intent];stSheet([[E.intent,a.tag||(a.k==='atk'?'공격한다.':a.k==='def'?'방어도를 얻는다.':'효과를 발휘한다.')],...(g?[[GIM[g].n,GIM[g].t]]:[])],it)}},true);
 function eqToggle(root){root.querySelectorAll('.shoppanel .eqcard').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');const t=e=>{if(e.target.closest('button'))return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o)};c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t(e)}})})}

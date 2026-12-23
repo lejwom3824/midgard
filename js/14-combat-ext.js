@@ -42,7 +42,6 @@ function a2CombatStart(C){C.baseMax=S.run.maxHp}
 /* 턴 종료 — 도망(적) */
 async function a2EndTurn(){const C=S.C;
   for(const E of liveFoes()){if(E.key==='cultist'&&!E.noFlee&&E.hp<=E.maxHp*.5){
-    if(S.run.sit&&!sitSeen('flee')){sitMark('flee');await sitFlee(E)}
     E.fled=true;C.fledAny=true;clog(`${E.name} 도망침`,'e');await fleeAnim(E);toast('점조직',`${E.name}이(가) 도망쳤다`)}}
   if(!liveFoes().length){winCombat({fled:true});return true}
   if(!alive(C.E))C.E=liveFoes()[0];
@@ -63,7 +62,7 @@ function a2CombatEnd(C){if(!C||C.endDone)return;C.endDone=true}
    성공률 = 100 − ((상대 명중 − 20) − ((내 회피 + 20) − 50)) — 두 값을 합치는 식은 문서에 없어 적중률 공식을 뒤집어 씀 (임시), 5~95% */
 function fleeChance(){const C=S.C;const acc=Math.max(...liveFoes().map(f=>{const pv=C.E;C.E=f;const a=enemyAcc();C.E=pv;return a}));
   return clamp(Math.round(100-((acc-20)-((pEva()+20)-50))),5,95)}
-function canFlee(){const C=S.C;if(S.run&&S.run.train)return false;return!!(C&&!C.over&&!C.noFlee&&!(C.E&&C.E.rift)&&liveFoes().every(f=>f.tier==='normal')&&!C.rush&&!S.tb&&!S.run.tutB)}
+function canFlee(){const C=S.C;if(S.run&&S.run.train)return false;return!!(C&&!C.over&&!C.noFlee&&!(C.E&&C.E.rift)&&liveFoes().every(f=>f.tier==='normal')&&!C.rush&&!C.fb)}
 function fleeTry(){const C=S.C;if(!canFlee()||C.phase!=='player'||S.busy||C.select)return;
   confirmBox('도망칠까요?',`이번 턴을 쓰고 주사위를 굴린다. 성공 ${fleeChance()}% — 성공하면 보상 없이 도망치고 이 막은 미개척으로 남는다. 실패하면 이번 턴 상대 카드 값이 2배가 된다.`,'도망친다',()=>{C.fleeTry=true;endTurn()})}
 function fleeResolve(){const C=S.C;if(!C.fleeTry)return false;C.fleeTry=false;const ch=fleeChance(),roll=ri(1,100),ok=roll<=ch;

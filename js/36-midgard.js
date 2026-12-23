@@ -38,13 +38,13 @@ for(const w of Object.values(WEAPON)){if(!w)continue;const wd0=w.wd,hb0=w.hb;w.a
   if(typeof w.t==='string')w.t=w.t.replace(/공격레벨 \+\d+ · /,'').replace(/ · 공격레벨 \+\d+/,'').replace(/^공격레벨 \+\d+$/,'').replace('무기 피해 +'+wd0,'무기 피해 +'+w.wd).replace('방어도 '+hb0,'방어도 '+w.hb)}
 
 /* ---------- 난이도: 기본 체력과 재능 ---------- */
-/* 난이도 배율: 받는 피해 dt (튜토리얼 · 훈련장 제외) */
+/* 난이도 배율: 받는 피해 dt (훈련장 제외) */
 Object.assign(CDIFF.veasy,{hp:[2500,3000],tal:[10,20],em:1,dt:.2});
 Object.assign(CDIFF.easy,{hp:[2000,2500],tal:[10,20],em:1,dt:.4});
 Object.assign(CDIFF.normal,{hp:[1500,2000],tal:[10,20],em:1,dt:.6});
 Object.assign(CDIFF.hard,{hp:[1000,1500],tal:[10,20],em:1,dt:.8});
 Object.assign(CDIFF.vhard,{hp:[750,1000],tal:[10,20],em:1,dt:1});/* 매우 어려움 = 1배 기준 */
-const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.tutB&&!r.train)};
+const diffOn=()=>{const r=S.run;return!!(r&&r.mode==='human'&&!r.train)};
 const diffTake=()=>diffOn()?(CDIFF[S.run.diff||'easy']||CDIFF.easy).dt||1:1;
 rollHero=function(diff){diff=CDIFF[diff]?diff:'easy';const D=CDIFF[diff];
   /* 매우 어려움은 운명 개척만 */
@@ -109,7 +109,7 @@ shopStock=(f=>function(type){const o=f(type);if(!pt('legend'))return o;const m=s
 const GL_GRADE={start:40,common:40,adv:80,rare:120,hero:160,ult:200,legend:200};
 /* 합성 카드: 최대 2회, 1회 200, 2회 완성 보너스 480 (합계 880) */
 const FUSE_ALL=new Set(['f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave','hf_spin','hf_big','hf_inert','hf_heavy']);
-function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return;const d=CARDS[id];if(!d)return;
+function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.train)return;const d=CARDS[id];if(!d)return;
   r.glUse=r.glUse||{};const n=r.glUse[id]||0,fu=FUSE_ALL.has(id),cap=fu?2:5;if(n>=cap)return;r.glUse[id]=n+1;
   /* 숙련도 카드: 1회 80, 5회 완성 보너스 480 */
   let g=d.rar==='mastery'?(fu?200:80)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||40)/Math.max(1,r.kl||1);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
@@ -185,7 +185,7 @@ const MID_CARD={
 const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도'],
   duck:['몸 낮추기','몸 낮추기','은신'],c_stance:['자세잡기','자세잡기','목석'],shield:['방패 세우기','방패 세우기','성벽 세우기'],sw_guard:['검 들어 막기','검 들어 막기','부서지지 않는 검']},
   EVO_EVA={duck:[0,0,10]};/* 단계별 회피 추가 */
-const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.tutB&&!r.train?r:null}catch(e){return null}};
+const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.train?r:null}catch(e){return null}};
 const evoStep=id=>{const r=evoRun();return r&&r.evo?Math.min(EVO_MAX,Math.floor((r.evo[id]||0)/EVO_N)):0};
 const evoEva=id=>EVO_EVA[id]?EVO_EVA[id][evoStep(id)]:0;
 (function evoCards(){for(const id of Object.keys(EVO)){const d=CARDS[id];if(!d)continue;const base=d.d,t0=String(d.text||'');
@@ -200,7 +200,7 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
 (function cardShowStr(){
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
-  const lv=()=>{try{return S&&S.run&&S.run.mode==='human'&&!S.run.tutB?lvAddOf(S.run.lvl):0}catch(e){return 0}};
+  const lv=()=>{try{return S&&S.run&&S.run.mode==='human'?lvAddOf(S.run.lvl):0}catch(e){return 0}};
   /* 레벨당 +1은 카드당 한 번이라 첫 위력에만 더해 보여 줌 */
   const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.]|배)/g,(m,p,a,b)=>{const add=first?L:0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
   for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
@@ -263,7 +263,3 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
       ['s','"꺼지지 않는 불이 아닌 이상, 모닥불이 늘 따뜻하지는 않으니까요. 꺼지면 따뜻했을 때보다 더 차갑게 느껴지고요."','주인공'],['s','"모닥불 말고, 따뜻한 걸 받는 건 어때요? 예를 들어, 사람의 따뜻한 마음 같은 거요."','주인공'],['s','"친절이라…"','사람'],
       ['p','그 사람이 일어나 모닥불을 끈다'],['y','따뜻한 온기 획득 · 턴당 체력 2% 회복']],fx:r=>{r.flags=r.flags||{};r.flags.warm=true;r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm')},end:1}}};
 })();
-
-/* 튜토리얼 건너뛰기: 다른 것이 위를 덮고 있어도 버튼 자리를 누르면 동작 */
-document.addEventListener('pointerdown',e=>{const b=document.getElementById('tbSkip');if(!b||!S.tb||!b.offsetParent)return;const r=b.getBoundingClientRect();
-  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();e.preventDefault();try{tbSkip()}catch(x){console.error(x)}}},true);

@@ -1,6 +1,6 @@
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* UI 크기 (설정) — 작게 1 · 크게 1.2 · 매우 크게 1.4 */
-#topbar,#dockL,#dockR,#ppanel,#piles,#foebar,#eplate,#intent,#toast,#tut,#prompt,#screen>*,#modal>*{zoom:var(--uiz,1)}
+#topbar,#dockL,#dockR,#ppanel,#piles,#foebar,#eplate,#intent,#toast,#prompt,#screen>*,#modal>*{zoom:var(--uiz,1)}
 #stage #screen{top:calc(56px*var(--uiz,1))}
 #stage #prompt{top:calc(590px/var(--uiz,1))}
 #stage.port #intent{zoom:1.1}

@@ -5,7 +5,7 @@ function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=
 /* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
 const gapP=()=>0;
 function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=v;return Math.max(0,base+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow()+pLvShow())}
-const pLvShow=()=>{const r=S.run;return r&&r.mode==='human'&&!r.tutB?lvAddOf(r.lvl):0};
+const pLvShow=()=>{const r=S.run;return r&&r.mode==='human'?lvAddOf(r.lvl):0};
 /* 적: 카드 한 장의 첫 주사위에만 */
 const eLvAdd=E=>E&&E.mid&&!E.lvSkip?lvAddOf(E.lv):0;
 function eAdj(v){const C=S.C,E=C.E;return Math.round((v+eLvAdd(E)+(E.strF||0)-(E.wkF||0)-10*(E.rage||0)+gapP(E.atk,pDef()))*(C.fleeX||1)*(E.actX||1))}

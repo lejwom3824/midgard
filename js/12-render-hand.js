@@ -53,7 +53,7 @@ const WPN3=['검','창','둔기'],WPN_SVG={검:'<path d="M19.5 4.5l-11 11M19.5 4
 function cardWpns(id){const d=CARDS[id];if(d.hammer)return['둔기'];if(MS_IDS.has(id))return['검'];if(SP_IDS.has(id))return['창'];return CARD_WPN[id]||d.wpn||WPN3}
 function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!WPN3.includes(x));if(f.length===L[0].split(/\s*·\s*/).length)return t;if(f.length)L[0]=f.join(' · ');else L.shift();return L.join('\n')}
 /* 카드별 숙련도 (사용 횟수 / 최대) — 카드 뒷면 */
-function cardMsLine(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train)return'';const cap=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,n=Math.min(cap,(r.glUse||{})[id]||0);
+function cardMsLine(id){const r=S.run;if(!r||r.mode!=='human'||r.train)return'';const cap=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,n=Math.min(cap,(r.glUse||{})[id]||0);
   return`<div class="bms" style="font-size:12px;color:${n>=cap?'#8a8272':'#e4c48e'};text-align:center;margin-bottom:3px">숙련도 ${n} / ${cap}${n>=cap?' · 완성':''}</div>`}
 function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id);
   return`<div class="bfoot">${cardMsLine(id)}<div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div></div>`}
@@ -167,7 +167,7 @@ async function playFused(uids,into){
   clog(`합성: ${CARDS[cards[0].id].name} ${cards.length}장 → 「${CARDS[into].name}」`,'h');toast('합성',`「${CARDS[into].name}」`);
   try{await playCardRaw(f.uid,{noTick:true})}catch(e){console.error(e);clog('오류: '+e.message,'e')}finally{S.busy=false}
   for(const a of[C.disc,C.exh,C.hand]){const i=a.indexOf(f);if(i>=0)a.splice(i,1)}
-  tutEvent('fuse');
+  
   if(S.C===C&&!C.over&&!C.dead&&S.run.hp>0)await apTick((CARDS[into].ap||1)*(C.lastStorm?2:1));
   if(S.C&&!S.C.over)renderCombat();
 }
@@ -182,7 +182,7 @@ function bindCard(el,key){
     const C=S.C;if(!C||C.over)return;
     const c=first();if(!c)return;
     if(C.select&&!C.select.type){doSelect(c);return}
-    const sel=!!C.select;if(!sel&&tutLocked('card',c))return;
+    const sel=!!C.select;
     drag={el,sel,sx:e.clientX,sy:e.clientY,moved:false,zoomed:el.classList.contains('zoom')};
     /* 길게 누르기: 끌지 않고 그 자리에서 길게 누르면 카드가 확대되어 화면 정중앙에 놓임 */
     if(!drag.zoomed)drag.lp=setTimeout(()=>{if(drag&&drag.el===el&&!drag.moved){drag.long=true;zoomCard(el,true)}},450);
@@ -193,7 +193,7 @@ function bindCard(el,key){
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(drag.sel){if(Math.hypot(dx,dy)>12)clearTimeout(drag.lp);return}
     if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext');if(bt&&bt.scrollHeight>bt.clientHeight+2&&Math.abs(dy)>4){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
-    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');if(S.tb)stage.classList.add('tbdrag');{const c0=first();if(c0&&S.C.phase==='player'&&!S.busy)gapLift(el._fuse&&!drag.single?el._fuse:c0.id)}}
+    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');{const c0=first();if(c0&&S.C.phase==='player'&&!S.busy)gapLift(el._fuse&&!drag.single?el._fuse:c0.id)}}
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
@@ -207,9 +207,8 @@ function bindCard(el,key){
   });
   const up=e=>{
     if(!drag||drag.el!==el)return;
-    const d=drag;drag=null;clearTimeout(d.lp);gapLift(null);showDragInfo(null);hpPreview(null);dropGlow(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
-    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}flipCard(el);tutEvent('flip');return}
-    if(tutLocked('drag')){layoutHand();return}
+    const d=drag;drag=null;clearTimeout(d.lp);gapLift(null);showDragInfo(null);hpPreview(null);dropGlow(null);el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
+    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}flipCard(el);return}
     const C=S.C;
     if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);C.hamSelf=!!d.hs;if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
     else layoutHand();
@@ -242,7 +241,7 @@ function showDragInfo(c){let el=$('#dragInfo');if(!c){if(el)el.remove();return}
   const d=CARDS[c.id];el.innerHTML=`<b>${cardName(c.id,c)}</b>${d.text.replace(/\n/g,' · ')}`}
 const ZOOM_FS={land:26.5,port:33};
 function zoomCard(el,on){
-  if(on)tutEvent('zoom');
+  if(on)
   handEls.forEach(x=>{if(x!==el&&x.classList.contains('zoom')){x.classList.remove('zoom')}});
   if(on){/* 확대 크기는 한 가지 (ZOOM_FS) — 내 카드와 적 카드가 같음. 세로에서 패는 17 크기로 그려지므로 그 크기 기준으로 가운데를 잡음 */const o=L[S.orient],fs=parseFloat(getComputedStyle(el).fontSize)||o.cfs,cw=16.8*fs,ch=23.6*fs,k=ZOOM_FS[S.orient]/fs;
     el.classList.add('zoom');el.classList.remove('hover');el.style.zIndex=60;
@@ -261,7 +260,7 @@ async function tossAsk(c){const C=S.C,a=TOSS_ASK[c.id];C.tossPre=null;if(!a)retu
 /* 고르기를 열고 고른 카드들을 돌려줌. src = 지금 내는 카드(못 고름, 있으면 취소 가능) */
 function tossSelect(max,label,min,src){const C=S.C,n=C.hand.filter(x=>x.uid!==src).length;if(!n)return Promise.resolve([]);
   max=Math.min(max,n);min=Math.min(min||0,n);
-  if(SET.auto&&!S.tb)return Promise.resolve(tossAuto(max,min,src));
+  if(SET.auto)return Promise.resolve(tossAuto(max,min,src));
   return new Promise(res=>{C.select={type:'toss',max,min,label,src,pick:[],done:res};S.busy=false;renderCombat()})}
 /* AUTO: 지금 못 내는 카드 가운데 약한 것부터. 궁극기 · 합성 카드 · 숙련도 카드는 다른 카드가 없을 때만 */
 function tossAuto(max,min,src){const C=S.C,v=c=>{const d=CARDS[c.id],pw=(d.d||[]).reduce((n,x)=>n+(x.a+x.b)/2,0);return(/^u_/.test(c.id)||d.ult?1e6:0)+(FUSE[c.id]||d.rar==='mastery'?1e5:0)+(d.cost||0)*1000+pw};
