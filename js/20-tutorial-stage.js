@@ -54,7 +54,7 @@ function tbPauseBox(title,sub){const T=S.tb;if(!T||REDUCED&&false)return Promise
 function tbSkip(){const T=S.tb;if(!T)return;S.tb=null;tbDraw();const C=S.C;if(C)C.over=true;S.busy=false;hideCombatUI();$('#tbpause')?.remove();
   if(S.tbMenu){tbMenuBack();return}
   setTutDone(true);S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
-function tbMenuBack(){S.tbMenu=false;S.tb=null;S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;S.busy=false;hideCombatUI();transition(()=>{showTitle({menu:true});endTitleScene();openTutMenu()})}
+function tbMenuBack(){S.tbMenu=false;S.tb=null;S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;S.busy=false;hideCombatUI();transition(()=>{showTitle({menu:true});openTutMenu()})}
 /* 목록에서 고른 단계만 진행 */
 function tbLesson(code){const n=['0-1','0-2','0-3'].includes(code)?1:code==='0-6'?3:2,L=TB_LIST(n),i0=L.findIndex(x=>x.stage===code);let i1=L.findIndex((x,j)=>j>i0&&x.stage);if(i1<0)i1=L.length;
   const part=L.slice(i0,i1);S.hero0=S.hero;S.run=tbHero();S.tbMenu=code;S.tbDone=null;const r=S.run;tbSetup(n,code);const E=tbFoe(n);
@@ -94,7 +94,7 @@ function sitPoint(code){const it=SIT_LIST.find(x=>x[0]===code),lines=it[2],at=SI
   v.addEventListener('click',next);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')next(e)});addEventListener('resize',draw);draw();tip.focus()})}
 /* 목록에서 열 때: 그 상황의 실제 화면을 연습 판으로 띄우고 짚음 — 저장 기록은 건드리지 않음 */
 async function sitDemo(code){const keep={run:S.run,hero:S.hero,C:S.C,save:null};try{keep.save=localStorage.getItem(SAVE_KEY)}catch(e){}
-  const cs=cutScene,back=()=>{cutScene=cs;S.run=keep.run;S.hero=keep.hero;S.C=keep.C;S.busy=false;try{keep.save==null?localStorage.removeItem(SAVE_KEY):localStorage.setItem(SAVE_KEY,keep.save)}catch(e){}hideCombatUI();showTitle({menu:true});endTitleScene();openTutMenu()};
+  const cs=cutScene,back=()=>{cutScene=cs;S.run=keep.run;S.hero=keep.hero;S.C=keep.C;S.busy=false;try{keep.save==null?localStorage.removeItem(SAVE_KEY):localStorage.setItem(SAVE_KEY,keep.save)}catch(e){}hideCombatUI();showTitle({menu:true});openTutMenu()};
   try{cutScene=(k,d)=>{if(d)d()};closeModal();endTitleScene();
     const h=rollHero('normal');h.deck=START_DECK.map(x=>x.slice());const r=S.run=newRun(h);S.hero=null;r.sit=false;r.flags.cutOpen=1;r.flags.cutCult=1;r.gold=3000;
     if(code==='1-1'){showMap()}
@@ -133,4 +133,4 @@ function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t)
   m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}
 /* 세계수 등반: 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
 const tbAsked=()=>{try{return localStorage.getItem(TBASK_KEY)==='no'}catch(e){return false}};
-function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;return transition(showClimbPrep)}tbAsk()}
+function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;return skyRise(showClimbPrep)}tbAsk()}

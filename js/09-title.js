@@ -35,8 +35,8 @@ function showTitle(o={}){setTimeout(guideShow,0);
     el.addEventListener('click',go);
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
   }else{
-    $('#mClimb').onclick=()=>{endTitleScene();climbStart()};$('#mOut').onclick=openOutMenu;$('#mTrain').onclick=()=>{endTitleScene();openTrain()};$('#mKeep').onclick=openKeepVault;$('#mSet').onclick=openSettings;
-    if($('#mCont'))$('#mCont').onclick=()=>{endTitleScene();openSlots('load')};
+    $('#mClimb').onclick=climbStart;$('#mOut').onclick=openOutMenu;$('#mTrain').onclick=()=>{endTitleScene();openTrain()};$('#mKeep').onclick=openKeepVault;$('#mSet').onclick=openSettings;
+    if($('#mCont'))$('#mCont').onclick=()=>openSlots('load');
     if(false)$('#mContC').onclick=()=>{S.run=migrateRun(cs);syncUID();transition(resumeAt)};
   }
 }

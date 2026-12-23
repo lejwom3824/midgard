@@ -184,12 +184,6 @@ function emberFx(g,t,cx,cy,W,H,k=1){
 }
 /* 인트로: 마을 길 4장을 차례로 다가가며 보여 주고, 마지막 장이 타이틀 반복 화면이 됨 */
 const INTRO_SEQ=['road1','road2','road4','road3'],INTRO_SEG=3200,INTRO_FADE=1100;
-let titleStop=null;
-/* 시작 화면 그림 (V2.39.86.27) — 이전 움직이는 장면은 뺌, 새 그림이 오면 TITLE_IMG에 경로를 넣음 */
-const TITLE_IMG='';
-function startTitleScene(){if($('#introFilm'))return;const st=$('#stage'),ov=document.createElement('div');ov.id='introFilm';ov.className='tscene';ov.style.pointerEvents='none';
-  ov.innerHTML=TITLE_IMG?`<img class="ttl-img" alt="시작 화면" src="${TITLE_IMG}">`:'';st.appendChild(ov);viewFor('title');titleStop=null}
-function endTitleScene(){if(titleStop){titleStop();titleStop=null}const o=$('#introFilm');if(o)o.remove()}
 function drawIntro(g,t,W,H){
   const I=VIEW.intro,el=t-I.t0,n=INTRO_SEQ.length,total=n*INTRO_SEG;
   if(el>=total){endIntro();return drawView(g,t)}

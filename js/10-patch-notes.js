@@ -86,13 +86,14 @@ function openEnvSettings(){
   m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
     <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
     <div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>
-    ${sw('sSound','효과음',!!SET.sound)}<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
+    ${sw('sSound','효과음',!!SET.sound)}<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>${sw('sDark','다크 모드',!!SET.dark,'시작 화면에 태양 대신 달이 뜸')}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   const forgeOpen=$('#forgeOpen');forgeOpen.disabled=!SET.sound;forgeOpen.onclick=combatSound.panel;
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;saveSet();if(SET.sound)sfx('test');openEnvSettings()};
+  $('#sDark').onclick=()=>{SET.dark=!SET.dark;saveSet();skyMode();openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
   $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};
   $('#sTips').onclick=()=>{SET.tips=!SET.tips;saveSet();openEnvSettings()};
