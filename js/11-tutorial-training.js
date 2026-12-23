@@ -337,7 +337,7 @@ async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return 
 /* 세계수 등반을 누를 때마다 — 튜토리얼을 진행할지 물음 */
 function tbAsk(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(480px,100%)"><div class="ptitle" style="text-align:center">튜토리얼로 넘어갈까요?</div><div class="choices" style="flex-direction:row;justify-content:center;gap:18px;margin-top:10px"><button class="plate-btn tbyn" id="tbYes">네</button><button class="plate-btn tbyn" id="tbNo">아니오</button></div></div>`;
-  $('#tbYes').onclick=()=>{closeModal();sitReset();SET.sitTut=true;saveSet();S.sitOn=true;S.tutRun=true;skyRise(()=>tbBasic(()=>transition(showClimbPrep)))};$('#tbNo').onclick=()=>{closeModal();try{localStorage.setItem(TBASK_KEY,'no')}catch(e){}SET.sitTut=false;saveSet();S.sitOn=false;S.tutRun=false;skyRise(showClimbPrep)}}
+  $('#tbYes').onclick=()=>{closeModal();sitReset();SET.sitTut=true;saveSet();S.sitOn=true;S.tutRun=true;endTitleScene();transition(()=>tbBasic(()=>transition(showClimbPrep)))};$('#tbNo').onclick=()=>{closeModal();try{localStorage.setItem(TBASK_KEY,'no')}catch(e){}SET.sitTut=false;saveSet();S.sitOn=false;S.tutRun=false;endTitleScene();transition(showClimbPrep)}}
 /* 상황 튜토리얼 — 적의 패시브 (처음 노르드교 단원과 싸울 때) */
 function sitCheck(){const r=S.run,C=S.C;if(!r||!r.sit||!C||S.tb||!sitTutOn())return;
   setTimeout(async()=>{if(S.C!==C||C.over||S.tb)return;
@@ -413,7 +413,7 @@ function showClimbPrep(){
   sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate||(h.diff==='vhard'&&k==='pick'))return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
   sc.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{const k=b.dataset.diff;if(k===h.diff)return;try{localStorage.setItem(DIFF_KEY,k)}catch(e){}S.hero=rollHero(k);showClimbPrep()});
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
-  const go=sit=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;transition(showMap)};
+  const go=sit=>lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;showMap()});
   setTimeout(guideShow,0);
   $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>go(S.sitOn))};
 }

@@ -4,8 +4,11 @@
 #introFilm canvas{display:block;width:100%;height:100%}
 #wrap.sky #box{z-index:1;background:none;box-shadow:none;overflow:visible}
 #wrap.sky #bg,#wrap.sky #stage::after{display:none}
-#skyVeil{position:fixed;inset:0;z-index:5;background:#fbf9f0;opacity:0}#skyVeil.night{background:#a8bddb}
-.ttl{transition:opacity .5s}.rising .ttl{opacity:0;pointer-events:none}
+/* 등반 시작 빛 (lightRise): i = 퍼지는 빛, b = 화면을 다 채우는 빛 */
+#skyVeil{--c:251,249,240;position:fixed;inset:0;z-index:5;overflow:hidden}#skyVeil.night{--c:168,189,219}
+#skyVeil i{position:absolute;left:50%;top:20%;width:400vmax;height:400vmax;margin:-200vmax 0 0 -200vmax;border-radius:50%;opacity:0;will-change:transform;background:radial-gradient(closest-side,rgb(var(--c)) 45%,rgba(var(--c),.75) 60%,rgba(var(--c),.3) 78%,rgba(var(--c),0))}
+#skyVeil b{position:absolute;inset:0;opacity:0;background:rgb(var(--c))}
+.ttl{transition:opacity .5s}
 /* 메뉴 글씨 — 하늘 위에서 읽히는 흰색 */
 .ttl-tap,.ttl-menu .mbtn,.ttl-menu .mbtn.pri,.ttl-menu .mbtn:hover,.ttl-menu .mbtn:focus-visible,.ttl-menu:hover .mbtn.pri:not(:hover){color:#f8f5ec!important}
 .ttl-tap,.ttl-menu .mbtn{text-shadow:0 1px 2px #0d3c66e6,0 0 14px #0f4a7ccc,0 0 30px #0f4a7c99}

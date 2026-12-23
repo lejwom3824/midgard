@@ -133,4 +133,4 @@ function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t)
   m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}
 /* 세계수 등반: 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
 const tbAsked=()=>{try{return localStorage.getItem(TBASK_KEY)==='no'}catch(e){return false}};
-function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;return skyRise(showClimbPrep)}tbAsk()}
+function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;endTitleScene();return transition(showClimbPrep)}tbAsk()}
