@@ -34,7 +34,11 @@ const atMap=r=>S.screen==='map'&&!r.at;
     for(const[i]of g){try{localStorage.removeItem(OLD_SLOT(i))}catch(e){}}}
 }catch(e){}})();
 /* 자동 저장 — 세계선의 맨 위 칸. 지도에 서 있으면(막에 들어가기 전) 되돌아갈 지점도 덮어씀 */
-save=function(){const r=S.run;if(!r||r.tutB||r.train||r.demo||S.runDead===r)return false;if(!r.rid)r.rid=newRid();delete r.slot;
+/* 플레이 시간(초) — 판을 하는 동안 5초마다, 그리고 저장할 때 더함. 다른 탭에 가 있는 동안은 세지 않음 */
+const PT={r:null,t:0};
+function ptTick(r){const n=Date.now();if(PT.r===r)r.sec=(r.sec||0)+Math.min(15,Math.max(0,(n-PT.t)/1000));PT.r=r;PT.t=n}
+setInterval(()=>{const r=S.run;if(r&&inGame()&&!document.hidden&&!r.tutB&&!r.train&&!r.demo)ptTick(r);else PT.r=null},5000);
+save=function(){const r=S.run;if(!r||r.tutB||r.train||r.demo||S.runDead===r)return false;ptTick(r);if(!r.rid)r.rid=newRid();delete r.slot;
   const d=runCopy(r),t=Date.now();if(!wlPut(WL_A(r.rid),{t,data:d}))return false;wlAdd(r.rid);
   if(atMap(r))wlPut(WL_P(r.rid),{t,data:d},true);return true};
 loadSave=function(){const r=S.run;if(!r||!r.rid)return null;const x=wlGet(WL_A(r.rid));return x?x.data:null};
@@ -48,7 +52,7 @@ function deathBtns(){const r=S.run,ok=!!(r&&r.rid&&wlGet(WL_P(r.rid)));
   return `<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">${ok?'<button class="btn-main" id="goBack">막에 들어가기 전으로</button>':''}<button class="${ok?'btn-ghost':'btn-main'}" id="goT">처음으로</button></div>`}
 function deathBind(){if($('#goBack'))$('#goBack').onclick=deathBack;$('#goT').onclick=()=>showTitle({menu:true})}
 /* 직접 저장 — 지금 세계선의 칸을 골라 저장. 전투 중이면 그 전투를 시작한 시점, 함께 되돌아갈 지점도 담음 */
-function manualSave(k){const r=S.run;if(!r)return false;if(!r.rid)r.rid=newRid();const d=runCopy(r);
+function manualSave(k){const r=S.run;if(!r)return false;ptTick(r);if(!r.rid)r.rid=newRid();const d=runCopy(r);
   const p=atMap(r)?null:wlGet(WL_P(r.rid));return wlPut(WL_M(r.rid,k),{t:Date.now(),data:d,pre:p?p.data:null})}
 function wlLoad(id,k){const x=k?wlGet(WL_M(id,k)):wlGet(WL_A(id));if(!x)return;closeModal();
   if(k){if(x.pre)wlPut(WL_P(id),{t:x.t,data:x.pre},true);else if(!x.data.at)wlPut(WL_P(id),{t:x.t,data:x.data},true)}
@@ -62,31 +66,46 @@ function wlSub(){const ids=wlIds();if(ids.length>1)return`세계선 ${ids.length
 const wlRecs=id=>Array.from({length:WL_MAN},(_,j)=>[j+1,wlGet(WL_M(id,j+1))]).filter(([,x])=>x).sort((p,q)=>(q[1].t||0)-(p[1].t||0));
 /* 새로 시작 — 세계선이 없으면 바로, 있으면 삭제한 뒤 시작 */
 function slotStart(go){if(wlCount()<WL_MAX)return go();openSlots('over',null,go)}
-function openSlots(mode,back,go){
-  const m=$('#modal');m.hidden=false;$('#tut').hidden=true;const ids=wlIds(),many=ids.length>1,over=mode==='over',sv=mode==='save';
-  const row=(lab,x,btn)=>`<div class="slotrow"><div class="slotinfo"><b>${slotTime(x.t)} · ${lab}</b><span>${slotDesc(x).s}</span></div><div class="slotbtns">${btn}</div></div>`;
-  let body='';
-  if(sv){const id=S.run.rid,a=wlGet(WL_A(id)),rs=wlRecs(id),full=rs.length>=WL_MAN;
-    body=`<div class="wlblk">${full?'':`<button class="btn-main" id="slNew">지금 시점을 새 기록으로 저장</button>`}${a?row('자동 저장',a,'<i>진행할 때마다 덮어씀</i>'):''}
-      ${rs.map(([k,x])=>row('직접 저장',x,`<button class="plate-btn danger" data-sv="${k}">덮어써서 저장</button>`)).join('')}</div>`}
-  else{const list=ids.map(id=>({id,a:wlGet(WL_A(id))})).sort((p,q)=>((q.a&&q.a.t)||0)-((p.a&&p.a.t)||0));
-    body=list.map(({id,a},i)=>`<div class="wlblk"><div class="wlhead"><b>${many?`세계선 ${i+1}`:'지금 세계선'}</b><button class="plate-btn danger" data-wdel="${id}">세계선 삭제</button></div>
-        ${a?row('자동 저장',a,over?'':`<button class="plate-btn" data-go="${id}">이어하기</button>`):''}
-        ${over?'':wlRecs(id).map(([k,x])=>row('직접 저장',x,`<button class="plate-btn" data-go="${id}" data-k="${k}">불러오기</button>`)).join('')}</div>`).join('')||'<div class="hint">저장 기록이 없다</div>'}
-  const extra=many?' · 예전에 만든 세계선이 여럿 남아 있다. 모두 삭제해야 새로 시작할 수 있다':'';
-  m.innerHTML=`<div class="panel" style="width:min(820px,100%);max-height:100%"><div class="maphead"><div><div class="psub">${sv?`직접 저장 ${wlRecs(S.run.rid).length} / ${WL_MAN}`:'세계선'}</div><div class="ptitle">${over?'이미 세계선이 있다':sv?'저장하기':'저장 기록'}</div></div><button class="btn-ghost" id="slBack">${over?'취소':'닫기'}</button></div>
-    <div class="hint">${over?`세계선은 하나만 남는다. 새로 시작하려면 지금 세계선을 삭제한다${extra}`:sv?`저장한 시간별로 기록이 남는다 · 최대 ${WL_MAN}개, 가득 차면 덮어쓸 기록을 고른다 · 전투 중이면 그 전투를 시작한 시점으로 저장된다`:`저장한 시간별로 나뉜다 · 맨 위가 자동 저장이다 · 쓰러지면 그 막에 들어가기 전으로 돌아간다${extra}`}</div>
-    <div class="slotlist">${body}</div></div>`;
-  $('#slBack').onclick=()=>{closeModal();if(back)back()};
-  const doSave=k=>{if(manualSave(k)){toast('저장','지금 시점을 저장했다');openSlots(mode,back,go)}};
-  if($('#slNew'))$('#slNew').onclick=()=>{let k=1;while(k<=WL_MAN&&wlGet(WL_M(S.run.rid,k)))k++;if(k<=WL_MAN)doSave(k)};
-  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{endTitleSceneSafe();wlLoad(b.dataset.go,b.dataset.k?+b.dataset.k:0)});
-  m.querySelectorAll('[data-sv]').forEach(b=>{let armd=false;b.onclick=()=>{if(!armd){armd=true;b.textContent='한 번 더 누르면 덮어씀';return}doSave(+b.dataset.sv)}});
-  m.querySelectorAll('[data-wdel]').forEach(b=>{let armd=false;b.onclick=()=>{if(!armd){armd=true;b.textContent='진짜로 누르시겠습니까?';return}
-    const id=b.dataset.wdel,fin=()=>{wlDel(id);if(over&&wlCount()<WL_MAX){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()};
-    /* 세계선을 지울 때만: 그 세계선의 카드 5장을 골라 영구히 남김 (js/38-keep-cards.js) */
-    if(typeof keepPick==='function')keepPick(id,fin,()=>openSlots(mode,back,go));else fin()}});
-}
+/* 저장 화면 — 왼쪽은 번호 붙은 파일 목록(쯔꾸르), 오른쪽은 고른 기록의 장면 그림과 상세(사이버펑크) */
+const svTime=t=>t==null?'기록 없음':`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}`;
+const svPic=d=>{const f=d.floor||0;return SCENE_IMG[f>=15?'inside':f===14?'terrace':f>=12?'plaza':'road']};
+const svFoe=d=>{const a=d.at;if(!a||a.kind!=='combat')return null;return(Array.isArray(a.enemies)&&a.enemies[0])||a.enemy||null};
+function svWhere(d){const a=d.at,e=svFoe(d);if(e){const k=typeof e==='string'?e:e.key;return`전투 · ${e.name||(ENEMY[k]&&ENEMY[k].name)||'적'}`}
+  if(!a)return'다음 막을 고르는 중';
+  if(a.kind==='ev1'){const v=EV1[a.ev]||EV1[a.key]||EV1[a.id];return v&&v.title?`사건 · ${v.title}`:'사건'}
+  return{shop:'상점',shopAsk:'상점 앞',reward:'전투 보상',event:'사건',rapie:'사건',rest:'모닥불',a1end:'1장의 끝'}[a.kind]||'세계수를 오르는 중'}
+function openSlots(mode,back,go,want){
+  const m=$('#modal');m.hidden=false;$('#tut').hidden=true;const ids=wlIds(),over=mode==='over',sv=mode==='save',many=!sv&&ids.length>1;
+  const wl=sv?[S.run.rid]:ids.slice().sort((p,q)=>((wlGet(WL_A(q))||{}).t||0)-((wlGet(WL_A(p))||{}).t||0));
+  const E=[];wl.forEach((id,w)=>{const a=wlGet(WL_A(id));if(sv&&wlRecs(id).length<WL_MAN)E.push({id,w,add:1});if(a)E.push({id,w,k:0,x:a});for(const[k,x]of wlRecs(id))E.push({id,w,k,x})});
+  let cur=want?E.findIndex(e=>e.k===want):0;if(cur<0)cur=0;
+  const no=e=>e.add?'＋':e.k?String(e.k).padStart(2,'0'):'자동';
+  const item=(e,i)=>`${many&&(!i||E[i-1].w!==e.w)?`<div class="svw">세계선 ${e.w+1}</div>`:''}<button class="svi${e.add?' add':''}" data-i="${i}"><i class="svno">${no(e)}</i><span class="svt">${e.add?'<b>새 파일</b><em>지금 시점을 저장한다</em>':`<b>${e.x.data.floor||0}막 · Lv ${e.x.data.lvl||1}</b><em>${slotTime(e.x.t)}</em>`}</span></button>`;
+  m.innerHTML=`<div class="panel svp"><div class="maphead"><div><div class="psub">${sv?`직접 저장 ${wlRecs(S.run.rid).length} / ${WL_MAN}`:'세계선'}</div><div class="ptitle">${over?'이미 세계선이 있다':sv?'저장하기':'저장 기록'}</div></div><button class="btn-ghost" id="slBack">${over?'취소':'닫기'}</button></div>
+    ${over||many?`<div class="hint">${over?'세계선은 하나만 남는다. 새로 시작하려면 지금 세계선을 삭제한다. ':''}${many?'예전에 만든 세계선이 여럿 남아 있다. 모두 삭제해야 새로 시작할 수 있다.':''}</div>`:''}
+    ${E.length?`<div class="svg"><div class="svl">${E.map(item).join('')}</div><div class="svd" id="svD"></div></div>`:'<div class="hint">저장 기록이 없다</div>'}</div>`;
+  $('#slBack').onclick=()=>{closeModal();if(back)back()};if(!E.length)return;
+  /* 두 번 눌러야 하는 버튼 */
+  const twice=(b,t,f)=>{if(!b)return;let on=false;b.onclick=()=>{if(!on){on=true;b.textContent=t;return}f()}};
+  const doSave=k=>{if(manualSave(k)){toast('저장',`파일 ${k}에 저장했다`);openSlots(mode,back,go,k)}};
+  const act=e=>{if(e.add){let k=1;while(k<=WL_MAN&&wlGet(WL_M(e.id,k)))k++;if(k<=WL_MAN)doSave(k)}else if(!sv&&!over){endTitleSceneSafe();wlLoad(e.id,e.k)}};
+  const show=i=>{cur=i;const e=E[i],d=e.add?S.run:e.x.data,foe=svFoe(d),fk=foe&&(typeof foe==='string'?foe:foe.key),img=fk&&ENEMY_IMG[fk];
+    m.querySelectorAll('.svi').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    const st=(n,v)=>`<div><span>${n}</span><b>${v}</b></div>`;
+    $('#svD').innerHTML=`<div class="svpic" style="background-image:url(${svPic(d)})">${img?`<img src="${img}" alt="">`:''}<div class="svcap"><em>${e.add?'지금 시점':e.k?`파일 ${e.k} · 직접 저장`:'자동 저장'}${e.add?'':` · ${slotTime(e.x.t)}`}</em><b>1장 미드가르드 ${d.floor||0} / ${ROWS}막</b><span>${svWhere(d)}</span></div></div>
+      <div class="svst">${st('레벨',d.lvl||1)}${st('체력',`${Math.max(0,Math.round(d.hp||0))} / ${Math.round(d.maxHp||0)}`)}${st('플레이 시간',svTime(d.sec))}${st('난이도',(CDIFF[d.diff]||CDIFF.easy).n)}${st('보유',money(d.gold||0))}${st('덱',`${(d.deck||[]).length}장`)}</div>
+      <div class="svb">${sv?(e.add?'<button class="btn-main" id="svGo">여기에 저장</button>':e.k?'<button class="btn-main" id="svOw">덮어써서 저장</button>':'<div class="hint">자동 저장은 진행할 때마다 덮어쓴다</div>'):over?'':`<button class="btn-main" id="svGo">${e.k?'불러오기':'이어하기'}</button>`}
+        ${e.k&&!over?'<button class="plate-btn danger" id="svRm">파일 삭제</button>':''}${sv?'':`<button class="plate-btn danger" id="svWd">세계선 삭제</button>`}</div>`;
+    if($('#svGo'))$('#svGo').onclick=()=>act(e);
+    twice($('#svOw'),'한 번 더 누르면 덮어씀',()=>doSave(e.k));
+    twice($('#svRm'),'한 번 더 누르면 삭제',()=>{try{localStorage.removeItem(WL_M(e.id,e.k))}catch(x){}openSlots(mode,back,go)});
+    twice($('#svWd'),'진짜로 누르시겠습니까?',()=>{const id=e.id,fin=()=>{wlDel(id);if(over&&wlCount()<WL_MAX){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()};
+      /* 세계선을 지울 때만: 그 세계선의 카드 5장을 골라 영구히 남김 (js/38-keep-cards.js) */
+      if(typeof keepPick==='function')keepPick(id,fin,()=>openSlots(mode,back,go));else fin()})};
+  const its=[...m.querySelectorAll('.svi')];its.forEach((b,i)=>b.onclick=()=>show(i));
+  /* 위아래 방향키로 파일을 옮김 */
+  m.querySelector('.svl').onkeydown=ev=>{const n=ev.key==='ArrowDown'?1:ev.key==='ArrowUp'?-1:0;if(!n)return;ev.preventDefault();const j=clamp(cur+n,0,E.length-1);show(j);its[j].focus()};
+  show(cur);its[cur].focus({preventScroll:true});its[cur].scrollIntoView({block:'nearest'})}
 function endTitleSceneSafe(){try{if(S.screen==='title')endTitleScene()}catch(e){}}
 function refreshTitleCont(){const b=$('#mCont'),n=wlCount();if(!b)return;if(!n){b.remove();return}b.querySelector('small').textContent=wlSub()}
 /* ================= 상점 — 보관함 장비 판매 ================= */
