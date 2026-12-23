@@ -46,7 +46,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   const fac=f.nord||d.nord?'노르드교':['priest','inquisitor','einherjar','bishop','burner','husk'].includes(f.key)?'노른교':'';
   const tier=({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||'';
   const pct=Math.max(0,Math.min(100,f.hp/Math.max(1,f.maxHp)*100));
-  const ticks=[];if((d.passives||[]).some(p=>p[0]==='점조직'))ticks.push([50,'도망']);if(f.boss&&(f.phase||1)===1)ticks.push([40,'2페이즈']);
+  const ticks=[];if((d.passives||[]).some(p=>p[0]==='점조직'))ticks.push([50,'도망']);if(f.boss)ticks.push((f.phase||1)===1?[BP2*100,'2페이즈']:[BWIN*100,'승리']);
   /* 패시브: 비스듬한 이름표 + 그 아래 설명, 설명 속 키워드는 색으로 */
   const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|드러남|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div class="fpp" data-pas="${n}"><b>${n}</b><p>${kw(t)}</p></div>`),...(f.traits||[]).map(t=>`<div class="fpp"><b>${t}</b><p>${kw(TRAITS[t]?TRAITS[t].text:'')}</p></div>`)];
@@ -132,7 +132,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);
   if(E.knight&&E.hurtT===C.turn)chips.push(`<span class="chip bad">원호 방어만</span>`);
   if(E.boss){chips.push(`<span class="chip brass">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
-    if(knAlive(E).length)chips.push(`<span class="chip good">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);
+    if(knAlive(E).length)chips.push(`<span class="chip good">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);if(E.phase===2)chips.push(`<span class="chip">승리: 퇴각 ${C.knOut||0} / ${KN_OUT} · 체력 80% 이하</span>`);
     if(E.pendPhase)chips.push(`<span class="chip bad">페이즈 ${E.pendPhase} 준비</span>`);
     if(E.human)chips.push(`<span class="chip">인간의 몸 명중 -${E.human*5}</span>`);
 }
