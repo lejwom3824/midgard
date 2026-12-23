@@ -297,6 +297,20 @@
 .dkrow .plate-btn{flex:none;padding:4px 10px;min-height:0;font-size:13px}
 .dk-pal{margin-top:14px;padding-top:6px;border-top:1px solid #2c333b}
 .port .prep-cols,#stage.port .prep-cols{grid-template-columns:minmax(0,1fr) 42%}
+/* 카드 보관함 한 줄 목록 (12월 23일) — 목록 · 고른 카드의 효과 · 덱 */
+.prep-cols.three{grid-template-columns:minmax(0,1fr) 210px minmax(300px,28%)}
+.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.dkrow.sel{background:#3a3020;outline:1px solid #e4c48e}.dkrow:focus-visible{outline:2px solid #e4c48e}
+.dkrow.gone{opacity:.62;border-style:dashed;border-left-style:solid;cursor:pointer}.dkrow.off{opacity:.55;cursor:pointer}.dkrow.off .dk-n i{color:#e0a08a}
+.dk-in{flex:none;font-size:12px;color:#17120a;background:#c9a35c;border-radius:3px;padding:1px 6px}
+.dk-new{font-style:normal;font-size:11px;color:#17120a;background:#7fdc8e;border-radius:3px;padding:0 5px;margin-right:5px}
+.pl-off{width:100%;margin:14px 0 6px;padding:8px 10px;text-align:left;font:inherit;font-size:15px;color:#b9b2a3;background:#12161a;border:1px solid #2c333b;border-radius:4px;cursor:pointer}
+.prep-i{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;overflow:auto;padding-top:4px}
+.pi-t{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;font-size:14px;color:#b9b2a3}.pi-t b{font-family:var(--f-display);font-weight:400;font-size:20px;color:#e8e2d4}.pi-w{color:#e0a08a}
+.dksum{display:block;font-size:13px;color:#9aa3ad;font-weight:400;letter-spacing:0;margin-top:2px}#prepSort{margin-left:8px;white-space:nowrap}
+#stage.port .prep-cols.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#stage.port .prep-i{grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:center;gap:24px;overflow:visible}#stage.port .prep-i .pi-t{align-items:flex-start;text-align:left;font-size:19px;gap:6px}#stage.port .pi-t b{font-size:28px}
+#stage.port .pl-grid{grid-template-columns:minmax(0,1fr)}#stage.port .prep-cols.three .dkrow{padding:10px 8px}#stage.port .dksum{font-size:16px}#stage.port .dk-in,#stage.port .dk-new{font-size:15px}#stage.port .pl-off{font-size:18px}
 .port .dk-n b,#stage.port .dk-n b{font-size:19px}.port .dk-n i,#stage.port .dk-n i{font-size:15px}.port .dkrow .plate-btn,#stage.port .dkrow .plate-btn{font-size:17px;padding:6px 12px}
 /* V2.43.97.32 고급 등급 · 무기 */
 .face.gr-adv{--fr:#58c46a;--fr2:#58c46a66}.dkrow.g-adv{border-left-color:#58c46a}
@@ -418,3 +432,4 @@
 /* 들려오는 이야기 */
 .cuthear{position:absolute;z-index:30;transform:translate(-50%,-50%);max-width:46%;pointer-events:none;text-align:center;word-break:keep-all;font-size:30px;line-height:1.35;color:#e8e2d4;text-shadow:0 0 14px #000,0 0 4px #000;filter:blur(var(--b));opacity:0;animation:cuthear 5s ease-in-out forwards}
 @keyframes cuthear{0%{opacity:0}22%{opacity:.85}68%{opacity:.8}100%{opacity:0}}
+.prep-i .bms{font-size:14px!important}#stage.port .prep-i .bms{font-size:19px!important}.maphead .gb-tabs+.psub{margin-top:8px}
