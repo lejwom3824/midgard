@@ -84,15 +84,17 @@ function tbEv(ev,x){const T=S.tb;if(!T)return;const st=tbStep();
 const tutEvent=ev=>tbEv(ev);
 /* 행동 포인트 0 — 설명을 다 볼 때까지 적의 행동을 멈춤 */
 function tbHold(g){const T=S.tb;if(!T)return Promise.resolve();const k=T.list.findIndex((x,j)=>j>=T.i&&x.w===g);if(k<0||k>T.i+1)return Promise.resolve();return new Promise(res=>{T.hold=res;tbEv(g)})}
-/* 눌러도 되는 곳 */
+/* 건너뛰기 버튼 자리 — 단계와 상관없이 늘 눌림 (동작은 36-midgard.js) */
+function tbOnSkip(e){const b=document.getElementById('tbSkip');if(!b||!b.offsetParent)return false;const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
+/* 눌러도 되는 곳 — 끌어서 내는 단계에서는 카드만 (적이나 체력 칸을 누르면 정보창이 카드를 덮고 닫히지 않던 버그) */
 function tbAllow(e){const T=S.tb,st=tbStep();if(!T||T.paused)return true;if(e.target.closest&&e.target.closest('#menuBtn'))return true;
   if(!st||!T.armed||T.lock)return false;if(st.m==='free')return true;if(['say','auto','wait'].includes(st.m))return false;
-  return tbEls(st).some(el=>el.contains(e.target))||(st.m==='play'&&e.target.closest&&e.target.closest('#enemy'))}
+  const els=tbEls(st);return(st.m==='play'?els.slice(0,1):els).some(el=>el.contains(e.target))}
 function tutLocked(act,c){const T=S.tb,st=tbStep();if(!T||T.paused)return false;if(!st||!T.armed||T.lock)return true;if(st.m==='free')return false;
   if(act==='end')return st.m!=='end';if(act==='node')return true;
   if(act==='drag')return st.m!=='play';
   if(act==='card')return!(st.m==='flip'||st.m==='play')||(st.id&&c&&c.id!==st.id);return true}
-for(const k of['pointerdown','click'])window.addEventListener(k,e=>{const T=S.tb;if(!T||T.paused)return;const st=tbStep();
+for(const k of['pointerdown','click'])window.addEventListener(k,e=>{const T=S.tb;if(!T||T.paused||tbOnSkip(e))return;const st=tbStep();
   if(k==='pointerdown'&&st&&T.armed&&st.m==='say'&&Date.now()-T.at>=TB_MIN){e.stopPropagation();e.preventDefault();T.swallow=true;tbNext();return}
   if(k==='click'&&T.swallow){T.swallow=false;e.stopPropagation();e.preventDefault();return}
   if(!tbAllow(e)){e.stopPropagation();e.preventDefault();if(k==='pointerdown')T.swallow=true}},true);
@@ -359,7 +361,7 @@ const GUIDES={
     {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 불씨와는 다른 자원입니다.','어느 난이도든 10~20으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
     {where:'climbPrep',t:'특성 고르기',hl:'tlist',x:['긍정적인 특성을 고르면 적힌 숫자만큼 재능을 씁니다. 부정적인 특성을 고르면 재능을 돌려받습니다.','같은 특성은 두 번 고를 수 없고, 서로 반대인 특성은 같이 고를 수 없습니다. 한 번 더 누르면 빠집니다.','남은 재능이 0 이상이어야 오를 수 있습니다.']},
     {where:'climbPrep',t:'남는 재능',hl:'stat',x:['특성을 고르고 남은 재능은 버려지지 않습니다.','남은 재능 1당 최대 체력 +50이 붙습니다.','스탯표에는 남은 재능 보너스가 들어간 값이 보입니다.']},
-    {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','매우 어려움은 운명 개척만 고를 수 있습니다. 특성이 무작위로 정해지고, 특성이 없을 수도 부정적인 특성만 있을 수도 있습니다.','시작 덱 10장은 아래에서 고르거나 새로 만들 수 있습니다.']}]},
+    {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','매우 어려움은 운명 개척만 고를 수 있습니다. 특성이 무작위로 정해지고, 특성이 없을 수도 부정적인 특성만 있을 수도 있습니다.','시작 덱은 8장으로 정해져 있습니다.']}]},
 };
 const gStep=g=>{try{const v=localStorage.getItem(g.key);return v==null?0:v==='done'?-1:+v||0}catch(e){return -1}};
 const gSet=(g,v)=>{try{localStorage.setItem(g.key,String(v))}catch(e){}};
