@@ -413,7 +413,7 @@ function showClimbPrep(){
   sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate||(h.diff==='vhard'&&k==='pick'))return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
   sc.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{const k=b.dataset.diff;if(k===h.diff)return;try{localStorage.setItem(DIFF_KEY,k)}catch(e){}S.hero=rollHero(k);showClimbPrep()});
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
-  const go=sit=>lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;showMap()});
+  let gone=false;const go=sit=>{if(gone)return;gone=true;lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;showMap()})};
   setTimeout(guideShow,0);
   $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>go(S.sitOn))};
 }

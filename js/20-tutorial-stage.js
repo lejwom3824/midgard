@@ -96,7 +96,7 @@ function sitPoint(code){const it=SIT_LIST.find(x=>x[0]===code),lines=it[2],at=SI
 async function sitDemo(code){const keep={run:S.run,hero:S.hero,C:S.C,save:null};try{keep.save=localStorage.getItem(SAVE_KEY)}catch(e){}
   const cs=cutScene,back=()=>{cutScene=cs;S.run=keep.run;S.hero=keep.hero;S.C=keep.C;S.busy=false;try{keep.save==null?localStorage.removeItem(SAVE_KEY):localStorage.setItem(SAVE_KEY,keep.save)}catch(e){}hideCombatUI();showTitle({menu:true});openTutMenu()};
   try{cutScene=(k,d)=>{if(d)d()};closeModal();endTitleScene();
-    const h=rollHero('normal');h.deck=START_DECK.map(x=>x.slice());const r=S.run=newRun(h);S.hero=null;r.sit=false;r.flags.cutOpen=1;r.flags.cutCult=1;r.gold=3000;
+    const h=rollHero('normal');h.deck=START_DECK.map(x=>x.slice());const r=S.run=newRun(h);S.hero=null;r.demo=1;/* 연습 판은 저장하지 않음 */r.sit=false;r.flags.cutOpen=1;r.flags.cutCult=1;r.gold=3000;
     if(code==='1-1'){showMap()}
     else if(code==='1-2'){r.floor=r.map.row=3;r.at={kind:'shop'};genShop();showShop()}
     else if(code==='1-3'){r.at={kind:'reward',gold:200,lines:[],loot:[],cards:rewardCards()};showReward(200,[],[])}
@@ -122,7 +122,7 @@ function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">
     <button class="choice" id="mTut"><b>튜토리얼</b><span>0 기초 · 1 미드가르드 — 골라서 진행</span></button>
     <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
-    <button class="choice" id="mSlots"><b>저장 기록</b><span>세계선 ${slotCount()} / ${SLOT_MAX}</span></button>
+    <button class="choice" id="mSlots"><b>저장 기록</b><span>${slotCount()?wlSub():'저장 기록이 없다'}</span></button>
     <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
     <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
     <button class="choice" id="mDev"><b>개발자 모드</b><span>체력 · 돈 · 불씨 · 적 체력</span></button></div></div>`;

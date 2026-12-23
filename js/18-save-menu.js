@@ -1,15 +1,16 @@
 
 "use strict";
-/* ================= 저장 — 세계선 (V2.37.79.22) =================
-   세계선 = 한 판의 저장 묶음, 최대 10개 · 세계선마다 맨 위 칸이 자동 저장, 그 아래 직접 저장 칸
+/* ================= 저장 — 세계선 하나, 시간별 기록 =================
+   세계선(한 판의 저장 묶음)은 하나만 둠 · 그 안에서 저장한 시간별로 기록이 나뉨 (맨 위 자동 저장 + 직접 저장 최대 10개, 최근 것부터)
+   새로 시작하려면 지금 세계선을 삭제해야 함 · 예전에 만든 세계선이 여럿이면 지우지 않고 남겨 두고, 모두 삭제해야 새로 시작할 수 있음
    자동 저장은 진행할 때마다 덮어쓰고, 지도에 설 때마다(막에 들어가기 전) 되돌아갈 지점도 함께 남김
    사망하면 그 막에 들어가기 전으로 돌아감 · 중단하기로는 지우지 않음 · 세계선 삭제는 두 번 눌러야 함 */
-const WL_MAX=10,WL_MAN=5,SLOT_MAX=WL_MAX;
+const WL_MAX=1,WL_MAN=10,WL_MAN0=5;
 const WL_IDX='midgard-n1-wl-v1',WL_A=id=>'midgard-n1-wl-'+id+'-a',WL_P=id=>'midgard-n1-wl-'+id+'-p',WL_M=(id,k)=>'midgard-n1-wl-'+id+'-m'+k;
 const OLD_SLOT=i=>'midgard-n1-slot-'+i,OLD_SLOT_N=20;
 const newRid=()=>Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36);
 function wlGet(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
-function wlPut(k,o,quiet){try{localStorage.setItem(k,JSON.stringify(o));return true}catch(e){if(!quiet)toast('저장','저장 공간이 부족하다 — 세계선 하나를 삭제한 뒤 다시 저장한다');return false}}
+function wlPut(k,o,quiet){try{localStorage.setItem(k,JSON.stringify(o));return true}catch(e){if(!quiet)toast('저장','저장 공간이 부족하다 — 저장하지 못했다');return false}}
 function wlIds(){const a=wlGet(WL_IDX);return Array.isArray(a)?a:[]}
 function wlSetIds(a){wlPut(WL_IDX,a,true)}
 function wlCount(){return wlIds().length}
@@ -26,14 +27,14 @@ const atMap=r=>S.screen==='map'&&!r.at;
   const grp={};for(const[i,x]of old){if(x.kind!=='climb'||!x.data){try{localStorage.removeItem(OLD_SLOT(i))}catch(e){}continue}if(!x.data.rid)x.data.rid=newRid();(grp[x.data.rid]=grp[x.data.rid]||[]).push([i,x])}
   for(const rid in grp){const g=grp[rid].sort((p,q)=>(q[1].t||0)-(p[1].t||0));
     let rest=g.slice();const au=g.find(([,x])=>!x.manual)||g[0];rest=rest.filter(e=>e!==au);
-    const lines=[[rid,au,rest.slice(0,WL_MAN)]];for(let j=WL_MAN;j<rest.length;j+=WL_MAN+1){const ch=rest.slice(j,j+WL_MAN+1);lines.push([newRid(),ch[0],ch.slice(1)])}
+    const lines=[[rid,au,rest.slice(0,WL_MAN0)]];for(let j=WL_MAN0;j<rest.length;j+=WL_MAN0+1){const ch=rest.slice(j,j+WL_MAN0+1);lines.push([newRid(),ch[0],ch.slice(1)])}
     for(const[id,a,ms]of lines){const d=runCopy(a[1].data);d.rid=id;let ok=wlPut(WL_A(id),{t:a[1].t||Date.now(),data:d},true);
       ms.forEach(([,x],k)=>{const md=runCopy(x.data);md.rid=id;ok=wlPut(WL_M(id,k+1),{t:x.t||Date.now(),data:md},true)&&ok});
       if(!ok)return;wlAdd(id)}
     for(const[i]of g){try{localStorage.removeItem(OLD_SLOT(i))}catch(e){}}}
 }catch(e){}})();
 /* 자동 저장 — 세계선의 맨 위 칸. 지도에 서 있으면(막에 들어가기 전) 되돌아갈 지점도 덮어씀 */
-save=function(){const r=S.run;if(!r||r.tutB||r.train||S.runDead===r)return false;if(!r.rid)r.rid=newRid();delete r.slot;
+save=function(){const r=S.run;if(!r||r.tutB||r.train||r.demo||S.runDead===r)return false;if(!r.rid)r.rid=newRid();delete r.slot;
   const d=runCopy(r),t=Date.now();if(!wlPut(WL_A(r.rid),{t,data:d}))return false;wlAdd(r.rid);
   if(atMap(r))wlPut(WL_P(r.rid),{t,data:d},true);return true};
 loadSave=function(){const r=S.run;if(!r||!r.rid)return null;const x=wlGet(WL_A(r.rid));return x?x.data:null};
@@ -55,35 +56,39 @@ function wlLoad(id,k){const x=k?wlGet(WL_M(id,k)):wlGet(WL_A(id));if(!x)return;c
 function slotDesc(x){const d=x.data||{};
   return{n:'세계수 등반',s:`${(CDIFF[d.diff]||CDIFF.easy).n} · 1장 · ${d.floor||0} / ${ROWS}막 · Lv ${d.lvl||1}`}}
 function slotTime(t){if(!t)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`}
-/* 새로 시작 — 빈 세계선이 있으면 바로, 10개가 다 찼으면 세계선 삭제로 비운 뒤 시작 */
+/* 시작 화면 · 게임 외에 쓰는 한 줄 */
+function wlSub(){const ids=wlIds();if(ids.length>1)return`세계선 ${ids.length}개`;const a=ids.length?wlGet(WL_A(ids[0])):null;return a?slotDesc(a).s:'세계선'}
+/* 직접 저장 기록 — 최근 것부터 */
+const wlRecs=id=>Array.from({length:WL_MAN},(_,j)=>[j+1,wlGet(WL_M(id,j+1))]).filter(([,x])=>x).sort((p,q)=>(q[1].t||0)-(p[1].t||0));
+/* 새로 시작 — 세계선이 없으면 바로, 있으면 삭제한 뒤 시작 */
 function slotStart(go){if(wlCount()<WL_MAX)return go();openSlots('over',null,go)}
 function openSlots(mode,back,go){
-  const m=$('#modal');m.hidden=false;const ids=wlIds(),n=ids.length,over=mode==='over',sv=mode==='save',cur=sv?S.run:null;
-  const row=(lab,x,btn)=>x?`<div class="slotrow"><span class="slotno">${lab[0]}</span><div class="slotinfo"><b>${slotDesc(x).n} · ${lab[1]}</b><span>${slotDesc(x).s}</span><i>${slotTime(x.t)}</i></div><div class="slotbtns">${btn}</div></div>`
-    :`<div class="slotrow empty"><span class="slotno">${lab[0]}</span><i>비어 있음</i>${btn?`<div class="slotbtns" style="margin-left:auto">${btn}</div>`:''}</div>`;
-  const delBtn=id=>`<button class="plate-btn danger" data-wdel="${id}">세계선 삭제</button>`;
+  const m=$('#modal');m.hidden=false;$('#tut').hidden=true;const ids=wlIds(),many=ids.length>1,over=mode==='over',sv=mode==='save';
+  const row=(lab,x,btn)=>`<div class="slotrow"><div class="slotinfo"><b>${slotTime(x.t)} · ${lab}</b><span>${slotDesc(x).s}</span></div><div class="slotbtns">${btn}</div></div>`;
   let body='';
-  if(sv){const id=cur.rid,a=wlGet(WL_A(id));
-    body=`<div class="wlblk"><div class="wlhead"><b>세계선 ${ids.indexOf(id)+1}</b></div>${row(['자','자동 저장'],a,'<i>진행할 때마다 덮어씀</i>')}
-      ${Array.from({length:WL_MAN},(_,j)=>{const k=j+1,x=wlGet(WL_M(id,k));return row([k,'직접 저장'],x,x?`<button class="plate-btn danger" data-sv="${k}" data-full="1">덮어써서 저장</button>`:`<button class="plate-btn" data-sv="${k}">여기에 저장</button>`)}).join('')}</div>`}
-  else{const list=ids.map((id,i)=>({id,i,a:wlGet(WL_A(id))})).sort((p,q)=>((q.a&&q.a.t)||0)-((p.a&&p.a.t)||0));
-    body=list.map(({id,i,a})=>{const ms=Array.from({length:WL_MAN},(_,j)=>[j+1,wlGet(WL_M(id,j+1))]).filter(([,x])=>x);
-      return`<div class="wlblk"><div class="wlhead"><b>세계선 ${i+1}</b>${delBtn(id)}</div>${over?row(['자','자동 저장'],a,''):row(['자','자동 저장'],a,a?`<button class="plate-btn" data-go="${id}">이어하기</button>`:'')}
-        ${over?'':ms.map(([k,x])=>row([k,'직접 저장'],x,`<button class="plate-btn" data-go="${id}" data-k="${k}">불러오기</button>`)).join('')}</div>`}).join('')||'<div class="hint">저장 기록이 없다</div>'}
-  m.innerHTML=`<div class="panel" style="width:min(820px,100%);max-height:100%"><div class="maphead"><div><div class="psub">세계선 ${n} / ${WL_MAX}</div><div class="ptitle">${over?'세계선이 가득 찼다':sv?'저장하기':'저장 기록'}</div></div><button class="btn-ghost" id="slBack">${over?'취소':'닫기'}</button></div>
-    <div class="hint">${over?`세계선은 최대 ${WL_MAX}개까지 남는다. 새로 시작하려면 세계선 하나를 삭제한다.`:sv?'지금 상태를 고른 칸에 저장한다 · 직접 저장한 칸은 자동 저장이 덮어쓰지 않는다 · 전투 중이면 그 전투를 시작한 시점으로 저장된다':'세계선마다 맨 위 칸이 자동 저장이다 · 다른 세계선을 불러와도 원래 세계선은 그대로 남는다 · 쓰러지면 그 막에 들어가기 전으로 돌아간다'}</div>
+  if(sv){const id=S.run.rid,a=wlGet(WL_A(id)),rs=wlRecs(id),full=rs.length>=WL_MAN;
+    body=`<div class="wlblk">${full?'':`<button class="btn-main" id="slNew">지금 시점을 새 기록으로 저장</button>`}${a?row('자동 저장',a,'<i>진행할 때마다 덮어씀</i>'):''}
+      ${rs.map(([k,x])=>row('직접 저장',x,`<button class="plate-btn danger" data-sv="${k}">덮어써서 저장</button>`)).join('')}</div>`}
+  else{const list=ids.map(id=>({id,a:wlGet(WL_A(id))})).sort((p,q)=>((q.a&&q.a.t)||0)-((p.a&&p.a.t)||0));
+    body=list.map(({id,a},i)=>`<div class="wlblk"><div class="wlhead"><b>${many?`세계선 ${i+1}`:'지금 세계선'}</b><button class="plate-btn danger" data-wdel="${id}">세계선 삭제</button></div>
+        ${a?row('자동 저장',a,over?'':`<button class="plate-btn" data-go="${id}">이어하기</button>`):''}
+        ${over?'':wlRecs(id).map(([k,x])=>row('직접 저장',x,`<button class="plate-btn" data-go="${id}" data-k="${k}">불러오기</button>`)).join('')}</div>`).join('')||'<div class="hint">저장 기록이 없다</div>'}
+  const extra=many?' · 예전에 만든 세계선이 여럿 남아 있다. 모두 삭제해야 새로 시작할 수 있다':'';
+  m.innerHTML=`<div class="panel" style="width:min(820px,100%);max-height:100%"><div class="maphead"><div><div class="psub">${sv?`직접 저장 ${wlRecs(S.run.rid).length} / ${WL_MAN}`:'세계선'}</div><div class="ptitle">${over?'이미 세계선이 있다':sv?'저장하기':'저장 기록'}</div></div><button class="btn-ghost" id="slBack">${over?'취소':'닫기'}</button></div>
+    <div class="hint">${over?`세계선은 하나만 남는다. 새로 시작하려면 지금 세계선을 삭제한다${extra}`:sv?`저장한 시간별로 기록이 남는다 · 최대 ${WL_MAN}개, 가득 차면 덮어쓸 기록을 고른다 · 전투 중이면 그 전투를 시작한 시점으로 저장된다`:`저장한 시간별로 나뉜다 · 맨 위가 자동 저장이다 · 쓰러지면 그 막에 들어가기 전으로 돌아간다${extra}`}</div>
     <div class="slotlist">${body}</div></div>`;
   $('#slBack').onclick=()=>{closeModal();if(back)back()};
+  const doSave=k=>{if(manualSave(k)){toast('저장','지금 시점을 저장했다');openSlots(mode,back,go)}};
+  if($('#slNew'))$('#slNew').onclick=()=>{let k=1;while(k<=WL_MAN&&wlGet(WL_M(S.run.rid,k)))k++;if(k<=WL_MAN)doSave(k)};
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{endTitleSceneSafe();wlLoad(b.dataset.go,b.dataset.k?+b.dataset.k:0)});
-  m.querySelectorAll('[data-sv]').forEach(b=>{let armd=false;b.onclick=()=>{if(b.dataset.full&&!armd){armd=true;b.textContent='한 번 더 누르면 덮어씀';return}
-    const k=+b.dataset.sv;if(manualSave(k)){toast('저장',`직접 저장 ${k}번 칸에 저장했다`);openSlots(mode,back,go)}}});
+  m.querySelectorAll('[data-sv]').forEach(b=>{let armd=false;b.onclick=()=>{if(!armd){armd=true;b.textContent='한 번 더 누르면 덮어씀';return}doSave(+b.dataset.sv)}});
   m.querySelectorAll('[data-wdel]').forEach(b=>{let armd=false;b.onclick=()=>{if(!armd){armd=true;b.textContent='진짜로 누르시겠습니까?';return}
-    const id=b.dataset.wdel,fin=()=>{wlDel(id);if(over){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()};
+    const id=b.dataset.wdel,fin=()=>{wlDel(id);if(over&&wlCount()<WL_MAX){closeModal();go&&go();return}openSlots(mode,back,go);if(S.screen==='title'&&S.titleMenu)refreshTitleCont()};
     /* 세계선을 지울 때만: 그 세계선의 카드 5장을 골라 영구히 남김 (js/38-keep-cards.js) */
     if(typeof keepPick==='function')keepPick(id,fin,()=>openSlots(mode,back,go));else fin()}});
 }
 function endTitleSceneSafe(){try{if(S.screen==='title')endTitleScene()}catch(e){}}
-function refreshTitleCont(){const b=$('#mCont'),n=wlCount();if(!b)return;if(!n){b.remove();return}b.querySelector('small').textContent=`세계선 ${n} / ${WL_MAX}`}
+function refreshTitleCont(){const b=$('#mCont'),n=wlCount();if(!b)return;if(!n){b.remove();return}b.querySelector('small').textContent=wlSub()}
 /* ================= 상점 — 보관함 장비 판매 ================= */
 function shopSell(back){const r=S.run;ensureGear(r);const m=$('#modal');m.hidden=false;
   const pct=Math.round(sellPrice(r.bag[0]||GEAR_KEYS[0])/Math.max(1,GEAR[r.bag[0]||GEAR_KEYS[0]].p)*100);
@@ -124,7 +129,7 @@ function openGameMenu(){if(!inGame())return;
     <div class="choices">
       <button class="choice" id="gmCont"><b>돌아가기</b><span>게임으로 돌아간다</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁 · 튜토리얼</span></button>
-      <button class="choice" id="gmSv"><b>저장하기</b><span>원하는 칸에 지금 상태를 직접 저장 · 여러 칸에 나눠 저장할 수 있다</span></button>
+      <button class="choice" id="gmSv"><b>저장하기</b><span>지금 시점을 시간별 기록으로 저장</span></button>
       <button class="choice" id="gmSave"><b>저장하고 나가기</b><span>${fight?'지금 전투는 시작한 시점부터 다시 한다':'지금 막에서 이어 할 수 있다'} · 시작 화면으로</span></button>
       <button class="choice" id="gmDev" style="margin-top:22px"><b>개발자 모드</b><span>카드 넣기 · 적 고르기 · 체력 · 돈</span></button>
     </div></div>`;

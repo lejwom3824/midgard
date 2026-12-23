@@ -22,7 +22,7 @@ function showTitle(o={}){setTimeout(guideShow,0);
   viewFor('title');startTitleScene();
   const sc=openScreen(`<div class="ttl${menu?' menu':''}" id="ttl" ${menu?'':'tabindex="0" role="button" aria-label="시작"'}>
     ${menu?`<div class="ttl-menu" style="${o.animate&&!REDUCED?'animation-delay:.25s':''}">
-      ${slotCount()?`<button class="mbtn" id="mCont">${mItem('이어하기',`세계선 ${slotCount()} / ${SLOT_MAX}`)}</button>`:''}
+      ${slotCount()?`<button class="mbtn" id="mCont">${mItem('이어하기',wlSub())}</button>`:''}
       ${false&&cs?`<button class="mbtn" id="mContC">이어하기 · 세계수 등반<small>${(CDIFF[cs.diff]||CDIFF.easy).n} · ${cs.act===2?`2장 니다벨리르 · ${cs.floor||0}막`:`${cs.floor} / ${ROWS}막`} · ${cs.mode==='dain'?'다인모드':`Lv ${cs.lvl}`}</small></button>`:''}
       <button class="mbtn pri" id="mClimb">${mItem('세계수 등반')}</button>
       <button class="mbtn" id="mTrain">${mItem('훈련장')}</button>

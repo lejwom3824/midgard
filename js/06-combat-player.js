@@ -228,7 +228,8 @@ async function playCardRaw(uid,o={}){
   {const T=C.E;if(U&&c.id!=='n_weak'&&T&&alive(T)&&T.pwkT===C.turn&&T.pwkN>0&&pExpo(T)&&!C.over&&r.hp>0){T.pwkN--;clog(`약점 노리기: 추가타 (남은 ${T.pwkN}회)`);await pStrike(A(12,20),{atk:pAtk(),label:'약점 노리기 추가타'})}}
   if(U&&typeof glUse==='function')glUse(c.id);
   if(U&&typeof evoUse==='function')evoUse(c.id);
-  if(U&&!C.over&&!C.dead&&r.hp>0){const mc=msCls({...d,id:c.id});if(mc)await masteryUse(mc,c.id)}
+  /* 적을 처치한 카드도 1회로 셈 — 전투가 끝났으면 횟수만 올리고 자세 창은 지도에서 (msPend) */
+  if(U&&!C.dead&&r.hp>0){const mc=msCls({...d,id:c.id});if(mc)await masteryUse(mc,c.id,C.over)}
   /* 검도-변화: 같은 카드가 패에 있으면 행동 포인트 없이 재사용, 재사용 코스트·드로우는 최대 2 */
   if(c.id==='ms_kendo2'&&!o.reuse){for(let n=1;;n++){if(C.over||C.dead||r.hp<=0)break;const dup=C.hand.find(x=>x.id==='ms_kendo2');if(!dup)break;dup.free=true;if(canPlay(dup)){dup.free=false;break}clog('발도술 재사용','h');await playCardRaw(dup.uid,{noTick:true,reuse:n})}}
   /* 물과 기름과 비누: 세 번째 카드 효과를 한 번 더 (임시 사본, 불씨 · 남은 거리 없이) */
@@ -248,9 +249,21 @@ const MS_CLS={'검':{key:'ms',st:()=>STANCE,fz:'갈라내기×3은 해체 검식
   '둔기':{key:'msH',st:()=>HM_STANCE,fz:'회전 견제×3은 진회전, 들어 올리기×3은 대강타, 던져 찍기×3은 관성 연타, 내려부수기×3은 천근추'}};
 const msOf=(r,cls='검')=>{const k=MS_CLS[cls].key;return r[k]||(r[k]={uses:0,step:0,got:[],stance:null})};
 const msCls=d=>{const w=S.run&&WCLS[S.run.weapon];if(!w)return null;if(w==='검'&&(d.sword||(CARD_WPN[d.id]||d.wpn||[]).includes('검')))return'검';if(w==='창'&&(d.spear||(CARD_WPN[d.id]||d.wpn||[]).includes('창')))return'창';if(w==='둔기'&&d.hammer)return'둔기';return null};
-async function masteryUse(cls,id){const r=S.run;if(!cls||r.mode!=='human')return;if(r.tutB||r.train)return;const m=msOf(r,cls);m.uses+=1;
+async function masteryUse(cls,id,over){const r=S.run;if(!cls||!r||r.mode!=='human')return;if(r.tutB||r.train)return;msOf(r,cls).uses+=1;if(over){save();return}await masterySteps(cls)}
+async function masterySteps(cls){const r=S.run,m=msOf(r,cls);
   while(m.step<5&&m.uses>=MS_STEP[m.step]){m.step++;save();
     if(m.step<=4){await sitTry('1-7');await stanceWindow(m.step,cls)}else{const first=!fusionOpen0();r.fuseOpen=1;save();if(first)await sitTry('1-8');await fuseOpenWindow(cls)}if(S.C&&!S.C.over)renderCombat()}}
+/* 처치한 카드가 횟수에서 빠졌던 예전 저장: 카드별 사용 기록(glUse, 카드마다 최대 5)의 합까지는 되살림 — 두 계열이 같이 쓰는 카드는 지금 든 무기만 써 온 판에서만 셈 */
+function msRepair(r){const cls=r&&r.mode==='human'&&WCLS[r.weapon],U=r&&r.glUse;if(!cls||!MS_CLS[cls]||!U)return;const only=!Object.keys(MS_CLS).some(c=>c!==cls&&r[MS_CLS[c].key]),own={'검':'sword','창':'spear','둔기':'hammer'}[cls];let n=0;
+  for(const id in U){const d=CARDS[id];if(d&&(d[own]||(only&&(CARD_WPN[id]||d.wpn||[]).includes(cls))))n+=U[id]}
+  if(n){const m=msOf(r,cls);m.uses=Math.max(m.uses,n)}}
+/* 처치로 단계가 올랐는데 전투가 끝나 못 고른 자세 — 지도에 섰을 때 고름 */
+async function msPend(){const r=S.run;if(!r||r.mode!=='human'||r.tutB||r.train||r.demo||S.screen!=='map')return;
+  if(S.modalLock||!$('#modal').hidden||$('#cutlayer')){clearTimeout(msPend.t);msPend.t=setTimeout(msPend,500);return}/* 다른 창이나 이야기 장면이 끝난 뒤 */
+  msRepair(r);
+  for(const cls in MS_CLS){const m=r[MS_CLS[cls].key];
+    if(m&&m.step<=4&&Array.isArray(m.got)&&m.got.length<m.step)m.step=m.got.length;/* 창이 떠 있을 때 게임을 끄면 못 고른 단계 — 다시 고름 */
+    if(m&&m.step<5&&m.uses>=MS_STEP[m.step])await masterySteps(cls)}}
 /* V2.32.64.15: 자세를 고르면 그 자세 카드 3장이 덱에 새로 추가되고, 이전 자세 카드는 덱에 그대로 남음 */
 function swapStance(id,cls='검'){const r=S.run,m=msOf(r,cls),C=S.C;
   for(let i=0;i<3;i++){const c={uid:UID++,id};r.deck.push(c);if(C&&!C.over)C.disc.push({uid:c.uid,id})}
