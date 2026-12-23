@@ -25,12 +25,12 @@ Object.assign(CARDS,{
   e_push:{name:'밀어 넣기',cost:1,type:'atk',rar:'common',d:[A(50,70)],text:'위력 50~70',flavor:''},
   e_deep:{name:'깊게 찌르기',cost:2,type:'atk',rar:'adv',wpn:['검','창'],d:[A(120,160)],text:'위력 120~160\n적중 시 드러남',flavor:'',onUse(hit){if(hit)exposeE(S.C.E)}},
   u_ichthys:{name:'익투스',cost:5,type:'atk',rar:'ult',ult:1,d:[A(220,300)],get sure(){const C=S.C;return!!(C&&C.E&&pExpo(C.E))},text:'위력 220~300\n드러남 대상에게 필중',flavor:''},
-  /* 노르드교 창비무파 — 제한된 값 */
-  sp_mu:{name:'무영창',cost:1,type:'atk',rar:'hero',wpn:['창'],sure:true,d:[A(80,110)],text:'위력 80~110\n제한됨\n회피 불가',flavor:''},
-  sp_hoe:{name:'회룡퇴',cost:1,type:'atk',rar:'hero',wpn:['창'],apPush:2,d:[A(60,80)],text:'위력 60~80\n제한됨\n적중 시 대상 남은 거리 +2',flavor:''},
-  sp_pa:{name:'파진격',cost:2,type:'atk',rar:'hero',wpn:['창'],shatter:1,d:[A(130,170)],text:'위력 130~170\n제한됨\n파쇄',flavor:''},
-  sp_gwan:{name:'관천창',cost:2,type:'atk',rar:'rare',wpn:['창'],d:[A(180,240)],text:'위력 180~240\n제한됨',flavor:''},
-  sp_baek:{name:'백화난창',cost:3,type:'atk',rar:'hero',wpn:['창'],d:[A(45,60),A(45,60),A(45,60),A(45,60),A(45,60)],text:'위력 45~60\n제한됨\n5번 공격',flavor:''},
+  /* 노르드교 창비무파 — 주인공은 원래 위력. 제한됨은 창비무파(적) 쪽에만 있음 */
+  sp_mu:{name:'무영창',cost:1,type:'atk',rar:'hero',wpn:['창'],sure:true,d:[A(400,550)],text:'위력 400~550\n회피 불가',flavor:''},
+  sp_hoe:{name:'회룡퇴',cost:1,type:'atk',rar:'hero',wpn:['창'],apPush:2,d:[A(300,400)],text:'위력 300~400\n적중 시 대상 남은 거리 +2',flavor:''},
+  sp_pa:{name:'파진격',cost:2,type:'atk',rar:'hero',wpn:['창'],shatter:1,d:[A(650,850)],text:'위력 650~850\n파쇄',flavor:''},
+  sp_gwan:{name:'관천창',cost:2,type:'atk',rar:'hero',wpn:['창'],d:[A(900,1200)],text:'위력 900~1200',flavor:''},
+  sp_baek:{name:'백화난창',cost:3,type:'atk',rar:'hero',wpn:['창'],d:[A(225,300),A(225,300),A(225,300),A(225,300),A(225,300)],text:'위력 225~300\n5번 공격',flavor:''},
 });
 if(typeof ULT_GET!=='undefined')ULT_GET['익투스']='u_ichthys';
 
@@ -38,7 +38,7 @@ if(typeof ULT_GET!=='undefined')ULT_GET['익투스']='u_ichthys';
 {const BASE={common:[500,200],adv:[1000,500],rare:[2000,1000]},by={};
   for(const id of Object.keys(CARD_PRICE)){if(!CARDS[id]){delete CARD_PRICE[id];continue}const g=cardGrade(id);if(!BASE[g]){delete CARD_PRICE[id];continue}(by[g]=by[g]||[]).push(id)}
   for(const g in by){const a=by[g].sort((x,y)=>CARD_PRICE[x]-CARD_PRICE[y]||(x<y?-1:1)),[b,m]=BASE[g];a.forEach((id,i)=>{CARD_PRICE[id]=b+Math.round((a.length>1?i/(a.length-1):0)*m/50)*50})}
-  Object.assign(CARD_PRICE,{n_check:1100,e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:2700,sw_flurry:2600,sw_aim:1200,sp_baek:5000})}
+  Object.assign(CARD_PRICE,{n_check:1100,e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:5000,sw_flurry:2600,sw_aim:1200,sp_baek:5000})}
 
 /* ---------- 회복 아이템: 상점 판매 · 전투 안팎에서 사용 ---------- */
 const ITEM={stew1:{n:'비트 스튜',heal:150,p:250,t:'체력 150 회복'},stew2:{n:'비프 스튜',heal:300,p:500,t:'체력 300 회복'},stew3:{n:'비비 스튜',heal:500,p:1000,t:'체력 500 회복 · 비트를 넣은 미트 스튜다'}};
@@ -56,7 +56,7 @@ function itemUse(i){const r=S.run,k=(r.items||[])[i],e=ITEM[k];if(!e)return;if(r
     t.querySelector('#itUse').onclick=()=>{const i=S.itemSel;S.itemSel=null;itemUse(i);openGearBag()}}
   const sel=S.gearSel,tip=m.querySelector('.gb-tip');
   if(sel&&sel.k==='spbook'&&tip&&!(r.flags&&r.flags.spRead)&&!(S.screen==='combat'&&S.C&&!S.C.over)){const b=document.createElement('button');b.className='plate-btn';b.textContent='읽는다';tip.appendChild(b);
-    b.onclick=async()=>{const pool=['sp_butt','sp_counter'].filter(id=>CARDS[id]),id=pool[Math.floor(Math.random()*pool.length)];r.flags=r.flags||{};r.flags.spRead=1;
+    b.onclick=async()=>{const pool=['sp_butt','sp_counter','sp_mu','sp_hoe','sp_pa','sp_gwan','sp_baek'].filter(id=>CARDS[id]),id=pool[Math.floor(Math.random()*pool.length)];r.flags=r.flags||{};r.flags.spRead=1;
       if(id){addToDeck(id);toast('창무의 비급서',`「${CARDS[id].name}」 — 카드 보관함으로`)}
       const ms=msOf(r,'창');if(ms.step<4){ms.step++;ms.uses=Math.max(ms.uses,MS_STEP[ms.step-1]);save();closeModal();await stanceWindow(ms.step,'창')}else save();
       openGearBag()}}
