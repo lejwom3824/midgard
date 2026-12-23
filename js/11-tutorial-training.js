@@ -415,7 +415,7 @@ function showClimbPrep(){
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
   let gone=false;const go=sit=>{if(gone)return;gone=true;lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;showMap()})};
   setTimeout(guideShow,0);
-  $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>go(S.sitOn))};
+  $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>carryPick(()=>go(S.sitOn)))};
 }
 function openCard(id){
   const m=$('#modal');m.hidden=false;
