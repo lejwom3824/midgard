@@ -182,16 +182,19 @@ const MID_CARD={
 })();
 /* ---------- 방어 숙련도 = 진화 ----------
    방어 카드는 전부, 카드마다 따로 5회 쓰면 진화 · 최대 2번. 진화마다 방어 위력이 EVO 만큼 오름. 같은 이름 카드는 함께 진화, 적은 진화하지 않음 */
-const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도']};
+const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도'],
+  duck:['몸 낮추기','몸 낮추기','은신'],c_stance:['자세잡기','자세잡기','목석'],shield:['방패 세우기','방패 세우기','성벽 세우기'],sw_guard:['검 들어 막기','검 들어 막기','부서지지 않는 검']},
+  EVO_EVA={duck:[0,0,10]};/* 단계별 회피 추가 */
 const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.tutB&&!r.train?r:null}catch(e){return null}};
 const evoStep=id=>{const r=evoRun();return r&&r.evo?Math.min(EVO_MAX,Math.floor((r.evo[id]||0)/EVO_N)):0};
+const evoEva=id=>EVO_EVA[id]?EVO_EVA[id][evoStep(id)]:0;
 (function evoCards(){for(const id of Object.keys(EVO)){const d=CARDS[id];if(!d)continue;const base=d.d,t0=String(d.text||'');
-  Object.defineProperty(d,'d',{configurable:true,enumerable:true,get(){const k=evoStep(id)*EVO[id];return k?base.map(x=>x.t==='def'?{...x,a:x.a+k,b:x.b+k}:x):base}});
+  Object.defineProperty(d,'d',{configurable:true,enumerable:true,get(){const k=evoStep(id)*EVO[id];const v=evoEva(id);return k?base.map(x=>x.t==='def'?{...x,a:x.a+k,b:x.b+k}:x.t==='eva'&&v?{...x,a:x.a+v,b:x.b+v}:x):base}});
   Object.defineProperty(d,'text',{configurable:true,enumerable:true,get(){const k=evoStep(id)*EVO[id],r=evoRun(),n=r?(r.evo&&r.evo[id])||0:0;
-    return(k?t0.replace(/방어 위력 (\d+)(?:~(\d+))?/,(m,a,b)=>'방어 위력 '+(+a+k)+(b?'~'+(+b+k):'')):t0)+(r&&evoStep(id)<EVO_MAX?`\n진화 ${n%EVO_N}/${EVO_N}`:'')}});
+    return(k?t0.replace(/회피 (\d+)/,(m,a)=>'회피 '+(+a+evoEva(id))).replace(/방어 위력 (\d+)(?:~(\d+))?/,(m,a,b)=>'방어 위력 '+(+a+k)+(b?'~'+(+b+k):'')):t0)+(r&&evoStep(id)<EVO_MAX?`\n진화 ${n%EVO_N}/${EVO_N}`:'')}});
   if(EVO_NAME[id])Object.defineProperty(d,'name',{configurable:true,enumerable:true,get(){return EVO_NAME[id][evoStep(id)]}})}})();
-function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id);if(s0>=EVO_MAX)return;const n0=CARDS[id].name;r.evo=r.evo||{};r.evo[id]=(r.evo[id]||0)+1;
-  if(evoStep(id)>s0){const x=CARDS[id].d.find(q=>q.t==='def'),n1=CARDS[id].name;toast('진화',`${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 +${EVO[id]}`);clog(`진화: ${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 ${x.a}${x.b!==x.a?'~'+x.b:''}`,'h')}
+function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id),v0=evoEva(id);if(s0>=EVO_MAX)return;const n0=CARDS[id].name;r.evo=r.evo||{};r.evo[id]=(r.evo[id]||0)+1;
+  if(evoStep(id)>s0){const x=CARDS[id].d.find(q=>q.t==='def'),n1=CARDS[id].name;toast('진화',`${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 +${EVO[id]}${evoEva(id)>v0?` · 회피 +${evoEva(id)-v0}`:''}`);clog(`진화: ${n0}${n1!==n0?` → ${n1}`:''} · 방어 위력 ${x.a}${x.b!==x.a?'~'+x.b:''}`,'h')}
   save()}
 
 /* ---------- 카드 설명의 위력 = 카드 위력 × 지금 힘 ---------- */
