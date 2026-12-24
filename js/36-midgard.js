@@ -16,7 +16,7 @@ const MID1={
   einherjar:{lv:25,fix:[2950,3495],acc:100,eva:0},
   husk:{lv:25,fix:285,acc:100,eva:0},
   /* 번진 재: 회피 −25% */
-  nordJudge:{lv:35,hp:750,acc:60,eva:25},
+  nordJudge:{lv:25,hp:750,acc:60,eva:25},
   burner:{lv:45,fix:[4550,5415],acc:60,eva:-10},
   /* 순수유물주의자: Lv85, 해금되지 않아 Lv45 기준, 체력만 Lv85 기준 · 갑주 추가 체력 2250(제한됨, 4000) · 슬레지해머 위력 +20(제한됨, +120) */
   bishop:{lv:45,hpLv:85,hp:1200,xhp:2250,pw:20,acc:50,eva:25},
