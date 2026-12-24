@@ -42,7 +42,7 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
     <div class="trsec">무기</div><div class="trseg">${WP.map(([k,v])=>`<button class="trf${on(T.wpn===k)}" data-trw="${k}">${v}</button>`).join('')}</div>
     <div class="trsec">규칙</div>${tg('trInf','불씨 무한',T.inf)}${tg('trFree','사용 조건 무시',T.free)}
     <div class="trdeckh"><b>덱 ${n}장</b><span><button class="trmini" id="trStart8">시작 덱</button><button class="trmini" id="trClear">비우기</button></span></div>
-    <div class="trdeck">${dk.length?dk.map(([id,v])=>`<div class="trdrow"><span>${CARDS[id].name}</span><em>×${v}</em><button data-trm="${id}" aria-label="빼기">−</button></div>`).join(''):'<div class="hint">오른쪽 카드의 + 를 눌러 넣는다</div>'}</div>
+    <div class="trdeck">${dk.length?dk.map(([id,v])=>`<div class="trdrow"><span>${CARDS[id].name}</span><em>×${v}</em><button data-trm="${id}" aria-label="빼기">−</button></div>`).join(''):'<div class="hint">카드의 + 를 눌러 넣는다</div>'}</div>
     <button class="trgo" id="trGo">훈련 시작</button><button class="trfx" id="trFxGo">연출 보기</button>
    </aside><section class="trmain"><div class="trtop">${cfBar(T.f)}<span class="hint">카드를 누르면 뒤집힌다 · ${ids.length}장</span></div>
     <div class="trgrid">${ids.map(id=>`<div class="trcell${T.deck[id]?' in':''}">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></section></div></div>`;

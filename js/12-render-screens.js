@@ -147,9 +147,9 @@ function positionScene(){
   const o=L[S.orient],en=$('#enemy');
   /* 적은 그림의 바닥선에 발을 딛음 */
   const gnd=S.screen==='combat'&&S.bg==='view'?sceneGround():null;
-  o.efeet=(gnd?clamp(gnd,S.orient==='land'?560:560,S.orient==='land'?700:800):EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180-(L.port.H-1600)*.3+(S.ppx||0):0);
-  if(S.orient==='port'){const ex=L.port.H-1600;o.eh=440+ex*.4;o.ew=Math.round(330*o.eh/440)}
-  en.style.width=o.ew+'px';en.style.height=o.eh+'px';en.style.left=(o.ex-o.ew/2)+'px';en.style.top=(o.efeet-o.eh)+'px';
+  const ef0=o.efeet;o.efeet=Math.max(S.pux&&S.orient==='port'?425:0,(gnd?S.orient==='land'?(L.low?clamp(gnd,o.H-215,o.H-200):clamp(gnd,560+(o.H-900)*.7,700+(o.H-900)*.7)):clamp(gnd-o.H+1600,560,800):L.low&&S.orient==='land'?o.H-205:EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180-(L.port.H-1600)+(S.ppx||0)+(S.pux||0)+(L.phone?PUP:0):0));
+  if(S.orient==='port'){/* 길쭉한 폰은 적을 조금 키움. 여럿이면 화면 밖으로 나가지 않게 그대로 */const ex=figFoes().length>1?0:Math.min(400,L.port.H-1600);o.eh=o.efeet<540?340:440+ex*.4;o.ew=Math.round(330*o.eh/440)}
+  en.style.width=o.ew+'px';en.style.height=o.eh+'px';en.style.left=(o.ex-o.ew/2)+'px';en.style.top=(o.efeet-o.eh)+'px';if(REDUCED&&ef0!==o.efeet&&S.bg==='scene')drawBG(performance.now());/* 움직임 줄이기에서는 배경을 한 번만 그리므로 적 자리가 바뀌면 다시 */
   const sp=$('#speech');
   if(S.orient==='land'){sp.style.left=(o.ex+o.ew/2+10)+'px';sp.style.top=Math.max(230,o.efeet-o.eh+60)+'px';sp.style.right='';sp.style.bottom=''}
   else{sp.style.left='24px';sp.style.top='250px';}

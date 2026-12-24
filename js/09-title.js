@@ -4,10 +4,14 @@ const SET=(()=>{try{return Object.assign({shake:true,tips:true,sound:true},JSON.
 function saveSet(){try{localStorage.setItem('midgard-n1-settings',JSON.stringify(SET))}catch(e){}}
 /* UI 크기 — 작게(기본) · 크게 · 매우 크게. 패널 · 버튼 · 패 카드가 함께 커짐 */
 const UI_SIZE={s:{n:'작게',z:1,cl:1,cp:1,m:1},l:{n:'크게',z:1.2,cl:1.15,cp:1.1,m:1.2},x:{n:'매우 크게',z:1.4,cl:1.3,cp:1.2,m:1.3}},UI_NEXT={s:'l',l:'x',x:'s'};
-const CFS0={land:L.land.cfs,port:L.port.cfs},DROP0={land:L.land.dropY,port:L.port.dropY};let UIZ=1;
-function applyUI(){const u=UI_SIZE[SET.ui]||UI_SIZE.s;UIZ=u.z;stage.style.setProperty('--uiz',u.z);stage.style.setProperty('--uic',u.cl);stage.style.setProperty('--uip',u.cp);stage.style.setProperty('--uim',u.m);if(u.z>1)stage.dataset.ui=SET.ui;else delete stage.dataset.ui;
-  L.land.cfs=CFS0.land*u.cl;L.port.cfs=CFS0.port*u.cp;
-  L.land.dropY=DROP0.land-23.6*CFS0.land*(u.cl-1)*.92;L.port.dropY=handPortY()-32;
+const CFS0={land:L.land.cfs,port:L.port.cfs};let UIZ=1;
+/* 휴대폰 가로는 이미 가장 크게 그리므로 UI 크기를 따르지 않음 */
+function uiDrop(){const u=(!L.low&&UI_SIZE[SET.ui])||UI_SIZE.s;L.land.dropY=L.low?L.land.H-LOW_PEEK-24:L.land.H-300-23.6*CFS0.land*(u.cl-1)*.92;L.port.dropY=handPortY()-32;
+  /* 세로에서 UI를 키우면 카드가 커지는 만큼 내 체력 · 버튼 · 적을 위로 올려 카드에 가리지 않게 */
+  S.pux=Math.round(366*(u.z-1)+23.6*CFS0.port*(u.cp-1));stage.style.setProperty('--pux',S.pux+'px');stage.style.setProperty('--puh',Math.round(156*(u.z-1)+23.6*CFS0.port*(u.cp-1))+'px')}
+function applyUI(){S.ready=1;const u=(!L.low&&UI_SIZE[SET.ui])||UI_SIZE.s;UIZ=u.z;stage.style.setProperty('--uiz',u.z);stage.style.setProperty('--uic',u.cl);stage.style.setProperty('--uip',u.cp);stage.style.setProperty('--uim',u.m);if(u.z>1)stage.dataset.ui=SET.ui;else delete stage.dataset.ui;
+  L.land.cfs=L.low?LOW.cfs:CFS0.land*u.cl;L.port.cfs=CFS0.port*u.cp;
+  uiDrop();
   if(S.C&&S.screen==='combat'){positionScene();renderCombat();layoutHand()}}
 function handPortY(){/* 전투 중에는 내 체력 패널 위에 간격 막대가 붙어 패를 그만큼 내림 */return L.port.H-127-156*UIZ-23.6*L.port.cfs+(S.screen==='combat'&&S.C&&!S.C.over?36:0)}
 function openScreen(html,o={}){const sc=$('#screen');sc.hidden=false;sc.className=o.dim?'dim':'';sc.style.top=o.full?'0':'';sc.innerHTML=html;return sc}

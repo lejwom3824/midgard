@@ -14,9 +14,9 @@ html,body{height:100%}
 body{background:var(--ink);color:var(--bone);font-family:var(--f-ui);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
 img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #wrap{position:fixed;inset:0;box-sizing:border-box;display:grid;place-items:center;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-bottom,0px));}
-#box{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px #262c33,0 20px 60px rgba(0,0,0,.6);background:var(--ash)}
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#wrap{transition:none!important}#wrap.low{padding:0}/* 휴대폰 가로: 배경은 끝까지, 버튼만 안쪽으로 (--sl --sr --sb) */
+#box{position:relative;overflow:hidden;box-shadow:0 0 0 1px #262c33,0 20px 60px rgba(0,0,0,.6);background:var(--ash)}
 #stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;font-size:16px}
 #stage.port{width:900px;height:1600px}
 #stage.shake{animation:shake .32s}

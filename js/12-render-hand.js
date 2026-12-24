@@ -90,6 +90,8 @@ function staticCard(id,showBack,inst){
   else cb=`<div class="cost${lt?' down':''}"><b>${Math.max(0,(d.cost||0)-lt)}</b></div>`;
   return`<div class="scard${showBack?' flipped':''}" tabindex="0" role="button" aria-label="${cardName(id,inst)}: ${d.text.replace(/\n/g,' ')}">${facesHTML(id,cb,inst)}</div>`;
 }
+/* 휴대폰 가로: 패는 아래가 화면 밖이라, 누른 카드 한 장만 올림. 다시 누르면 내려감 */
+function raiseCard(el){handEls.forEach(x=>{if(x!==el&&x._up){x._up=0;x.classList.remove('flipped')}});el._up=!el.classList.contains('flipped');layoutHand()}
 function flipCard(el){if(REDUCED){el.classList.toggle('flipped');return}if(el.classList.contains('turning'))return;el.classList.add('turning');setTimeout(()=>el.classList.toggle('flipped'),150);setTimeout(()=>el.classList.remove('turning'),310)}
 /* 앞면 글이 넘치면 효과 문장을 한 줄로 줄임 */
 function fitFront(root){if(!root)return;root.querySelectorAll('.ctext.hasv').forEach(t=>{if(!t.clientHeight)return;t.classList.remove('fit','fit2');if(t.scrollHeight>t.clientHeight+1){t.classList.add('fit');if(t.scrollHeight>t.clientHeight+1)t.classList.add('fit2')}})}
@@ -144,17 +146,18 @@ function handPos(i,n){
   const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs,mid=(n-1)/2,off=i-mid;
   /* 겹친 카드 뭉치 — 부채꼴로 겹쳐 펼치고, 마우스를 올린 카드만 앞으로 나옴 */
   if(S.orient==='land'){
-    /* V3.7.15.10 오른쪽 아래가 턴 종료 너비로 줄어 — 패를 체력창과 그 사이 가운데로 옮겨 체력창을 덮지 않게 */const hw=760-(UIZ-1)*300,hc=800+70*UIZ,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
+    /* V3.7.15.10 오른쪽 아래가 턴 종료 너비로 줄어 — 패를 체력창과 그 사이 가운데로 옮겨 체력창을 덮지 않게 */if(L.low){/* 휴대폰 가로: 체력창과 턴 종료 사이. 아래쪽은 화면 밖으로 내려 두고 누르면 올라옴 */const v=k=>parseFloat(stage.style.getPropertyValue(k))||0,l=v('--sl')+LOW_L+14,r=o.W-v('--sr')-LOW_R-14,sp=n>1?Math.min(cw*.92,(r-l-cw)/(n-1)):0;return{x:(l+r)/2-cw/2+off*sp,y:o.H-LOW_PEEK+Math.min(26,off*off*2),r:off*Math.min(2.4,14/Math.max(1,n))}}
+    const hw=760-(UIZ-1)*300+Math.min(400,o.W-1600)*.6,hc=o.W/2+70*UIZ,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
     return{x:hc-cw/2+off*sp,y:o.H-ch*1.12-12+off*off*2.2,r:off*rr};
   }
-  const sp=n>1?Math.min(cw*.92,(860-cw)/(n-1)):0,rr=Math.min(5,30/Math.max(1,n));
-  return{x:450-cw/2+off*sp,y:handPortY()+Math.min(60,off*off*3),r:off*rr};
+  const sp=n>1?Math.min(cw*.92,(Math.min(o.W,1160)-40-cw)/(n-1)):0,rr=Math.min(5,30/Math.max(1,n));
+  return{x:o.W/2-cw/2+off*sp,y:handPortY()+Math.min(60,off*off*3),r:off*rr};
 }
 function layoutHand(){
   const C=S.C;if(!C)return;
   const st=handStacks(),n=st.length;
   st.forEach(({key},i)=>{const el=handEls.get(key);if(!el||el.classList.contains('dragging')||el.classList.contains('zoom'))return;
-    const p=handPos(i,n);el.style.transform=`translate(${p.x}px,${p.y-(el.classList.contains('picked')?28:0)}px) rotate(${p.r}deg)`;el.style.zIndex=10+i;});
+    const p=handPos(i,n);if(L.low&&el._up){/* 누른 카드는 올라와 전체가 보임 */const o=L.land;p.y=o.H-23.6*o.cfs-10;p.r=0;el.style.transform=`translate(${p.x}px,${p.y}px)`;el.style.zIndex=40;return}el.style.transform=`translate(${p.x}px,${p.y-(el.classList.contains('picked')?28:0)}px) rotate(${p.r}deg)`;el.style.zIndex=10+i;});
 }
 /* 뭉치는 묶음 표시 — 쓰면 1장만 나가고 나머지는 패에 남음 */
 async function playStack(uids){return playCard(uids[0])}
@@ -208,7 +211,7 @@ function bindCard(el,key){
   const up=e=>{
     if(!drag||drag.el!==el)return;
     const d=drag;drag=null;clearTimeout(d.lp);gapLift(null);showDragInfo(null);hpPreview(null);dropGlow(null);el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
-    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}flipCard(el);return}
+    if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}if(L.low)raiseCard(el);flipCard(el);return}
     const C=S.C;
     if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);C.hamSelf=!!d.hs;if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
     else layoutHand();
@@ -239,13 +242,14 @@ function hpPreview(c,n,f){
 function showDragInfo(c){let el=$('#dragInfo');if(!c){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='dragInfo';$('#stage').appendChild(el)}
   const d=CARDS[c.id];el.innerHTML=`<b>${cardName(c.id,c)}</b>${d.text.replace(/\n/g,' · ')}`}
-const ZOOM_FS={land:26.5,port:33};
+const LOW_L=300,LOW_R=200;/* 휴대폰 가로: 왼쪽 체력창 · 오른쪽 버튼 너비 (css .low와 같은 값) */
+const ZOOM_FS={get land(){return L.low?(L.land.H-34)/23.6:26.5},port:33};
 function zoomCard(el,on){
   if(on)
   handEls.forEach(x=>{if(x!==el&&x.classList.contains('zoom')){x.classList.remove('zoom')}});
   if(on){/* 확대 크기는 한 가지 (ZOOM_FS) — 내 카드와 적 카드가 같음. 세로에서 패는 17 크기로 그려지므로 그 크기 기준으로 가운데를 잡음 */const o=L[S.orient],fs=parseFloat(getComputedStyle(el).fontSize)||o.cfs,cw=16.8*fs,ch=23.6*fs,k=ZOOM_FS[S.orient]/fs;
     el.classList.add('zoom');el.classList.remove('hover');el.style.zIndex=60;
-    el.style.transform=`translate(${o.W/2-cw/2}px,${o.H/2-ch/2-(S.orient==='land'?20:120)}px) scale(${k})`}
+    el.style.transform=`translate(${o.W/2-cw/2}px,${o.H/2-ch/2-(L.low?0:S.orient==='land'?20:120)}px) scale(${k})`}
   else{el.classList.remove('zoom');layoutHand()}
 }
 /* 버리기 — 카드 효과로 버린 장수는 이번 턴·이번 전투 동안 셈 */
@@ -292,7 +296,7 @@ function showSelectPrompt(){
   if(C&&C.select&&(C.select.type==='toss'||C.select.type==='discard')){const s=C.select,q=tossNeed();p.hidden=false;p.classList.add('tossp');
     p.textContent=s.type==='discard'?`패가 ${MAX_HAND}장을 넘었습니다 · ${q.n}장을 골라 버립니다`:`${s.label} · 버릴 카드를 ${q.n>1?`${q.n}장까지 `:''}고릅니다`;
     /* 카드를 가리지 않게 패 바로 위(세로는 내 체력 칸 위)에 */
-    const st=stage.getBoundingClientRect(),y=S.orient==='port'?($('#ppanel').getBoundingClientRect().top-st.top)/S.scale:L.land.H-23.6*L.land.cfs*1.12-44;
+    const st=stage.getBoundingClientRect(),y=S.orient==='port'?($('#ppanel').getBoundingClientRect().top-st.top)/S.scale:L.low?L.land.H-LOW_PEEK-10:L.land.H-23.6*L.land.cfs*1.12-44;
     p.style.top=(y-14)/UIZ-p.offsetHeight+'px'}
   else if(C&&C.select){p.hidden=false;p.innerHTML=`복제할 카드를 패에서 고른다 <button class="plate-btn" id="selCancel">취소</button>`;$('#selCancel').onclick=()=>{C.select=null;p.hidden=true;renderCombat()}}
   else p.hidden=true;

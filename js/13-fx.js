@@ -1,10 +1,12 @@
 "use strict";
 /* ================= fx ================= */
+/* 내 체력창 둘레의 자리 — 가로는 왼쪽 아래, 세로는 가운데 */
+const plX=()=>S.orient==='land'?250+(parseFloat(stage.style.getPropertyValue('--ix'))||0):L.port.W/2,plY=()=>S.orient==='land'?L.land.H-300:L.port.H-820;
 function fxAt(who,txt,cls){
   if(who==='player'&&cls==='info'&&typeof txt==='string'){try{if(SFX_BUFF_RE.test(txt))sfx('buff');else if(SFX_BAD_RE.test(txt))sfx('bad')}catch(e){}}
   const o=L[S.orient];let x,y;
   if(who==='enemy'){x=o.ex+(rnd()-.5)*90;y=o.efeet-o.eh*.55+(rnd()-.5)*50}
-  else{if(S.orient==='land'){x=170+(rnd()-.5)*60;y=630+(rnd()-.5)*20}else{x=450+(rnd()-.5)*160;y=790}}
+  else{if(S.orient==='land'){x=plX()-80+(rnd()-.5)*60;y=o.H-270+(rnd()-.5)*20}else{x=o.W/2+(rnd()-.5)*160;y=o.H-810}}
   const el=document.createElement('div');el.className='fnum '+(cls||'');el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';
   $('#fx').appendChild(el);setTimeout(()=>el.remove(),1150);
 }
@@ -143,14 +145,14 @@ async function cardCut(hit){
   else{const en=$('#enemy');en.style.setProperty('--kx',-dirx);en.classList.remove('dodge');void en.offsetWidth;en.classList.add('dodge');setTimeout(()=>en.classList.remove('dodge'),260)}
   return res}
 /* 방어 카드는 내 앞에 세워졌다가 방패 고리로, 기술 카드는 떠올라 빛으로 흩어짐 */
-function castFx(type){if(REDUCED||S.screen!=='combat')return;const land=S.orient==='land',x=land?250:450,y=land?600:780;
+function castFx(type){if(REDUCED||S.screen!=='combat')return;const x=plX(),y=plY();
   const el=document.createElement('div');el.className='cblade cast';el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--bc',type==='def'?'#74c2d8':'#dba054');$('#fx').appendChild(el);
   if(type==='def'){blueWash();el.animate([{transform:'translate(0,30px) scale(.6)',opacity:0},{transform:'translate(0,0) scale(1)',opacity:1,offset:.5},{transform:'translate(0,0) scale(1.15)',opacity:0}],{duration:260,fill:'forwards'});
     setTimeout(()=>fxEl('shock guard',x,y,{'--rs':3.2},450),120)}
   else{el.animate([{transform:'translate(0,20px) scale(.7)',opacity:0},{transform:'translate(0,-20px) scale(.9)',opacity:1,offset:.4},{transform:'translate(0,-90px) scale(.5)',opacity:0}],{duration:300,fill:'forwards'});
     setTimeout(()=>sparks(x,y-60,5,'#f3d9a0',1,.8),150)}
   setTimeout(()=>el.remove(),340)}
-function guardFx(){if(REDUCED)return;const land=S.orient==='land';fxEl('shock guard',land?250:450,land?600:780,{'--rs':3.6},450)}
+function guardFx(){if(REDUCED)return;fxEl('shock guard',plX(),plY(),{'--rs':3.6},450)}
 function swayFx(){if(REDUCED)return;const sc=$('#scene');sc.classList.remove('sway');void sc.offsetWidth;sc.classList.add('sway');setTimeout(()=>sc.classList.remove('sway'),260)}
 /* 체력 막대: 깎인 양을 밝게 먼저 보여 주고 뒤따라 줄어듦 */
 function hpLag(prev,now){if(REDUCED||!(prev>now))return;setTimeout(()=>{const b=document.querySelector('#eplate .ebar');if(!b)return;const u=document.createElement('u');u.className='hplag';u.style.left=Math.max(0,now*100)+'%';u.style.width=(prev-Math.max(0,now))*100+'%';b.appendChild(u);

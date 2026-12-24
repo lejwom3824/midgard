@@ -65,8 +65,7 @@
 .sw+i{width:28px;font-style:normal;font-size:14px;color:#a9a194}.sw[aria-checked="true"]+i{color:#e4c48e}
 .port #modal>.spanel{width:94%}.port .spanel .srow b{font-size:30px}.port .spanel .sopt>span{font-size:22px}
 /* V2.39.86.27 전투 화면 배치 정리 — 색·그림·질감은 그대로, 위치와 크기만 */
-@media (max-aspect-ratio:3/4){#wrap{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));padding-block:max(4px,env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-bottom,0px))}}
-#stage.port #ppanel{top:calc((808px + var(--ph,0px) - var(--ppx,0px) - (var(--uiz,1) - 1)*60px)/var(--uiz,1))}
+#stage.port #ppanel{top:calc((808px + var(--ph,0px) - var(--ppx,0px) - var(--pux,0px) - (var(--uiz,1) - 1)*60px)/var(--uiz,1))}
 /* 세로: 폰에서 글자가 12px 아래로 내려가지 않게 */
 #stage.port #topbar{font-size:26px}
 #stage.port #topbar .tb-chip{height:52px;font-size:26px;padding:0 16px}
@@ -92,7 +91,7 @@
 #stage.land .uf-plate b{font-size:21px}#stage.land .uf-plate b small{font-size:14px}
 #stage.land .uf-plate .fhp{height:20px}#stage.land .uf-plate .fhp em{font-size:15px;line-height:20px}
 #stage.land .forbs b{font-size:15px!important}
-#stage.port #dockL.fight,#stage.port #dockR.fight{bottom:calc(500px/var(--uiz,1))}
+#stage.port #dockL.fight,#stage.port #dockR.fight{bottom:calc((500px + var(--puh,0px))/var(--uiz,1))}
 /* 세로: 도망치기·소멸·계산 로그를 뽑을·버린 카드 오른쪽 세로 줄로 — 패와 겹치지 않게 */
 #stage.port #piles .pcol{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:14px}
 #stage.port #piles .pilex{flex-direction:column;gap:8px}

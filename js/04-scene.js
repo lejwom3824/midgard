@@ -7,19 +7,41 @@ const L={
 const S={orient:'land',scale:1,screen:'title',run:null,C:null,H:null,busy:false,bg:'black',titleMenu:false,ap:null};
 const stage=$('#stage'),box=$('#box');
 
+/* 화면 배치 — 기기 이름이 아니라 모양과 크기로 셋: 세로 · 넓은 가로 · 낮은 가로(높이 500px 미만).
+   무대의 비율을 화면에 맞춰 늘려 빈 곳 없이 채움. 화면이 아주 길거나 넓을 때만 한계에서 멈춤 */
+const LOW_H=500,LOWZ=640;
+function stageDims(aw,ah){
+  if(aw>=ah){const a=aw/ah;
+    if(ah<LOW_H){/* 주소창이 떠서 더 낮아지면 무대도 낮춰 글자 크기를 지킴 */const H=Math.round(Math.min(LOWZ,Math.max(540,ah/.585)));return{o:'land',low:true,H,W:Math.round(Math.min(1700,Math.max(1000,H*a)))}}
+    return a>=16/9?{o:'land',H:900,W:Math.round(Math.min(2420,900*a))}:{o:'land',W:1600,H:Math.round(Math.min(1400,1600/a))}}
+  const r=ah/aw;return r>=16/9?{o:'port',W:900,H:Math.round(Math.min(2360,900*r))}:{o:'port',H:1600,W:Math.round(Math.min(1400,1600/r))}}
+/* 무대 크기에 딸린 값 — 적 자리 · 카드를 내는 선 */
+function applyDims(d){const o=L[d.o];o.W=d.W;o.H=d.H;o.ex=d.W/2;if(o.ex0!=null)o.ex0=o.ex;L.low=!!d.low;
+  if(d.o==='land'){const k=(d.H-60)/580;o.ew=d.low?Math.round(LOW.ew*k):290;o.eh=d.low?Math.round(LOW.eh*k):380;if(o.ew0!=null){o.ew0=o.ew;o.eh0=o.eh}}
+  else if(o.eh0!=null){o.eh0=440+Math.min(400,o.H-1600)*.4;o.ew0=Math.round(330*o.eh0/440)}}
+const LOW={ew:225,eh:295,cfs:13},LOW_PEEK=196,PUP=50;/* 휴대폰 가로: 적 크기 · 패 카드 크기 · 패가 화면 아래로 보이는 높이 */
+let fitT=0;
 function fit(){
-  const w=$('#wrap');const cs=getComputedStyle(w);
-  const aw=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const ah=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const o=aw>=ah?'land':'port';
-  /* V2.39.86.27 세로 화면은 폰 비율에 맞춰 높이를 늘려 화면을 꽉 채움 (1600~2000) */
-  const pH0=L.port.H;if(o==='port')L.port.H=Math.round(Math.min(2000,Math.max(1600,900*ah/aw)));
-  const {W,H}=L[o];const s=Math.min(aw/W,ah/H);
-  stage.style.height=o==='port'?H+'px':'';stage.style.setProperty('--ph',(o==='port'?H-1600:0)+'px');
-  box.style.width=Math.floor(W*s)+'px';box.style.height=Math.floor(H*s)+'px';
+  const w=$('#wrap');
+  /* 글을 쓰는 중에 자판이 올라와 높이만 줄면 화면을 바꾸지 않음 (쓰던 글이 사라짐) */
+  const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=='range'&&ae.type!=='checkbox'&&fit.w===w.clientWidth){if(!ae._fit){ae._fit=1;ae.addEventListener('blur',()=>{ae._fit=0;setTimeout(fit,250)},{once:true})}return}
+  fit.w=w.clientWidth;const ph0=!!L.phone;L.phone=Math.min(w.clientWidth,w.clientHeight)<600;L.touch=L.phone||matchMedia('(pointer:coarse)').matches;/* 휴대폰 크기 — 글자와 버튼의 최소 크기를 지킴 (js/50-screen-fit.js) */
+  const low0=w.clientWidth>=w.clientHeight&&w.clientHeight<LOW_H;w.classList.toggle('low',low0);
+  const cs=getComputedStyle(w),pad=['Left','Right','Top','Bottom'].map(k=>parseFloat(cs['padding'+k])||0);
+  const aw=w.clientWidth-pad[0]-pad[1],ah=w.clientHeight-pad[2]-pad[3];if(!(aw>0&&ah>0))return;
+  const d=stageDims(aw,ah),o=d.o,W0=L[o].W,H0=L[o].H,l0=!!L.low;applyDims(d);
+  const {W,H}=L[o],s=Math.min(aw/W,ah/H);
+  stage.style.width=W+'px';stage.style.height=H+'px';stage.style.setProperty('--ph',(o==='port'?H-1600:0)+'px');
+  /* 화면이 아주 넓으면 배경만 끝까지 채우고 버튼은 가운데로 모음 (--ix) · 휴대폰 가로는 카메라 구멍만큼 들여놓음 (--sl · --sr) */
+  stage.style.setProperty('--ix',Math.max(0,Math.round((W-(o==='port'?1100:2000))/2))+'px');
+  const sa=getComputedStyle(document.documentElement);for(const[k,v,m,q]of[['--sl','--sal',12,1],['--sr','--sar',12,1],['--sb','--sab',7,.6]])stage.style.setProperty(k,Math.round(Math.max(m,(parseFloat(sa.getPropertyValue(v))||0)*q)/s)+'px');
+  stage.style.setProperty('--tap',Math.ceil(40/s)+'px');stage.style.setProperty('--f11',(11/s).toFixed(1)+'px');/* 손가락 40px · 글자 11px 을 무대 크기로 옮긴 값 */
+  box.style.width=Math.min(Math.ceil(aw),Math.ceil(W*s))+'px';box.style.height=Math.min(Math.ceil(ah),Math.ceil(H*s))+'px';
   stage.style.transform=`scale(${s})`;S.scale=s;
-  if(o!==S.orient){S.orient=o;stage.className=o;paintBG();rerender();}
-  else if(o==='port'&&L.port.H!==pH0){paintBG();rerender()}
+  if(o==='port'&&typeof VIEW!=='undefined'&&VIEW.opt&&VIEW.opt.Hs)VIEW.opt.Hs=H-740;
+  stage.classList.toggle('phone',L.phone);stage.classList.toggle('pad',L.touch&&!L.phone);if(typeof minFit==='function')minFit(true);
+  if(o!==S.orient||l0!==L.low||ph0!==L.phone){S.orient=o;stage.classList.remove('land','port','low');stage.classList.add(o);if(L.low)stage.classList.add('low');clearTimeout(fitT);if(typeof applyUI==='function'&&S.ready)applyUI();paintBG();rerender()}
+  else if(W0!==W||H0!==H){if(typeof uiDrop==='function'&&S.ready)uiDrop();paintBG();clearTimeout(fitT);fitT=setTimeout(rerender,90)}
 }
 addEventListener('load',()=>{try{fit()}catch(e){}});
 function stageXY(e){const r=box.getBoundingClientRect();return{x:(e.clientX-r.left)/S.scale,y:(e.clientY-r.top)/S.scale}}
@@ -201,7 +223,7 @@ const climbZ=(lo,hi)=>{const f=S.run?clamp((S.run.floor||0)/29,0,1):0;return lo+
 function viewFor(kind){
   if(kind==='title'){setBG('black');return}
   setBG(S.run?'scene':'midgard');return;
-  if(kind==='combat'){const E=S.C&&S.C.E,port=S.orient==='port',o=port?{region:860}:{lift:999};/* 가로: 그림 아랫단을 화면 아랫단에 맞춰 바닥선을 패 위로 올림 */
+  if(kind==='combat'){const E=S.C&&S.C.E,port=S.orient==='port',o=port?{region:L.port.H-740}:{lift:999};/* 가로: 그림 아랫단을 화면 아랫단에 맞춰 바닥선을 패 위로 올림 */
     if(E&&E.boss)return setView('inside',port?1.06:1.26,{from:port?1.14:1.34,dur:1600,...o});return setView('front',port?climbZ(1.02,1.24):climbZ(1.25,1.42),o)}
   if(kind==='rest')return setView('rest',1.04,{from:1,dur:2400});
   if(kind==='shop')return setView('shop',1.03,{from:1,dur:2400});
