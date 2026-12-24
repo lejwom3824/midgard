@@ -78,15 +78,15 @@ function foePick(E){if(E.key==='bishop')return bishopPick(E);const h=E.hand,c=E.
 async function foeBurst(){const C=S.C,E=C.E,r=S.run;C.burstT=C.turn;if(!E.hand)foeRefill(E);
   if((E.deckPh||1)!==(E.phase||1))foeRedeal(E);
   E._burstArmed=!!E.ultArmed&&!!ultCond(E);
-  let n=0;
+  let n=0;C.volley=!REDUCED;
   if(E.pendAct){const pn=E.pendAct;E.pendAct=null;E.intent=pn;renderCombat();await ch1Fire(E,pn);if(C.over||r.hp<=0||!alive(E))return}
   for(;;){if(C.over||r.hp<=0||!alive(E))return;if(n>=40){clog(`${E.name}: 한 번에 낼 수 있는 카드 수를 넘음`,'e');break}
     let k=foePick(E);if(k<0)break;const name=E.hand.splice(k,1)[0];if(ch1Declare(E,name))break;
     {const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}if(!(ACT[name]&&ACT[name].gen))E.fdisc.push(name);/* 생긴 카드는 덱으로 돌아가지 않음 */E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);
     if(E.stun){E.stun=false;toast('…!',`${E.name}이(가) 말문이 막혀 「${name}」 취소`);clog(`말문이 막힘: 「${name}」 취소`,'e');continue}
-    const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
+    const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){await volleyEnd();E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
     if(name==='뼈와 살의 해체학'&&!REDUCED){const en=$('#enemy');en.classList.add('hmopen');setTimeout(()=>en.classList.remove('hmopen'),1900);await wait(650)}
-    if(isUlt)C.foeHit=0;try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt&&!C.over)dmgTotal(C.foeHit||0,true);if(isUlt&&name==='명령 이행-처단'){E.purgeHits=0;if(C.foeHit>0&&typeof cutPurge==='function')cutPurge()}if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(C.spEnd&&typeof spUltEnd==='function'){spUltEnd();return}}
+    if(isUlt)C.foeHit=0;try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt)C.volley=!REDUCED;if(isUlt&&!C.over)dmgTotal(C.foeHit||0,true);if(isUlt&&name==='명령 이행-처단'){E.purgeHits=0;if(C.foeHit>0&&typeof cutPurge==='function')cutPurge()}if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(C.spEnd&&typeof spUltEnd==='function'){spUltEnd();return}}
   if(!n)clog(`${E.name}: 남은 불씨로 낼 수 있는 카드가 없다`,'e');
   renderCombat()}
 
@@ -183,12 +183,12 @@ const GIM={
 const gimOf=E=>{const a=E&&ACT[E.intent];return a&&a.gim&&GIM[a.gim]?a.gim:null};
 async function execAct(name){
   const C=S.C,E=C.E,r=S.run,a=ACT[name];
-  toast(name,'');clog(`${E.name} · ${name}`,'e');
+  if(!C.volley)toast(name,'');clog(`${E.name} · ${name}`,'e');
   if(E.boss&&BOSS_LINES[name]&&(!E.said[name]||ACT[name].mercy)){E.said[name]=1;say(BOSS_LINES[name])}
-  await wait(260);
+  await fw(260);
   if(a.strip){C.block=0;C.temper=0;fxAt('player','방어도·지속 효과 제거','info');clog('미스틸테인: 방어도와 지속 효과를 떼어냄','e')}
   if(E.wkT===C.turn&&E.wkN>0&&name!=='약점 노리기'&&expoOn()){E.wkN--;clog(`약점 노리기: 추가타 (남은 ${E.wkN}회)`,'e');await enemyStrike(A(15,25),{});if(r.hp<=0||C.over)return}
-  if(a.k==='cmd'){await doCommand(E,name,a);E.last.push(name);if(E.last.length>2)E.last.shift();renderCombat();await wait(200);return}
+  if(a.k==='cmd'){await doCommand(E,name,a);E.last.push(name);if(E.last.length>2)E.last.shift();renderCombat();await fw(200);return}
   a2PreAct(E,name);if(a.pre)a.pre(E);let hit=false;
   if(a.k==='atk'){
     if(a.mercy){if(await enemyStrike(null,{mercy:true}))hit=true;if(r.hp>0&&!C.over){say(BOSS_LINES.survived)}}
@@ -208,7 +208,7 @@ async function execAct(name){
   if(a.pend)C.pend.push(a.pend);
   if(ENEMY[E.key].order||E.boss)E.idx++;
   E.last.push(name);if(E.last.length>2)E.last.shift();
-  renderCombat();await wait(260);
+  renderCombat();await fw(260);
 }
 /* 기입관의 공격은 주사위 하나당 내 최대 체력(전투 시작 때)의 정해진 범위 안으로 맞춤 — 대비(막으면 -80% · 못 막으면 +100%)는 그 뒤에 곱함
    서류 정리(주사위 2개): 하나당 [하한, 상한] · 삭제: [하한, 상한] */
@@ -218,9 +218,9 @@ function clerkClamp(v,E){if(!E||E.key!=='clerk')return v;const C=S.C,r=S.run,T=C
 /* 적의 공격 주사위 하나 — 같은 최종 데미지 공식과 명중 판정 */
 async function enemyStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;
-  if(C.palShield){C.palShield=false;await wait(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
+  if(C.palShield){C.palShield=false;await fw(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
   if(REDUCED||SET.dfocus===false||S.screen!=='combat')combatSound.swing(null,true);
-  if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');await wait(150);setTimeout(()=>en.classList.remove('lunge'),200)}
+  if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');await fw(150);setTimeout(()=>en.classList.remove('lunge'),200)}
   const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=fbSure('foe')?1:ri(1,100);
   if(gm&&o.gim==='read')ch=gm.ok()?0:100;
   const her=!!(S.run.flags&&S.run.flags.heresy);if(o.exec||(o.purge&&her)||o.sure)ch=100;/* sure: 회피 불가 */
@@ -242,21 +242,21 @@ async function enemyStrike(die,o={}){
   const critE=!o.mercy&&roll<=ch&&rnd()*100<Math.max(0,ch)/10;if(critE){dmg=Math.round(dmg*1.5);txt='[치명타 ×1.5] '+txt}
   {const hit=roll<=ch,bb=Math.min(C.block,dmg);await diceFocus({foe:true,lb:o.mercy?`${E.name} · 안 아프게 빨리`:`${E.name} · 공격 주사위${gm?` · ${gm.n} ${gm.ok()?'성공':'실패'}`:''}`,a:o.mercy?0:die.a,b:o.mercy?0:die.b,r0:o.mercy?'—':r0,pow:o.mercy?'남은 체력':v,hit,ch,dmg:hit?dmg-bb:0,bl:hit?bb:0})}
   if(C.ultFx&&!C.ultFx.hitDone){C.ultFx.hitDone=true;try{await C.ultFx.impact()}catch(e){}}
-  if(roll>ch){fbEv('miss');if(!o.mercy)spDodge(E);if(pt('gapSpot')&&!o.mercy&&!C.gapArm){C.gapArm=true;clog(`${PTRAIT.gapSpot.n}: 다음 공격 카드 명중률 +15%p`)}if(pt('dodgeE')&&!o.mercy&&C.dodgeFor!==C.turn+1){C.dodgeFor=C.turn+1;C.nextEnergy=(C.nextEnergy||0)+1;clog(`${PTRAIT.dodgeE.n}: 다음 턴 불씨 +1`)}fxAt('player','빗나감','miss');sfx('miss',1,null,{incoming:true});swayFx();clog(`${o.mercy?'안 아프게 빨리':`공격 주사위 ${v}`} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss e');await wait(240);if(C.parryN>0&&!C.over&&alive(E)){C.parryN--;clog('흘려 베기: 회피 성공 → 반격');C.fxCard='parry';await pStrike(A(45,60),{atk:pAtk(),label:'흘려 베기 반격'})}return false}
-  if(!o.mercy&&dmg>0&&dmg<5&&eq('shell')){clog(`${txt} · 적중 → 막의 껍질이 튕겨냄 (5 미만)`,'e');fxAt('player','튕겨냄','block');sfx('block',1,null,{incoming:true});await wait(200);return 0}
+  if(roll>ch){fbEv('miss');if(!o.mercy)spDodge(E);if(pt('gapSpot')&&!o.mercy&&!C.gapArm){C.gapArm=true;clog(`${PTRAIT.gapSpot.n}: 다음 공격 카드 명중률 +15%p`)}if(pt('dodgeE')&&!o.mercy&&C.dodgeFor!==C.turn+1){C.dodgeFor=C.turn+1;C.nextEnergy=(C.nextEnergy||0)+1;clog(`${PTRAIT.dodgeE.n}: 다음 턴 불씨 +1`)}fxAt('player','빗나감','miss');sfx('miss',1,null,{incoming:true});swayFx();clog(`${o.mercy?'안 아프게 빨리':`공격 주사위 ${v}`} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss e');await fw(240);if(C.parryN>0&&!C.over&&alive(E)){C.parryN--;clog('흘려 베기: 회피 성공 → 반격');C.fxCard='parry';await pStrike(A(45,60),{atk:pAtk(),label:'흘려 베기 반격'})}return false}
+  if(!o.mercy&&dmg>0&&dmg<5&&eq('shell')){clog(`${txt} · 적중 → 막의 껍질이 튕겨냄 (5 미만)`,'e');fxAt('player','튕겨냄','block');sfx('block',1,null,{incoming:true});await fw(200);return 0}
   if(E.nord)markHit();if(typeof flowHit==='function')flowHit(E);/* 흐름: 공격 적중 시 +1 */
   if(critE)fxAt('player','치명타','info');
-  if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 데미지 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block',1,null,{incoming:true});guardFx();renderCombat();await wait(260);return 0}
+  if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 데미지 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block',1,null,{incoming:true});guardFx();renderCombat();await fw(260);return 0}
   const hadBlk=C.block>0,b=Math.min(C.block,dmg);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}
   if(loss>0&&r.hp>0){if(gs('hitEva'))C.evaNext=gs('hitEva');if(gs('hitHeal'))heal(r.maxHp*gs('hitHeal')/100)}
   clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''} · 피해 ${loss}`,'e');
   if(loss>0){const big=loss>=Math.max(20,r.maxHp*.12);fxAt('player',`-${loss}`,'self'+(big?' t2':''));flashHurt(big,{crit:critE,blocked:b,loss})}else{fxAt('player',`막음 ${b}`,'block');if(b>0)sfx('block',1,null,{incoming:true});guardFx()}
   if(loss>0&&has(E,'굶주림')){const h=Math.min(3,E.maxHp-E.hp);if(h>0){E.hp+=h;fxAt('enemy',`+${h}`,'heal')}}
   renderCombat();
-  if(r.hp<=0){r.hp=0;await wait(400);gameOver();return loss}
+  if(r.hp<=0){r.hp=0;volleyClear();await wait(400);gameOver();return loss}
   if(C.recoil>0&&!C.over)fixedDmg(C.recoil,'반동');
   
-  await wait(260);return loss;
+  await fw(260);return loss;
 }
 function chooseIntent(){
   const C=S.C,E=C.E,d=ENEMY[E.key];

@@ -1,0 +1,13 @@
+/* 적 카드 우르르 */
+#fvolley{position:absolute;z-index:40;left:2%;right:2%;top:13%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px;transition:opacity .16s}
+#fvolley.out{opacity:0}
+#fvolley .fv{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;animation:fcplayIn .18s cubic-bezier(.2,.9,.3,1)}
+#stage.port #fvolley .fv{font-size:12.5px}#stage.low #fvolley .fv{font-size:8px}
+#fvolley.lots .fv{font-size:9.5px}#fvolley.flood .fv{font-size:7px}
+#fvolley .fv .fcz{position:relative;box-shadow:none;font-size:inherit}
+#fvolley .fcz .face{box-shadow:0 1em 2.6em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
+#fvolley .fcz .art{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--fk) 45%,transparent),#0d0f12 80%)}
+#fvolley .fv-who{font-size:20px;color:#e9dfc8;text-shadow:0 1px 4px #000}
+#fvolley .fv-dice{display:flex;flex-direction:column;align-items:center;gap:2px}
+#fvolley .fv-dice b{font-size:30px;line-height:1.1;color:#f3ead6;text-shadow:0 2px 6px #000,0 0 3px #000;white-space:nowrap}
+#fvolley .fv-dice b.hit{color:#ff6a55}#fvolley .fv-dice b.blk{color:#7db4f0}#fvolley .fv-dice b.miss{color:#a9a395;font-size:22px}

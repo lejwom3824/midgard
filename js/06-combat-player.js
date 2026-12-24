@@ -294,7 +294,7 @@ async function apTick(n=1){
   S.busy=true;C.phase='enemy';
   for(const E of ready){if(C.over||C.dead||r.hp<=0)break;if(!alive(E))continue;clog(`${E.name}의 남은 거리가 0이 되었다 — 남은 불씨로 카드를 낸다`,'h');
     if(E.key==='bishop'&&E.phase>=2){E.c=E.cMax;clog('간절한 기도: 남은 거리 0 — 불씨를 최대로 회복','e')}
-    await wait(300);C.apBurst=true;C.burstF=E;E.apActN=(E.apActN||0)+1;try{await withFoe(E,()=>foeBurst())}finally{C.apBurst=false;C.burstF=null;E.apShow0=false;renderCombat()}
+    await wait(300);C.apBurst=true;C.burstF=E;E.apActN=(E.apActN||0)+1;try{await withFoe(E,()=>foeBurst())}finally{await volleyEnd();C.apBurst=false;C.burstF=null;E.apShow0=false;renderCombat()}
     if(E.apRecT!==C.turn){E.apRecT=C.turn;E.apRec=Math.floor((E.apMax||0)/3)}}
   ready.forEach(E=>E.apShow0=false);
   if(C.over||C.dead||r.hp<=0){S.busy=false;return}
@@ -432,6 +432,7 @@ async function endTurn(){
   if(fleeResolve())return;
   await wait(380);
   for(const f of liveFoes()){if(C.over||r.hp<=0)break;if(f.noAct)continue;await withFoe(f,()=>enemyTurn())}
+  await volleyEnd();
   C.fleeX=0;
   S.busy=false;
   if(!C.over&&r.hp>0)startPlayerTurn();
