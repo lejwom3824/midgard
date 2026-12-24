@@ -19,17 +19,23 @@ function ultCond(E){const C=S.C;if(!C||!E||!alive(E)||!E.hand)return null;const 
   if(hv('번제-밀어넣기')&&(C.pBurn||0)>=60)return'번제-밀어넣기';
   for(const n of E.hand){const a=ACT[n];if(a&&a.ult&&a.ultIf&&a.ultIf(E))return n}
   return null}
+/* 준비된 궁극기를 이번에 실제로 쓰는지 — 지금 패와 불씨로 낼 순서를 미리 따라가 봄. 준비만 되고 불씨가 모자라거나 다른 카드에 밀리면 false */
+function ultWill(E){if(!E||!E.ultArmed||!E.hand||E.noAct||!alive(E))return false;
+  const own=v=>({value:v,writable:true,configurable:true,enumerable:true}),X=Object.create(E,{hand:own(E.hand.slice()),used:own((E.used||[]).slice()),_burstArmed:own(true),c:own(E.cMax?Math.min(Math.max(E.cMax,E.c||0),(E.c||0)+(E.apRec||0)):E.c||0)});
+  for(let i=0;i<40;i++){let k=-1;try{k=foePick(X)}catch(e){return false}if(k<0)return false;const n=X.hand.splice(k,1)[0];if(n===E.ultArmed)return true;X.used.push({t:S.C.turn,n});X.c=Math.max(0,X.c-actCost(n,E))}return false}
 function ultCheck(){const C=S.C;if(!C||C.over)return;let any=false;
   for(const E of liveFoes()){const u=ultCond(E);
-    if(u&&!E.ultArmed&&C.phase==='player'){E.ultArmed=u;if(E.key==='burner')ch1Polite(E,u);C.ultDark=C.turn;clog(`${E.name}: 궁극기 「${u}」 준비`,'e');try{sfx('ult')}catch(e){}setTimeout(()=>onceTip('ult'),900);}
-    else if(!u&&E.ultArmed)E.ultArmed=null;if(E.ultArmed)any=true}
+    if(u&&!E.ultArmed&&C.phase==='player'){E.ultArmed=u;if(E.key==='burner')ch1Polite(E,u);C.ultDark=C.turn;clog(`${E.name}: 궁극기 「${u}」 준비`,'e')}
+    else if(!u&&E.ultArmed)E.ultArmed=null;
+    /* 눈빛 · 소리 · 안내는 준비됐을 때가 아니라 이번에 쓸 때만 */
+    const was=E.ultSoon;E.ultSoon=ultWill(E);if(E.ultSoon){any=true;if(!was&&C.phase==='player'){try{sfx('ult')}catch(e){}setTimeout(()=>onceTip('ult'),900)}}}
   /* 궁극기가 준비됐을 때는 모션 · 화면 어둡게 없음 — 궁극기를 쓸 턴에 눈 반짝임만 (12/13) */
   const E=C.E,el=$('#enemy'),FR=!!(E&&ENEMY_FRAMES[E.key]),dark=false;
-  $('#ultShade').classList.toggle('on',dark);el.classList.toggle('ult',!!(E&&(E.ultArmed||E.ulting)));el.classList.toggle('ultdark',dark&&!!(E&&E.ultArmed));$('#hand').classList.toggle('ult-burn',any);
+  $('#ultShade').classList.toggle('on',dark);el.classList.toggle('ult',!!(E&&(E.ultSoon||E.ulting)));el.classList.toggle('ultdark',dark&&!!(E&&E.ultArmed));$('#hand').classList.toggle('ult-burn',any);
   /* 자세별 그림 적(이단심문관 · 이행자): 예고 자세 · 퍼스널 컬러로 맥박치는 가장자리 · 5초마다 십자 눈빛 (21-ult.js) */
-  ultWarnSync(FR&&!E.ulting&&E.ultArmed?E:null);
+  ultWarnSync(FR&&!E.ulting&&E.ultSoon?E:null);
   const art=E&&ENEMY[E.key]&&ENEMY_SVG[ENEMY[E.key].art]?ENEMY[E.key].art:null,ey=!FR&&(E&&ENEMY_IMG[E.key]?IMG_EYES[E.key]:art&&ULT_EYES[art]);
-  el.querySelectorAll('.ult-eye').forEach((x,i)=>{if(!ey||!(E.ultArmed||E.ulting)||i>0){x.hidden=true;return}x.style.setProperty('--ec',ey[3]);const a=$('#eart'),W=a.offsetWidth,H=a.offsetHeight,sc=Math.min(W/ey[0],H/ey[1]),ox=(W-ey[0]*sc)/2,oy=H-ey[1]*sc,pt=ey[2][i];x.hidden=false;x.style.left=(ox+pt[0]*sc)+'px';x.style.top=(oy+pt[1]*sc)+'px'})}
+  el.querySelectorAll('.ult-eye').forEach((x,i)=>{if(!ey||!(E.ultSoon||E.ulting)||i>0){x.hidden=true;return}x.style.setProperty('--ec',ey[3]);const a=$('#eart'),W=a.offsetWidth,H=a.offsetHeight,sc=Math.min(W/ey[0],H/ey[1]),ox=(W-ey[0]*sc)/2,oy=H-ey[1]*sc,pt=ey[2][i];x.hidden=false;x.style.left=(ox+pt[0]*sc)+'px';x.style.top=(oy+pt[1]*sc)+'px'})}
 function actText(n){const a=ACT[n];if(!a)return'';const p=[];if(a.d&&a.d.length)p.push(a.d.map(x=>`${DIE_NAME[x.t]} ${x.a===x.b?x.a:`${x.a}~${x.b}`}`).join(', '));
   if(a.vuln)p.push(`적중 시 취약 ${a.vuln}`);if(a.strip)p.push('방어도와 지속 효과 제거');if(a.gim&&GIM[a.gim])p.push(`${GIM[a.gim].n}: ${GIM[a.gim].t}`);if(a.tag)p.push(a.tag);if(a.desc)p.push(a.desc);if(a.mercy)p.push('남은 체력만큼');return p.join(' · ')}
 const FOE_SEEN_K='midgard_foeSeen';let FOE_SEEN={};try{FOE_SEEN=JSON.parse(localStorage.getItem(FOE_SEEN_K)||'{}')||{}}catch(e){FOE_SEEN={}}
