@@ -122,7 +122,7 @@ function cutScene(key,done){if(typeof filmHas==='function'&&filmHas(key))return 
 function mapHear(L){document.querySelectorAll('.cuthear').forEach(e=>e.remove());for(const [t,x,y,b,d] of L){setTimeout(()=>{if(S.screen!=='map')return;const m=document.createElement('div');m.className='cuthear';m.textContent=t;m.style.cssText=`left:${x}%;top:${y}%;--b:${b}px`;stage.appendChild(m);
   const iv=setInterval(()=>{if(!m.isConnected||S.screen!=='map'){clearInterval(iv);m.remove()}},200);setTimeout(()=>m.remove(),5200)},900+d)}}
 /* 전투 중 한마디 — side 'me' = 내 체력 칸 위, 그 밖 = 적 머리 위. 2.5초 뒤 사라지고 조작을 막지 않는다 */
-function battleSay(text,side){const m=document.createElement('div');m.className='cutsay '+(side==='me'?'me':'foe');m.textContent=text;stage.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),300)},2500)}
+function battleSay(text,side){const m=document.createElement('div');m.className='cutsay '+(side==='me'?'me':side==='spar'?'foe spar':'foe');m.textContent=text;stage.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),300)},2500)}
 /* 전투 로그 띠 — 위 가운데 모서리 깎인 반투명 판, 3초. 조작을 막지 않는다 */
 function logStrip(text){const m=document.createElement('div');m.className='cutstrip';m.textContent=text;stage.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),400)},3000)}
 /* 전투 외침 — 위 가운데 큰 글씨 + 흔들림 + 낮은 소리, 2.5초 */

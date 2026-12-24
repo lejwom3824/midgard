@@ -114,7 +114,7 @@ function glUse(id){const r=S.run;if(!r||r.mode!=='human'||r.train)return;const d
   /* 숙련도 카드: 1회 80, 5회 완성 보너스 480 */
   let g=d.rar==='mastery'?(fu?200:80)/Math.max(1,r.kl||1):(GL_GRADE[d.rar]||40)/Math.max(1,r.kl||1);if(d.rar==='mastery'&&n+1===cap)g+=480/Math.max(1,r.kl||1);
   glGain(g)}
-function glGain(n){const r=S.run;r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
+function glGain(n){const r=S.run;if(S.C&&S.C.fb&&S.C.fb.spar)return;/* 라피에 대련: 갱신도 없음 */r.exp=(r.exp||0)+n;const l0=r.lvl||1;r.lvl=l0;
   while(r.exp>=lvNeed(r.lvl)){r.exp-=lvNeed(r.lvl);r.lvl++}
   if(r.lvl>l0){const add=hpAt(r.base1,r.lvl)-hpAt(r.base1,l0);/* 체력 식 */r.maxHp+=add;r.hp+=add;
     try{toast(`레벨 ${r.lvl}`,`힘 ${STR(r.lvl).toFixed(2)} · 최대 체력 +${add}`)}catch(e){}

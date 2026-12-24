@@ -236,7 +236,7 @@ async function playCardRaw(uid,o={}){
   if(c.id==='ms_kendo2'&&!o.reuse){for(let n=1;;n++){if(C.over||C.dead||r.hp<=0)break;const dup=C.hand.find(x=>x.id==='ms_kendo2');if(!dup)break;dup.free=true;if(canPlay(dup)){dup.free=false;break}clog('발도술 재사용','h');await playCardRaw(dup.uid,{noTick:true,reuse:n})}}
   /* 물과 기름과 비누: 세 번째 카드 효과를 한 번 더 (임시 사본, 불씨 · 남은 거리 없이) */
   if(!o.reuse&&C.rage){C.rage=0;clog('노여움: 카드 사용 후 사라짐');renderCombat()}
-  if(!o.reuse)fbEv('play');
+  if(!o.reuse)fbEv('play',c.id);
   if(!o.noTick&&!d.noAP&&!C.over&&!C.dead&&r.hp>0){if(lkFree){}else if(C.freeAP>0&&c.id!=='quick'){C.freeAP--;clog('속사: 남은 거리 줄지 않음')}else await apTick((d.ap||1)*(storm?2:1))}
   if(U&&!C.over&&!C.dead&&r.hp>0&&C.E&&C.E.pendPhase&&C.phase==='player'){S.busy=false;await endTurn()}/* 순수유물주의자: 체력 0이면 즉시 턴 종료 후 회복 */
 }

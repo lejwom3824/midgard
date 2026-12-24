@@ -135,7 +135,7 @@ function openGameMenu(){if(!inGame())return;
     $('#gmCont').onclick=closeModal;if($('#gmBot'))$('#gmBot').onclick=()=>{closeModal();trBotPanel()};$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
     $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmQuit').onclick=()=>{stop();trLeave()};return}
   if(S.run&&S.run.demo){const m=$('#modal');m.hidden=false;S.setBack=null;
-    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">첫 전투 다시 하기</div><div class="ptitle">메뉴</div></div></div>
+    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">라피에와 대련</div><div class="ptitle">메뉴</div></div></div>
       <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>전투로 돌아간다</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁</span></button>
       <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
