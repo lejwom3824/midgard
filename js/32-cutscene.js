@@ -131,7 +131,7 @@ function bigSay(text){const m=document.createElement('div');m.className='cutbig'
 const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&r.map);
 {const _sm=showMap;showMap=function(){const r=S.run;
   /* 오프닝이 끝나면 지도를 거치지 않고 바로 1막 전투(성직자) */
-  if(cutCh1(r)&&r.map.row===0&&!(r.flags=r.flags||{}).cutOpen){r.flags.cutOpen=1;save();return cutScene('open',()=>{_sm();const M=r.map;if(S.screen==='map'&&M.row===0&&M.opts&&M.opts[0]==='battle')enterNode(0)})}
+  if(cutCh1(r)&&r.map.row===0&&!(r.flags=r.flags||{}).cutOpen){r.flags.cutOpen=1;save();return CH0.opening(()=>{_sm();const M=r.map;if(S.screen==='map'&&M.row===0&&M.opts&&M.opts[0]==='battle')enterNode(0)})}
   if(cutCh1(r)&&r.map.row===11&&!(r.flags=r.flags||{}).cutCouncil){r.flags.cutCouncil=1;save();return cutScene('council',()=>showMap())}
   _sm();
   if(cutCh1(r)&&S.screen==='map'){r.flags=r.flags||{};const n=r.map.row;if(SC_HEAR[n]&&(r.flags.cutHear||0)<n){r.flags.cutHear=n;save();mapHear(SC_HEAR[n])}}}}

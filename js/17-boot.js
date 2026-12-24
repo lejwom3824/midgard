@@ -6,8 +6,11 @@ function boot(data){
   addEventListener('resize',fit);
   document.addEventListener('gesturestart',e=>e.preventDefault());
   if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+  /* 처음 켬: 시작 화면 대신 0장 — 스크립트를 다 읽은 뒤 js/52-ch0.js 가 엶 */
+  let c0=false;try{c0=!S.run&&localStorage.getItem('midgard-n1-ch0-v1')!=='1'&&localStorage.getItem('midgard-n1-first-v1')!=='1'}catch(e){}if(c0)S.screen='ch0';
   applyUI();const o0=S.orient;S.orient='';fit();if(!S.orient)S.orient=o0;
   if(!REDUCED)requestAnimationFrame(loop);
+  else if(c0);
   else if(S.run&&['combat','map','reward','rest','shop','event'].includes(S.screen))resumeAt();
   else if(S.screen==='climbPrep')showClimbPrep();
   else showTitle({menu:!!S.titleMenu});

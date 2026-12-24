@@ -26,8 +26,11 @@ const SC_FILM={
     {who:'라피에',text:'"그래 더 이상 할 말은 없겠지"'},
     {who:'라피에',text:'"가. 네가 뭘 원하는지는 모르겠어."'},
     {who:'라피에',text:'"앞으로 단원들이 너를 노릴 거야 조심해"'}]},
-  phase:{lines:[]}
+  phase:{lines:[]},
+  /* 1장 시작: 떨어지며 깨어남 → 붉은 천을 찢음. marks = 누르면 건너뛸 자리, cues = 소리 */
+  wake:{lines:[],marks:[3,6,7.4],cues:[[6.12,'n_puff.wav']]}
 };
+const FILM_SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const filmLines=key=>SC_FILM[key]?SC_FILM[key].lines:SC_CUT[key]?SC_CUT[key].steps.filter(s=>s.text||s.mono).map(s=>s.mono?{mono:s.mono}:{who:s.who,text:s.text,punch:s.punch}):null;
 const filmHas=key=>typeof MidgardPlayer!=='undefined'&&typeof MidgardBoard!=='undefined'&&MidgardScenes.some(s=>s.key===key)&&!!filmLines(key);
 function filmScene(key,done){let L=$('#cutlayer');if(L)L.remove();
@@ -35,7 +38,7 @@ function filmScene(key,done){let L=$('#cutlayer');if(L)L.remove();
   L.innerHTML='<div class="cut-film"></div><div class="cut-shade"></div><div class="cut-sub" hidden><div class="cut-who"></div><div class="cut-line"></div></div><div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';
   stage.appendChild(L);requestAnimationFrame(()=>L.classList.add('on'));
   const host=L.querySelector('.cut-film'),sub=L.querySelector('.cut-sub'),who=L.querySelector('.cut-who'),line=L.querySelector('.cut-line'),hist=[];
-  let cur=key,lines=[],slots=[],n=0,li=-1,open=false,extra=-1,timer=null,full='',ended=false,paused=false,asking=false,mark=0;
+  let cueN=0,cur=key,lines=[],slots=[],n=0,li=-1,open=false,extra=-1,timer=null,full='',ended=false,paused=false,asking=false,mark=0;
   const vol=()=>{const v=Math.max(0,Math.min(100,SET.vol==null?100:SET.vol))/100;return SET.sound?v*v:0};
   try{MidgardBoard.calm=!SET.flash||REDUCED}catch(e){}
   const draw=k=>{const a=document.createElement('span'),b=document.createElement('span');a.textContent=full.slice(0,k);b.textContent=full.slice(k);b.style.visibility='hidden';line.replaceChildren(a,b)};
@@ -45,11 +48,12 @@ function filmScene(key,done){let L=$('#cutlayer');if(L)L.remove();
     timer=setInterval(()=>{if(paused)return;k+=per;draw(k);if(k>=full.length){clearInterval(timer);timer=null}},26)};
   /* 줄 i 가 끝난 뒤 다음 줄까지 틈이 길면 자막을 치운다 */
   const gap=i=>{const nx=i+1<n?slots[i+1]:null;if(!nx||nx[0]-slots[i][1]>.4)sub.hidden=true};
-  const film=new MidgardPlayer(host,{step:true,muted:!vol(),
+  const film=new MidgardPlayer(host,{step:true,muted:!vol(),src:k=>SC_FILM[k]&&SC_FILM[k].cues?FILM_SILENT:'',
+    onchange(f){const q=SC_FILM[cur]&&SC_FILM[cur].cues;if(!q||f.state!=='playing')return;while(cueN<q.length&&f.time>=q[cueN][0]){const x=q[cueN++];if(f.time-x[0]<.5&&vol()){const a=new Audio('sfx/'+x[1]);a.volume=Math.min(1,vol()*.7);a.play().catch(()=>{})}}},
     online(k,i){li=i;open=true;say(i)},oncue(){open=false},onend(){fin()}});L.film=film;
   const end=()=>{if(ended)return;ended=true;clearInterval(timer);try{film.pause()}catch(e){}L.classList.remove('on');setTimeout(()=>{try{film.destroy()}catch(e){}L.remove();if(done)done()},380)};
   const start=k=>{cur=k;lines=filmLines(k)||[];slots=MidgardScenes.find(s=>s.key===k).lines;n=Math.min(lines.length,slots.length);li=-1;open=false;extra=-1;sub.hidden=true;clearInterval(timer);timer=null;mark=performance.now();
-    film.load(k,n);film.audio.volume=vol();film.audio.muted=!vol();film.play()};
+    film.load(k,n);film.audio.volume=vol();film.audio.muted=!vol();cueN=0;film.play()};
   /* 장면이 끝남: 자리보다 글이 더 많으면 남은 글을 마저 → 선택지 → 끝 */
   const fin=()=>{if(ended)return;open=false;if(extra<0&&lines.length>n){extra=n;return say(extra)}after()};
   const pick=()=>SC_FILM[cur]&&SC_FILM[cur].choice;
@@ -64,6 +68,7 @@ function filmScene(key,done){let L=$('#cutlayer');if(L)L.remove();
     if(pick()&&li===n-1&&lines.length<=n&&(st==='waiting'||open)){open=false;film.pause();return ask(pick())}/* 선택지는 마지막 줄의 그림 위에서 고른다 (장면 끝의 어두워짐까지 가지 않음) */
     if(st==='waiting'){gap(li);mark=now;return film.play()}
     if(st==='paused'||st==='ready')return film.play();
+    {const mk=SC_FILM[cur]&&SC_FILM[cur].marks;if(!n&&mk){if(now-mark<500)return;const x=mk.find(x=>x>film.time+.2);if(!x)return end();mark=now;film.seek(x);return film.play()}}
     if(!n&&!/^(phase|fall)$/.test(cur))return end();/* 대사 없는 전투 앞 장면은 누르면 넘어감 */
     if(st!=='playing'||!n)return;
     if(open){open=false;gap(li);mark=now;return film.jump()}

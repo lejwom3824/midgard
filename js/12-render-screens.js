@@ -3,6 +3,7 @@
 /* 화면 크기가 바뀌었을 때 다시 그림 — 열어 둔 창(보관함 · 메뉴 · 설정)은 닫지 않음 */
 function rerender(){const open=!$('#modal').hidden;
   if(open&&(S.screen==='title'||S.screen==='climbPrep'))return;
+  if(S.screen==='ch0')return typeof CH0!=='undefined'&&CH0.render();
   if(S.screen==='title')return showTitle({menu:S.titleMenu});
   if(S.screen==='climbPrep')return showClimbPrep();
   renderTop();

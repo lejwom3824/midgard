@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 첫 전투 =================
-   첫 판(쉬움 · 특성 없음): 라피에와 대련 → 오프닝 → 1막 성직자
+   0장(js/52-ch0.js) 안에서 라피에와 대련 → 시작 화면 → 첫 판(쉬움 · 특성 없음): 떨어짐 → 오프닝 → 1막 성직자
    라피에 대련: 공격 · 막기 · 숨 고르기 · 숨 몰아쉬기 · 거리 · 적 카드 보기 · 턴 종료. 승패 · 보상 · 저장 없음
    1막 성직자: 안내 없는 첫 실전. 노여움 · 낙인은 걸리는 순간 한 줄 (ONCE)
    조작을 잠그지 않음: 전투 상태를 보고 지금 할 만한 행동 하나를 띄우고, 그 행동을 하면 사라짐 */
@@ -16,15 +16,16 @@ function fbMigrate(){try{const g=k=>localStorage.getItem(k);
   for(const k of['midgard-n1-basic-v1','midgard-n1-sit-v1','midgard-n1-tutdone-v2','midgard-n1-tbask-v1','midgard-n1-guide-talent-v1'])localStorage.removeItem(k)}catch(e){}}
 
 /* 세계수 등반 — 처음이면 난이도 · 특성 화면 없이 바로 도입 장면으로 */
-function climbStart(){fbMigrate();endTitleScene();if(fbGet()==='1')return transition(showClimbPrep);slotStart(fbFirstRun)}
+function climbStart(){fbMigrate();if(CH0.first())return CH0.begin();/* 0장을 중간에 나갔으면 0장부터 */if(fbGet()==='1')endTitleScene();if(fbGet()==='1')return transition(showClimbPrep);slotStart(fbFirstRun)}
 function fbHero(){const h=rollHero('easy');h.fate='pick';h.traits=[];h.deck=START_DECK.map(x=>x.slice());return h}
 let fbGone=false;
-function fbFirstRun(){if(fbGone)return;fbGone=true;closeModal();lightRise(()=>{fbGone=false;S.carry=null;fbSet('on');sparStart()})}
-/* 대련이 끝난 뒤 — 오프닝부터 진짜 판 */
+function fbFirstRun(){if(fbGone)return;fbGone=true;closeModal();lightRise(()=>{fbGone=false;fbSet('on');CH0.fall(fbRealRun)})}
+/* 떨어진 뒤 — 오프닝부터 진짜 판 */
 function fbRealRun(){S.C=null;S.busy=false;hideCombatUI();S.carry=null;S.run=newRun(fbHero());S.run.flags.fb=1;S.hero=null;showMap()}
-/* 게임 외 → 첫 전투 다시 하기 — 저장하지 않는 연습 판(demo) */
+/* 튜토리얼 → 라피에와 대련 — 저장하지 않는 연습 판(demo) */
 function fbReplay(){closeModal();endTitleScene();transition(()=>sparStart(true))}
-function sparStart(again){const r=S.run=newRun(fbHero());S.hero=null;r.demo=1;Object.assign(r.flags,{fb:1,cutOpen:1,sparAgain:again?1:0});r.at={kind:'combat',enemy:makeEnemy('rapie')};resumeAt()}
+/* from: true = 튜토리얼에서 대련만, 'ch0' = 0장 */
+function sparStart(from){const r=S.run=newRun(fbHero());S.hero=null;r.demo=1;Object.assign(r.flags,{fb:1,cutOpen:1,sparFrom:from==='ch0'?'ch0':'tut'});r.at={kind:'combat',enemy:makeEnemy('rapie')};resumeAt()}
 function fbLeave(){if(S.C)S.C.over=true;S.run=null;S.C=null;S.busy=false;hideCombatUI();transition(()=>showTitle({menu:true}))}
 
 /* 정해 둔 패 — 적은 오른쪽부터 냄 */
@@ -59,7 +60,7 @@ function sparTick(C){const F=C.fb,D=F.done;if(C.over)return;
     if(D.atk&&D.guard&&D.breath&&D.gasp||C.turn>6)return sparEnd(C)}
   sparTalk(F)}
 async function sparEnd(C){C.over=true;C.phase='over';fbTipHide();renderCombat();const F=C.fb;while(S.C===C&&(F.q.length||Date.now()<F.qAt)){sparTalk(F);await wait(200)}
-  if(S.C!==C)return;battleSay(SPAR_SAY.end,'spar');await wait(2700);if(S.C!==C)return;if(S.run.flags.sparAgain)return fbLeave();transition(fbRealRun)}
+  if(S.C!==C)return;battleSay(SPAR_SAY.end,'spar');await wait(2700);if(S.C!==C)return;if(S.run.flags.sparFrom==='ch0')return CH0.after();fbLeave()}
 
 /* ---- 대련 안내 — 라피에의 말이 있는 것(공격 · 막기)은 짚어 주기만 함 ---- */
 const fbBar=()=>$('#ppanel .gapbar')||$('#gapLane');
@@ -123,17 +124,22 @@ setInterval(()=>{const C=S.C,fight=S.screen==='combat';if(fight&&C&&C.fb&&C.fb.s
   const q=ONCE_Q[0];if(!q)return fbTipHide();const el=ONCE[q.k][1]();if(!el)return fbTipHide();const t=ONCE[q.k][0];
   if(!ONCE_AT){ONCE_AT=Date.now();onceMark(q.k)}fbTip(typeof t==='function'?t():t,el)},150);
 
-/* 게임 외 — 첫 전투 다시 하기 · 연계 · 저장 기록 · 패치 내역 (훈련장 · 보관함 없음, 새 기획서) */
+/* 튜토리얼 — 0장 다시 플레이 · 라피에와 대련. 끝나면 시작 화면 */
+function openTutMenu(){const m=$('#modal');m.hidden=false;
+  m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">튜토리얼</div><button class="btn-ghost" id="tuX">닫기</button></div><div class="choices">
+    <button class="choice" id="tuCh0"><b>0장 다시 플레이</b><span>배식부터 잠들 때까지</span></button>
+    <button class="choice" id="tuSpar"><b>라피에와 대련</b><span>공격 · 막기 · 숨 고르기 · 거리</span></button></div></div>`;
+  $('#tuX').onclick=closeModal;$('#tuCh0').onclick=()=>CH0.begin(true);$('#tuSpar').onclick=fbReplay}
+/* 게임 외 — 연계 · 저장 기록 · 패치 내역 (훈련장 · 보관함 없음, 새 기획서) */
 function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">
-    <button class="choice" id="mTut"><b>첫 전투 다시 하기</b><span>라피에와 대련 · 공격 · 막기 · 숨 고르기 · 거리</span></button>
     <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
     <button class="choice" id="mSlots"><b>저장 기록</b><span>${slotCount()?wlSub():'저장 기록이 없다'}</span></button>
     <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
     <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
     <button class="choice" id="mDev"><b>개발자 모드</b><span>체력 · 돈 · 불씨 · 적 체력</span></button></div></div>`;
   $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
-  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=fbReplay;$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
+  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
 /* 소리 출처 — 받아 쓴 효과음의 제목 · 만든 사람 · 라이선스 (CC BY 는 표기가 조건) */
 function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}
