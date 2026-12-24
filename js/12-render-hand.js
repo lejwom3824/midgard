@@ -189,7 +189,7 @@ async function playFused(uids,into){
   if(S.C===C&&!C.over&&!C.dead&&S.run.hp>0)await apTick((CARDS[into].ap||1)*(C.lastStorm?2:1));
   if(S.C&&!S.C.over)renderCombat();
 }
-let drag=null;
+let drag=null;const SCROLL_PAST=40;/* 글 끝을 지나 이만큼(무대 px) 더 끌면 카드를 듦 */
 function bindCard(el,key){
   const first=()=>{const C=S.C;return C&&el._uids?C.hand.find(x=>x.uid===el._uids[0]):null};
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!drag)el.classList.add('hover')});
@@ -210,7 +210,9 @@ function bindCard(el,key){
     if(!drag||drag.el!==el)return;
     const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(drag.sel){if(Math.hypot(dx,dy)>12)clearTimeout(drag.lp);return}
-    if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext');if(bt&&bt.scrollHeight>bt.clientHeight+2&&Math.abs(dy)>4){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
+    /* 뒤집힌 카드의 긴 글: 카드 안에서는 글을 넘기고, 손가락이 카드 밖으로 나가거나 글 끝을 지나 더 끌면 카드를 듦 */
+    if(el.classList.contains('flipped')&&!drag.moved){const bt=el.querySelector('.btext'),k=S.scale||1,max=bt?bt.scrollHeight-bt.clientHeight:0,to=(drag.st0==null?bt&&bt.scrollTop:drag.st0)-dy/k,q=el.getBoundingClientRect(),out=e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom||to<-SCROLL_PAST||to>max+SCROLL_PAST;
+      if(max>2&&Math.abs(dy)>4&&!out){if(drag.st0==null)drag.st0=bt.scrollTop;bt.scrollTop=drag.st0-dy/(S.scale||1);drag.scrolled=true;clearTimeout(drag.lp);return}}
     if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;combatSound.play('lift');clearTimeout(drag.lp);drag.single=!el._fuse&&(el._uids||[]).length>1;if(drag.long||drag.zoomed)showDragInfo(first());if(el.classList.contains('zoom'))zoomCard(el,false);el.classList.add('dragging');el.classList.toggle('single',drag.single);el.classList.remove('hover');{const c0=first();if(c0&&S.C.phase==='player'&&!S.busy)gapLift(el._fuse&&!drag.single?el._fuse:c0.id)}}
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);

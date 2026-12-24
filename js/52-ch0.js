@@ -1,8 +1,8 @@
 "use strict";
 /* ================= 0장 — 게임을 처음 켰을 때 한 번, 시작 화면보다 먼저 =================
-   배식시간이다! → 배식 → 웃는 단원들 (지도 없이 이어짐) → 천막 지도: 종소리와 밥 · 라피에와 대련(게임 전투) → 집 → 잠듦 → 시작 화면이 처음 나타남
+   제목 → 배식시간이다! → 배식 → 웃는 단원들 (지도 없이 이어짐) → 천막 지도: 종소리와 밥 · 라피에와 대련(게임 전투) → 집 → 잠듦 → 시작 화면이 처음 나타남
    그 뒤로는 시작 화면 메뉴 튜토리얼에서 다시 플레이. 1장 시작(떨어짐 · 깨어남 · 오프닝 대화)도 여기
-   인물은 전부 넣을 자리 도형, 배경은 js/47-film-motion.js 의 BG */
+   인물과 배경은 js/47-film-motion.js 의 CAST · BG */
 const CH0=(()=>{
 const KEY='midgard-n1-ch0-v1',HERO='주인공',RA='라피에';let MEM=null,R={at:-1,again:false};
 const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch(e){return MEM==='1'}},mark=()=>{MEM='1';try{localStorage.setItem(KEY,'1')}catch(e){}};
@@ -18,7 +18,7 @@ function snd(k,v){v*=vol();if(!v)return;try{AC=AC||new(window.AudioContext||webk
 const LAUGH=[[9,'','다들 배식을 받고는 편한 자리에서 밥을 먹는다',{nar:1,sp:38}],[-1,'','이번에도 미트스튜네..',{nar:1,bg:'pot',pre:500,sp:46}],[-1,'','내 옆에 앉은 3명의 대화가 유독 잘 들린다',{nar:1,pre:1000,sp:38}],[0,'','아무리 생각해도 그 바보들은 무슨 근거로 거기에 레바테인이 있다고 생각한 거야?',{sp:17}],[1,'','아무리 아무리 선배들한테 들어도 내 뇌로는 이해할 수가 없네',{sp:17}],[2,'','그러게나 말이다 그 정도로 터졌으면 도시 하나가 날아갈 정도인데 마을 하나에서 그친 것도 대박이고',{sp:17}],[0,'','뭐, 마을 하나로 끝난 게 다행이지',{sp:17}],[1,'','그 마을 이름이 시즈 마을이었던가?',{pre:700,sp:44}],[-1,'','',{hold:2800}]];
 const DUO=[[HERO,460],[RA,1140]],SC={
   feed:{bg:'feed',cast:[['배식',800,760,.98]],lines:[[-1,'','배식시간이다!',{bg:'dark',cry:1,sp:70}],[0,'','점심이다!',{sp:60}],[0,'','오늘은 배식이 굉장히 많으니 마음대로 퍼가도 된다'],[0,'','특히 노제스! 매일 몰래 두 접시씩 가져가지 말고 오늘은 그냥 세 접시 가져가',{add:['노제스',1290,930,1]}]]},
-  laugh:{bg:'laugh',cast:[['단원',420,880,1],['단원',800,850,1],['단원',1180,880,1]],lines:LAUGH},
+  laugh:{bg:'laugh',cast:[['단원1',420,880,1],['단원2',800,850,1],['단원3',1180,880,1]],lines:LAUGH},
   meal:{bg:'meal',cast:DUO,lines:[[-1,'','',{bg:'bell',snd:'bell',hold:2600,live:1}],[-1,'','종소리, 새 식구가 들어왔나 보다.',{bg:'bell',live:1,nar:1,sp:42}],[0,HERO,'라피에 왔어요?'],[0,HERO,'종 울렸던데. 혹시 누가 들어온 거예요?'],[1,RA,'몰라, 나도 그냥 방금 복귀한 거라서. 밥 먹었어?',{pre:600}],[0,HERO,'네 오늘은 유독 배식량이 많더라고요 지금 이 시간에도 많이 남아 있어요',{bg:'pot'}],[1,RA,'좋네 먹고 나서 대련이나 할까?']]},
   /* 대련 뒤 — 대련 자체는 게임 전투 (js/20-first-battle.js), 마지막 대사 '오늘은 여기까지 할까?'도 전투에서 */
   bye:{bg:'spar',cast:DUO,lines:[[0,HERO,'그럼 일단 저는 먼저 들어갈게요'],[1,RA,'그래 내일도 똑같을 거지?',{pre:600,sp:40}],{choice:['네 아마도 그럴 거 같아요','글쎄요. 다를 수도 있겠죠']},[1,RA,'그럼 내일 보자',{pre:[500,2000],sp:48}]]},
@@ -54,7 +54,10 @@ const NODES=[['feed','배식',800,196],['laugh','웃는 단원들',508,352],['me
 const black=(fn,ms=420)=>{let v=$('#blk');if(!v){v=document.createElement('div');v.id='blk';document.body.appendChild(v);void v.offsetWidth}v.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>v.classList.remove('on'),60)},ms)};
 const screen=h=>{openScreen(h,{full:true}).classList.add('ch0')};
 function begin(again){endTitleScene();closeModal();S.run=null;S.C=null;S.busy=false;hideCombatUI();renderTop();viewFor('title');S.screen='ch0';R={at:-1,again:!!again};screen('');
-  talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()}))}
+  const go=()=>talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()}));again?go():titleCard(go)}
+/* 처음 켰을 때: 첫 대사 앞에 게임 제목을 2초 남짓. 누르면 바로 넘어감 */
+function titleCard(done){const d=document.createElement('div');let over=false;d.id='tcard';d.innerHTML='<h1>재의 미드가르드</h1>';stage.appendChild(d);
+  const end=()=>{if(over)return;over=true;d.classList.add('off');done();setTimeout(()=>d.remove(),420)};d.onclick=end;setTimeout(end,2800)}
 function enter(i){R.at=i;if(i<3)return talkScene(NODES[i][0],tentMap);
   black(()=>{$('#screen').innerHTML='';sparStart('ch0')})}
 /* 대련이 끝난 뒤 (js/20-first-battle.js) → 작별 → 집 → 시작 화면 */
@@ -68,7 +71,7 @@ function fall(then){let done=false;S.screen='ch0';screen('');const cv=document.c
   const g=cv.getContext('2d'),s0=performance.now(),F=CH0_FALL,fr=()=>{if(!cv.isConnected)return;const q=Math.min(devicePixelRatio||1,1.25),W=Math.round(innerWidth*q),H=Math.round(innerHeight*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
     const t=(performance.now()-s0)/1000;F.fall(g,W,H,REDUCED?1.2:Math.min(t,F.LEN));if(!done&&t>F.LEN-.32)go();if(!REDUCED)requestAnimationFrame(fr)};fr();if(REDUCED)setTimeout(go,2600)}
 /* 1장 오프닝: 깨어남(컷씬) → 성직자(대화) */
-const opening=done=>cutScene('wake',()=>talkScene('open',done));
+let PRE=null;const opening=done=>{PRE=new Image();PRE.src=ENEMY_IMG.priest;cutScene('wake',()=>talkScene('open',done))};
 
 /* ---- 천막 지도: 위에서 내려다본 팔각형 ---- */
 const IC={feed:'<path d="M5 22h38c0 11-7 17-13 18H18C12 39 5 33 5 22z"/><path class="st" d="M17 15q-4-4 0-9M25 15q-4-4 0-9M33 15q-4-4 0-9" style="stroke-width:3"/>',laugh:'<path d="M6 8h36v24H25L14 42V32H6z"/><path d="M14 19h4M22 19h4M30 19h4" stroke="#15120e" stroke-width="4"/>',meal:'<path d="M24 4c3 0 4 2 4 4 7 2 9 8 9 15l4 11H7l4-11c0-7 2-13 9-15 0-2 1-4 4-4z"/><path d="M19 37h10a5 5 0 0 1-10 0z"/>',spar:'<path d="M37 7h5v5L20.5 33.5l-5-5z"/><path class="st" d="M11 25.5l11.5 11.5M15.5 34.5L9 41"/><circle cx="7.5" cy="42.5" r="3"/>',talk:'<circle cx="16" cy="14" r="7"/><path d="M4 40c0-12 5-17 12-17s12 5 12 17z"/><circle cx="34" cy="17" r="6"/><path d="M30 40c0-7-1-11-3-14 2-2 4-2 7-2 6 0 10 5 10 16z"/>'};

@@ -210,6 +210,7 @@ svg .pt{transform-box:view-box}
 .face.back{display:none}
 .flipped .face.front{display:none}
 .flipped .face.back{display:flex}
+#hand .card *{touch-action:none}/* 뒷면 글 위에서 끌어도 브라우저가 화면 밀기로 가져가지 않게 — 글 넘기기는 bindCard 가 함 */
 .btext.dense{font-size:1.85em;line-height:1.4;padding:.3em .9em}
 .r-start,.r-common{--fr:#7d838b;--fr2:#7d838b55}.r-ult{--fr:#e3b75a;--fr2:#e3b75a99}.face.r-ult{box-shadow:0 0 0 2px #e3b75a,0 0 18px #e3b75aaa}.r-rare{--fr:#e2e6ea;--fr2:#e2e6ea66}
 .t-atk{--tt:#a5584b}.t-def{--tt:#5b9888}.t-skill{--tt:#bcae92}.t-power{--tt:#b8925a}.t-curse{--tt:#5b4a73}
