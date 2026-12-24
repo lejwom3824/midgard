@@ -322,7 +322,7 @@
 .patchlist .pcat{margin-top:8px}.patchlist .pcat u{text-decoration:none;font-size:12px;letter-spacing:.08em;color:var(--brass-hi);opacity:.85}
 .patchlist .pcat ul{margin:2px 0 0;padding-left:1.1em}.patchlist .pcat li{font-size:15px;line-height:1.55;word-break:keep-all}
 /* 상점 음식 칸 */
-.shopfood{display:flex;flex-wrap:wrap;gap:1em}.shopfood .sw-i{flex:1 1 14em;min-width:0}.shopfood .sw-i p{margin:.3em 0 .6em}
+.shoppanel .ap-h:has(+.shopfood){margin-bottom:8px}.shopfood{display:flex;flex-wrap:wrap;gap:1em}.shopfood .sw-i{flex:1 1 14em;min-width:0}.shopfood .sw-i p{margin:.3em 0 .6em}
 
 /* 사건: 줄은 누를 때마다 · 빨리감기 버튼 */
 .ev1.wait .ev1-ch{visibility:hidden}

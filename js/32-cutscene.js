@@ -36,7 +36,7 @@ const SC_CUT={
     {art:'door',who:'성직자',text:'"이번이 마지막 번제비입니다."'},
     {art:'door',who:'성직자',text:'"그런데 저 칼은...."'},
     {art:'door',who:'성직자',text:'"이단이군요?"',dim:true,snd:'low'},
-    {art:'door',who:'성직자',text:'"거두절미하고, 이단은 처형입니다"',dim:true,punch:true,snd:'low'}]},
+    {art:'door',who:'성직자',text:'"이단은 처형입니다"',dim:true,punch:true,snd:'low'}]},
   win:{lb:true,steps:[{art:'fallen'},
     {art:'fallen',who:'성직자',text:'"저를 살려 놓으셔도"'},
     {art:'fallen',who:'성직자',text:'"이미 낙인이 찍히셨답니다...?"'},

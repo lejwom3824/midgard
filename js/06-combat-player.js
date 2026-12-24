@@ -269,7 +269,7 @@ async function msPend(){const r=S.run;if(!r||r.mode!=='human'||r.train||r.demo||
 /* V2.32.64.15: 자세를 고르면 그 자세 카드 3장이 덱에 새로 추가되고, 이전 자세 카드는 덱에 그대로 남음 */
 function swapStance(id,cls='검'){const r=S.run,m=msOf(r,cls),C=S.C;
   for(let i=0;i<3;i++){const c={uid:UID++,id};r.deck.push(c);if(C&&!C.over)C.disc.push({uid:c.uid,id})}
-  m.stance=id;if(!m.got.includes(id))m.got.push(id);save()}
+  m.stance=id;if(!m.got.includes(id))m.got.push(id);save();renderTop()/* 덱 장수 */}
 function stanceWindow(step,cls='검'){const r=S.run,m=msOf(r,cls),box=$('#modal'),L=MS_CLS[cls].st();return new Promise(res=>{box.hidden=false;S.modalLock=true;
   const tag=o=>m.stance===o.id?'사용 중':m.got.includes(o.id)?'이전에 선택함':'';
   const done=()=>{S.modalLock=false;closeModal();res()};

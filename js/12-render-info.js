@@ -50,14 +50,14 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   /* 패시브: 비스듬한 이름표 + 그 아래 설명, 설명 속 키워드는 색으로 */
   const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|드러남|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div class="fpp" data-pas="${n}"><b>${n}</b><p>${kw(t)}</p></div>`),...(f.traits||[]).map(t=>`<div class="fpp"><b>${t}</b><p>${kw(TRAITS[t]?TRAITS[t].text:'')}</p></div>`)];
-  let nx=null;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0)nx=f.hand[k]}}catch(e){}
+  let nx=null,nk=-1;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0){nk=k;nx=f.hand[k]}}}catch(e){}
   const mk=n=>f.ultArmed===n?'ul':n===nx?'nx':'';
   let body='';
   if(hid)body='<div class="hint">???</div>';
   else if(tab==='sum'){const cnt={},src=[...(f.hand||[]),...(f.fdeck||[]),...(f.fdisc||[])];for(const n of src)cnt[n]=(cnt[n]||0)+1;if(!src.length&&d.deck)Object.assign(cnt,d.deck);
     const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
     body=`<div class="fpdeck">${L.map(n=>foeMini(n,f,cnt[n],mk(n)).replace('class="fpm',`class="fpm${(f.hand||[]).includes(n)?'':' dim'}`)).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
-  else if(tab==='hand')body=`<div class="fpdeck fphand" data-st="hand">${(f.hand||[]).map(n=>foeMini(n,f,1,mk(n))).join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 오른쪽 카드부터 냅니다</div>`;
+  else if(tab==='hand')body=`<div class="fpdeck fphand" data-st="hand">${(f.hand||[]).map((n,i)=>foeMini(n,f,1,f.ultArmed===n?'ul':i===nk?'nx':''))/* 같은 카드가 여러 장이어도 낼 한 장에만 */.join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 오른쪽 카드부터 냅니다</div>`;
   else body=`<div class="fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stBox&&stBox.querySelector('.chip')?`<div class="fpst"><div class="fpsth">걸린 상태</div>${stRows(stBox,first)}</div>`:''}`;
   const gap=lvGap(f),hit=pHit(f),db=Math.round(distB(f));
   const tabs=f.noAct?'':`<div class="fp-tabs"><button class="${tab==='sum'?'on':''}" data-tab="sum">요약</button><button class="${tab==='hand'?'on':''}" data-tab="hand">패</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>`;
