@@ -50,6 +50,9 @@ wrap('sfx',(o,k,...a)=>I&&HARSH.has(k)?undefined:o(k,...a));
 wrap('sfxOut',(o,a)=>{const g=o(a);if(I)g.gain.value*=.35;return g});
 /* 수르트의 체력 · 레벨은 ??? */
 wrap('renderEnemy',(o,...a)=>{o(...a);if(!I)return;const ep=$('#eplate'),s=ep.querySelector('.ebar span'),l=ep.querySelectorAll('.ename small');if(s)s.textContent='???';if(l.length)l[l.length-1].textContent='Lv ???';const b=ep.querySelector('.ebar>i');if(b)b.style.width='100%'});
+/* 나도 레벨 · 체력은 ??? */
+wrap('renderPlayer',(o,...a)=>{o(...a);if(!I)return;const p=$('#ppanel'),l=p.querySelector('.pp-name small'),h=p.querySelector('.pp-hp span'),b=p.querySelector('.pp-hp .pbar');
+  if(l)l.textContent='Lv ???';if(h)h.textContent='???';if(b){b.classList.remove('low');b.querySelector('i').style.width='100%'}});
 wrap('endTurn',(o,...a)=>I&&S.C&&S.C.intro?surtrTurn():o(...a));
 
 /* ---------- 시작 · 끝 ---------- */
@@ -61,7 +64,7 @@ function run(done){
     ensureGear(r);for(const[k,[s]]of Object.entries(GR))r.gear[s][0]=k;
     r.lvl=45;r.maxHp=r.hp=Math.max(r.hp,9999);r.deck=ORDER.map((id,i)=>({uid:90001+i,id}));r.at={kind:'combat',enemy:makeEnemy('surtr')};
     $('#screen').innerHTML='';startCombat(r.at.enemy);
-    const C=S.C;C.intro=true;stage.classList.add('introing');C.noFlee=true;refill(C);C.energy=C.maxE=11;renderCombat();
+    const C=S.C;C.intro=true;stage.classList.add('introing');C.noFlee=true;refill(C);C.energy=C.maxE=12;renderCombat();
   }catch(e){console.error(e);return finish()}
   me.timer=setInterval(tick,250);
   add('button','btn-ghost','건너뛰기','position:absolute;right:16px;top:70px;z-index:40').onclick=finish;
