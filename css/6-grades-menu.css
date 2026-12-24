@@ -164,7 +164,7 @@
 @keyframes mkBr{0%{transform:scale(1.5);opacity:0}20%{transform:scale(1);opacity:1}45%{transform:scale(1) rotate(0);opacity:1;filter:none}100%{transform:translateY(26px) scale(.7) rotate(24deg);opacity:0;filter:blur(3px)}}
 #stage.usplit #scene,#stage.usplit #bg{transform:translate(-12px,-10px)!important;transition:transform .05s}
 #stage.usplit #cui,#stage.usplit #hand{transform:translate(12px,10px);transition:transform .05s}
-#trFxBtn{position:absolute;left:14px;top:96px;z-index:9;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
+#trFxBtn{position:absolute;left:14px;top:96px;z-index:8;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
 .port #trFxBtn{top:150px}
 .trfxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .port .trfxg{grid-template-columns:repeat(2,1fr)}
@@ -219,7 +219,7 @@
 #ucut .ucart b{position:absolute;left:3.5%;bottom:24%;font-weight:800;letter-spacing:.3em;color:#e7c46a;text-shadow:0 2px 4px #000}
 #ucut .ucart em{position:absolute;left:3.2%;bottom:9%;font-style:normal;font-family:var(--f-serif);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 14px #000,0 3px 0 #000;white-space:nowrap}
 /* 훈련장 봇 상태 버튼 (V3.0) */
-#trBotBtn{position:absolute;left:14px;top:146px;z-index:9;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
+#trBotBtn{position:absolute;left:14px;top:146px;z-index:8;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
 .port #trBotBtn{top:200px}
 
 /* 훈련장 (12월 10일 단순화) — 왼쪽 설정 칸 + 오른쪽 카드 */

@@ -33,7 +33,7 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
   const ids=trIds().filter(id=>cfPass({id},T.f)),n=trN(),on=v=>v?' on':'';
   const dk=Object.entries(T.deck).filter(([,v])=>v>0);
   const foeB=(k,v)=>`<button class="trf${on(T.foe===k)}" data-trf="${k}">${v}</button>`;
-  const foes=foeB('bot','허수아비')+[1,2].map(a=>`<div class="trgrp">${a}장</div>`+trElites().filter(x=>x[2]===a).map(([k,v,,t])=>foeB(k,v+(t==='boss'?' · 보스':''))).join('')).join('');
+  const foes=foeB('bot','허수아비')+[1,2].filter(a=>trElites().some(x=>x[2]===a)).map(a=>`<div class="trgrp">${a}장</div>`+trElites().filter(x=>x[2]===a).map(([k,v,,t])=>foeB(k,v+(t==='boss'?' · 보스':''))).join('')).join('');
   const WP=[['n_dagger','단검'],['t_spear','창'],['t_hammer','망치']];
   const tg=(id,lb,v)=>`<label class="trtg"><span>${lb}</span><button id="${id}" class="tgl${on(v)}" role="switch" aria-checked="${!!v}"><i></i></button></label>`;
   m.innerHTML=`<div class="panel trn" style="width:100%;height:100%"><div class="maphead"><div class="trhd"><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>

@@ -64,7 +64,7 @@
 /* 훈련장은 위(상대 · 덱)와 아래(카드)로 */
 .phone.port .trn .trbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .phone.port .trn .trside{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px}.phone.port .trn .trside>*{grid-column:1/-1}.phone.port .trn .trside>.trtg,.phone.port .trn .trside>.trgo,.phone.port .trn .trside>.trfx{grid-column:auto;margin-top:0}
-.phone.port .trn .trfoes{grid-template-columns:repeat(3,1fr);max-height:220px}.phone.port .trn .trdeck{max-height:170px;flex:0 0 auto}
+.phone.port .trn .trfoes{grid-template-columns:repeat(3,1fr);max-height:none}.phone.port .trn .trdeck{max-height:170px;flex:0 0 auto}
 .phone.port .trn .trgrid{grid-template-columns:repeat(4,1fr)}
 .phone.port .trn .trtop{flex-wrap:wrap;gap:8px}.phone .trn .cfb,.phone .gb-tab,.phone .cfb{white-space:nowrap}
 /* ---------- 휴대폰 가로 (무대 높이 540~640) ---------- */
@@ -143,3 +143,5 @@
 .evdot{font-style:normal}.phone.port .evdot{display:none}.phone.port .evgr{display:block}
 .phone.port #screen .panel:has(>.lines):has(>.cardrow){width:97%;max-width:97%;padding:30px 14px}.phone.port .panel:has(>.lines)>.cardrow{flex-wrap:nowrap;gap:14px}.phone.port .panel:has(>.lines)>.cardrow .scard{font-size:15.6px}.phone.port .panel:has(>.lines)>.cardrow .plate-btn{min-width:170px;min-height:var(--tap)}
 @media (max-height:350px){.low .evchk{padding:8px 20px;gap:6px}.low .evchk .psub,.low .evchk-t{display:none}.low .evchk .ptitle{font-size:22px}.low .evchk-c{gap:4px}.low .evchk-c .scard{font-size:9.6px}.low .panel:has(>.lines):has(>.cardrow)>.psub{display:none}.low .panel:has(>.lines):has(>.cardrow){gap:4px 26px;padding:8px 22px}.low .panel:has(>.lines):has(>.cardrow) .scard{font-size:9px}}
+.phone .trhd .ptitle{white-space:nowrap}
+.phone #trFxBtn,.phone #trBotBtn{min-height:var(--tap);min-width:var(--tap);font-size:var(--f11);left:var(--sl)}.phone.port #trBotBtn{top:calc(162px + var(--tap))}.phone.low #trFxBtn{top:82px}.phone.low #trBotBtn{top:calc(90px + var(--tap))}

@@ -478,7 +478,7 @@ svg .pt{transform-box:view-box}
 .dbtn:hover:not(.on){border-color:var(--brass)}
 .port .diffbar{margin-left:0;width:100%}.port .dbtn{flex:1 1 40%}.port .dbtn b{font-size:24px}.port .dbtn i{font-size:15px}
 .ap-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;flex:0 0 auto}
-.port .ap-bottom{position:sticky;bottom:0;padding:18px 0 26px;margin-top:auto;background:linear-gradient(#0b090900,#0b0909 35%)}
+.port .ap-bottom{position:sticky;bottom:0;padding:12px 0 26px;margin-top:auto;background:#0b0909;box-shadow:0 -14px 14px #0b0909;z-index:2}
 .modes{display:flex;gap:12px;flex-wrap:wrap}
 .mode{text-align:left;padding:10px 18px;border-radius:8px;border:1px solid #5d5547;background:#171b20;min-width:220px}
 .mode b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px}

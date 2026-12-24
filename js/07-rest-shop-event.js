@@ -22,7 +22,7 @@ function showRest(){
   $('#rHeal').onclick=()=>{r.hp=Math.min(r.maxHp,r.hp+amt);renderTop();const j=campJudge(r),ch=$('#rChat'),bx=$('#rChoices');let h='';
     if(j){const big=j.pw>=100;h=`<p>${j.name} · 위력 ${j.v}${j.k!==1?` × ${j.k}`:''} = ${j.pw} → <b>${big?'대성공':'성공'}</b></p>`;
       if(big&&!(r.flags&&r.flags.warm)){r.flags=r.flags||{};r.flags.warm=true;r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm');h+='<p>모닥불가 사람과 대화</p><p>모닥불이 꺼졌다 · 따뜻한 온기 획득 (턴당 체력 2% 회복)</p>'}}
-    ch.hidden=false;ch.innerHTML=h;bx.innerHTML='<button class="choice" id="rGo"><b>떠난다</b></button>';$('#rGo').onclick=()=>showMap();save()};
+    ch.hidden=false;ch.innerHTML=h;bx.innerHTML='<button class="choice" id="rGo"><b>떠난다</b></button>';const t0=performance.now();$('#rGo').onclick=()=>{if(performance.now()-t0>600)showMap()};save()};/* 「앉아서 쉰다」를 두 번 누르면 같은 자리의 「떠난다」까지 눌리던 것 */
 }
 /* V32 휴식 화면: 모닥불가에 먼저 앉아 있던 사람(남자 또는 여자 무작위)과 이제 막 앉은 주인공 */
 function restScene(fem){
