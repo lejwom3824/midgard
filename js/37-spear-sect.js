@@ -66,7 +66,7 @@ function foeHandDraw(){const C=S.C,E=C&&C.E,box=$('#intent');if(!box)return;if(!
   box.innerHTML=html;
   const fn=box.querySelector('.fhn');if(fn)fn.onclick=e=>{e.stopPropagation();if(typeof drag!=='undefined'&&drag)return;try{foeCardZoom(fn.dataset.n)}catch(x){}}}
 {const _re=renderEnemy;renderEnemy=function(){_re.apply(this,arguments);try{foeHandDraw()}catch(e){console.error(e)}}}
-/* 명령: 총공세 — 처단을 준비한 에인헤랴르 앞에 처단 카드를 세워 둠 (쓰거나 방패를 세우면 사라짐, 누르면 크게 봄) */
+/* 명령: 총공세 — 처단을 준비한 에인헤랴르 앞에 처단 카드를 세워 둠 (처단을 쓸 때까지 남음, 누르면 크게 봄) */
 function armCards(){const C=S.C;document.querySelectorAll('.kncard').forEach(x=>x.remove());if(!C||C.over||S.screen!=='combat')return;const n='명령 이행-처단',now=Date.now();
   figFoes().forEach((f,i)=>{if(!f.knight||!f.purgeArm||!alive(f))return;const box=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(!box)return;
     if(!f.purgeAt)f.purgeAt=now;const d=document.createElement('div'),el=now-f.purgeAt;d.className='kncard'+(el<500&&!REDUCED?' in':'');d.style.setProperty('--el',-el+'ms');d.setAttribute('role','button');d.setAttribute('aria-label','다음 공격 명령에 처단');d.innerHTML=foeFace(n,f);box.appendChild(d);

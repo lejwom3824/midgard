@@ -29,6 +29,8 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
   if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();const ln=$('#gapLane');if(ln)ln.hidden=true;return}
   let h=GAP_DEFS;
   const figs=gapFigs(),port=S.orient==='port',myT=C.phase==='player';gapFigs.n=figs.length;
+  /* 대상이 바뀌면 큰 그림(#enemy)의 거리도 새 적의 것으로 바로 바꿈 — 거리가 없는 에인헤랴르는 제자리 (보스의 먼 거리를 물려받지 않게) */
+  {const a=$('#eart');if(a&&a._gf!==C.E){a._gf=C.E;a.style.transition='none';if(!figs.some(g=>g.f===C.E)){a.style.translate='';a.style.scale=''}else delete a.dataset.gap;void a.offsetWidth;a.style.transition=''}}
   for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),cx=x+w/2;
     const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t);
     const pre=S.gapPre!=null&&myT&&!f.apShow0,to=pre?gapAfter(f):ap,go=pre&&to<ap&&to<=0,warn=ap===1&&myT;
