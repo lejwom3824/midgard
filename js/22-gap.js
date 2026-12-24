@@ -67,7 +67,7 @@ function gapBarPre(){const C=S.C,b=$('#ppanel .gapbar');if(!b)return;b.querySele
 function gapCost(id){const C=S.C,d=CARDS[id];if(!d||d.noAP)return 0;const k=link2Of(id);if(k&&k[3].free)return 0;
   if(C.freeAP>0&&id!=='quick')return 0;if(C.keepAp>0||id==='ms_kendo2')return 0;if(pt('offbeat')&&C.offT!==C.turn)return 0;return d.ap||1}
 /* 끌어당기기(h_pull)는 대상만 2 당기고 1에서 멈춤 */
-const gapAfter=f=>{const ap=gapAp(f);if(f.key==='connector')return ap;if(S.gapId==='h_pull')return f===S.C.E?Math.min(ap,Math.max(1,ap-2)):ap;return Math.max(0,ap-(S.gapPre||0))};
+const gapAfter=f=>{const ap=gapAp(f);if(f.key==='connector')return ap;if(S.gapId==='h_pull')return f===S.C.E?Math.min(ap,Math.max(1,ap-2)):ap;if(S.gapId==='sp_gauge'&&f===S.C.E)return Math.max(0,Math.min(f.apMax,ap+1)-(S.gapPre||0));/* 거리 재기: 먼저 +1 */return Math.max(0,ap-(S.gapPre||0))};
 /* 카드를 드는 동안 (js/12 bindCard가 부름), null이면 끔 */
 function gapLift(id){const n=id==null?null:gapCost(id);if((S.gapPre==null?null:S.gapPre)===n)return;S.gapPre=n;S.gapId=id;try{gapRender()}catch(e){console.error(e)}}
 /* 방어 카드: 화면이 잠시 파랗게 됐다가 돌아옴 (임시) */

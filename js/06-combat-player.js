@@ -183,6 +183,7 @@ async function playCardRaw(uid,o={}){
     C._lastUse=c.id;if(U&&d.onUse)try{d.onUse(hitAny,c)}catch(e){}
     if(U)switch(c.id){
       case'sw_aim':C.critNext=(C.critNext||0)+20;fxAt('player','치명타 확률 +20%p','info');clog('칼끝 겨누기: 다음 공격 카드 치명타 확률 +20%p');break;
+      case'sp_gauge':{const T=C.E;if(T&&alive(T)&&!T.noAct&&T.apMax>0){const a0=T.ap;T.ap=Math.min(T.apMax,T.ap+1);if(T.ap>a0){clog(`거리 재기: ${T.name} 남은 거리 +1`);knockFx(T,1)}}break}
       case'steam':C.nextEnergy+=2;break;
       case'mimic':if(!hitAny)gainBlock(Math.floor(100*pAtk()),0,'어딘가의 무구',true);break;
       case'ornament':C.discount=true;break;

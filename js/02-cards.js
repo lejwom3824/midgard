@@ -41,6 +41,9 @@ const CARDS={
   /* 창 — 공격 */
   sp_butt:{name:'자루 치기',cost:0,type:'atk',rar:'common',d:[A(60,90),D(30,45)],text:'남은 거리 30% 이하일 때 사용\n공격 60~90\n방어 30~45',flavor:''},
   sp_counter:{name:'맞찌르기',cost:1,type:'atk',rar:'rare',d:[A(200,260)],text:'대상 남은 거리가 2 이하일 때 사용\n공격 200~260',flavor:''},
+  sp_long:{name:'긴 찌르기',wpn:['창'],cost:2,type:'atk',rar:'adv',d:[A(110,150)],xFn:(C,E)=>E&&E.apMax>0&&E.ap>=4?1.4:1,text:'위력 110~150\n대상 남은 거리가 4 이상이면 위력 +40%',flavor:''},
+  /* 창 — 방어 */
+  sp_gauge:{name:'거리 재기',wpn:['창'],cost:1,type:'def',rar:'adv',d:[D(45,60)],text:'방어 위력 45~60\n대상 남은 거리 +1',flavor:''},
   /* 둔기 — 공격 */
   h_break:{name:'깨뜨리기',hammer:1,cost:1,type:'atk',rar:'common',shatter:1,d:[A(90,130)],text:'공격 90~130\n파쇄',flavor:''},
   h_hit:{name:'때리기',hammer:1,cost:1,type:'atk',rar:'common',d:[A(105,155)],text:'공격 105~155',flavor:''},

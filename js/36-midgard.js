@@ -183,7 +183,7 @@ const MID_CARD={
 })();
 /* ---------- 방어 숙련도 = 진화 ----------
    방어 카드는 전부, 카드마다 따로 5회 쓰면 진화 · 최대 2번. 진화마다 방어 위력이 EVO 만큼 오름. 같은 이름 카드는 함께 진화, 적은 진화하지 않음 */
-const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도'],
+const EVO={guard:50,prayer:40,duck:30,c_stance:40,shield:50,sw_guard:50,sp_gauge:40},EVO_N=5,EVO_MAX=2,EVO_NAME={guard:['막기','막아내기','텟카이'],prayer:['닿지 않는 기도','닿지 않는 기도','나를 위한 기도'],
   duck:['몸 낮추기','몸 낮추기','은신'],c_stance:['자세잡기','자세잡기','목석'],shield:['방패 세우기','방패 세우기','성벽 세우기'],sw_guard:['검 들어 막기','검 들어 막기','부서지지 않는 검']},
   EVO_EVA={duck:[0,0,10]};/* 단계별 회피 추가 */
 const evoRun=()=>{try{const r=S&&S.run;return r&&r.mode==='human'&&!r.train?r:null}catch(e){return null}};

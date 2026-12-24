@@ -38,7 +38,7 @@ if(typeof ULT_GET!=='undefined')ULT_GET['익투스']='u_ichthys';
 {const BASE={common:[500,200],adv:[1000,500],rare:[2000,1000]},by={};
   for(const id of Object.keys(CARD_PRICE)){if(!CARDS[id]){delete CARD_PRICE[id];continue}const g=cardGrade(id);if(!BASE[g]){delete CARD_PRICE[id];continue}(by[g]=by[g]||[]).push(id)}
   for(const g in by){const a=by[g].sort((x,y)=>CARD_PRICE[x]-CARD_PRICE[y]||(x<y?-1:1)),[b,m]=BASE[g];a.forEach((id,i)=>{CARD_PRICE[id]=b+Math.round((a.length>1?i/(a.length-1):0)*m/50)*50})}
-  Object.assign(CARD_PRICE,{n_check:1100,e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:5000,sw_flurry:2600,sw_aim:1200,sp_baek:5000})}
+  Object.assign(CARD_PRICE,{n_check:1100,e_drive:650,e_push:500,e_deep:1250,sp_mu:4000,sp_hoe:4000,sp_pa:4500,sp_gwan:5000,sw_flurry:2600,sw_aim:1200,sp_gauge:1200,sp_long:1300,sp_baek:5000})}
 
 /* ---------- 회복 아이템: 상점 판매 · 전투 안팎에서 사용 ---------- */
 const ITEM={stew1:{n:'비트 스튜',heal:150,p:250,t:'체력 150 회복'},stew2:{n:'비프 스튜',heal:300,p:500,t:'체력 300 회복'},stew3:{n:'비비 스튜',heal:500,p:1000,t:'체력 500 회복 · 비트를 넣은 미트 스튜다'}};
@@ -94,7 +94,7 @@ for(const id of Object.keys(ULT_WPN)){const c=CARDS[id];if(!c)continue;const bas
     return t.replace(/(\d+)~(\d+)/,(m,a,b)=>`${Math.round(a*.7)}~${Math.round(b*.7)}`)+`\n모방: 위력 70% · ${w[0]}${w[1]>1?' '+w[1]+'개':''} 장착 시 100%`},set(){}})}
 
 /* 연계 (참고서 2 카드구상): 숨 고르기 → 숨 몰아쉬기, 몸 낮추기 → 기습 */
-try{if(CARDS.breath&&CARDS.gasp)LINK2.push(['숨 고르기 → 숨 몰아쉬기','breath','gasp',{free:1,nodisc:1},'버리지 않음 · 적 남은 거리가 줄지 않음']);if(CARDS.sw_aim&&CARDS.e_deep)LINK2.push(['급소','sw_aim','e_deep',{bleed:5},'적중 시 출혈 5']);if(CARDS.duck&&CARDS.gap)LINK2.push(['몸 낮추기 → 기습','duck','gap',{},'연계'])}catch(e){}
+try{if(CARDS.breath&&CARDS.gasp)LINK2.push(['숨 고르기 → 숨 몰아쉬기','breath','gasp',{free:1,nodisc:1},'버리지 않음 · 적 남은 거리가 줄지 않음']);if(CARDS.sw_aim&&CARDS.e_deep)LINK2.push(['급소','sw_aim','e_deep',{bleed:5},'적중 시 출혈 5']);if(CARDS.sp_gauge&&CARDS.sp_long)LINK2.push(['거리 재기 → 긴 찌르기','sp_gauge','sp_long',{free:1},'적 남은 거리가 줄지 않음']);if(CARDS.duck&&CARDS.gap)LINK2.push(['몸 낮추기 → 기습','duck','gap',{},'연계'])}catch(e){}
 
 /* 카드 설명의 위력에 지금 힘을 곱해 보여 줌 (36-midgard.js) — 모든 카드가 정해진 뒤 */
 cardShowStr();
