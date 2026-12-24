@@ -124,7 +124,7 @@ function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.leng
 /* 명령 — 살아 있는 모든 에인헤랴르가 명령 이행 카드를 실행, 피해를 받은 턴의 에인헤랴르는 원호 방어(명령 이행-방패 세우기)만 */
 async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
   /* 명령: 총공세 — 그때 있던 모든 에인헤랴르가 처단을 준비, 다음 공격 명령에 처단을 씀 (피해를 받은 턴이면 처단 대신 방패) */
-  if(a.rally){ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
+  if(a.rally){ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true;k.purgeAt=0});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
   if(!ks.length){clog(`${name}: 명령을 받을 에인헤랴르가 없다`,'e');return}
   const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk');
   for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk?'명령 이행-처단':a.cmd;if(atk)k.purgeArm=false;

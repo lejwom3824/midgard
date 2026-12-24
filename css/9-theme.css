@@ -333,3 +333,13 @@
 #stage:has(#prompt.tossp:not([hidden])) #hand{z-index:4}
 #hand.tossing .card:not(.picked){filter:brightness(.6)}#hand .card.tosrc{filter:brightness(.4) saturate(.5)}
 #endTurn.tossb{font-size:25px!important}#stage.port #endTurn.tossb{font-size:36px!important}
+/* 명령: 총공세 — 처단을 준비한 에인헤랴르 앞에 세워 둔 카드 */
+.kncard{position:absolute;left:50%;top:27%;z-index:4;translate:-50% 0;cursor:pointer;pointer-events:auto;line-height:0;font-size:min(calc(var(--pw,200px)*.054),12px)}
+#stage.land .kncard{top:16%;font-size:min(calc(var(--pw,200px)*.054),7.6px)}
+#stage .kncard .scard{font-size:inherit;display:block;box-shadow:none}
+.kncard .face{box-shadow:0 .8em 2em #000c,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #e3b75a,0 0 1.4em #e3b75a99}
+.kncard .art{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--fk) 45%,transparent),#0d0f12 80%)}
+.kncard .cvals{font-weight:700}
+.kncard.in{animation:kncIn .42s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--el,0ms)}
+@keyframes kncIn{from{opacity:0;transform:translateY(-60px) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.kncard.in{animation:none}}
