@@ -123,10 +123,10 @@ function drawAsh(g,t){
 
 function setBG(m){S.bg=m;if(REDUCED)drawBG(performance.now())}
 /* 1장 막별 배경 — 1~11막 마을 길 · 12~13막 탑 입구 앞 광장 · 14막 탑 꼭대기 테라스 · 15막 탑 안 회랑 */
-const SCENE_IMG={road:'img/bg/road.webp',plaza:'img/bg/plaza.webp',terrace:'img/bg/terrace.webp',inside:'img/bg/inside.webp'};
-const SCENE_ASH={road:1,plaza:1,terrace:1,inside:0};
+const SCENE_IMG={road:'img/bg/road.webp',plaza:'img/bg/plaza.webp',terrace:'img/bg/terrace.webp',inside:'img/bg/inside.webp',asgard:'img/bg/asgard.webp'};
+const SCENE_ASH={asgard:1,road:1,plaza:1,terrace:1,inside:0};
 const SCI={};for(const k in SCENE_IMG){const im=new Image();im.onload=()=>{if(S.bg==='scene')drawBG(performance.now())};im.src=SCENE_IMG[k];SCI[k]=im}
-const sceneKey=()=>{const f=(S.run&&S.run.floor)||0;return f>=15?'inside':f===14?'terrace':f>=12?'plaza':'road'};
+const sceneKey=()=>{if(S.C&&S.C.intro)return'asgard';const f=(S.run&&S.run.floor)||0;return f>=15?'inside':f===14?'terrace':f>=12?'plaza':'road'};
 function drawScene(g,t){const im=SCI[sceneKey()];if(!im||!im.complete||!im.naturalWidth)return false;
   const{W,H,efeet}=L[S.orient],port=S.orient==='port',iw=im.naturalWidth,ih=im.naturalHeight;
   /* 적 발끝이 그림 높이의 62% 바닥에 오도록 — 세로 모드는 위쪽만 채움 */
