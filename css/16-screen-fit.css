@@ -32,19 +32,8 @@
 .phone .bms{font-size:var(--f11)!important}
 .phone .ev1-back{min-height:var(--tap)}
 .phone #topbar button{min-height:var(--tap)!important}
-/* 패: 겹쳐도 읽히게 왼쪽 가장자리에 불씨 · 이름 · 위력을 모으고, 그림은 불씨 옆으로 */
-.phone #hand .card:not(.zoom) .front .art{position:absolute!important;left:5em;right:.7em;top:.7em;width:auto!important;height:3.6em!important;margin:0!important}
-.phone #hand .card:not(.zoom) .front .cname,.phone #hand .card:not(.zoom) .front .cname.long{height:auto!important;padding:5em 0 0 .45em!important;font-size:1em!important;display:block}
-.phone #hand .card:not(.zoom) .front .cname span{font-size:var(--hn);line-height:1.12;max-width:4.6em;letter-spacing:-.04em;word-break:keep-all}
-.phone #hand .card:not(.zoom) .front .ctext{padding:.35em 0 0 .45em!important;font-size:1em!important;align-items:flex-start;line-height:1.2}
-.phone #hand .card:not(.zoom) .front .ctext>div{display:flex;flex-direction:column;gap:.35em;width:100%}
-.phone #hand .card:not(.zoom) .front .cvals{order:-1;display:block;margin:0;font-size:var(--hn)!important;line-height:1.14}
-.phone #hand .card:not(.zoom) .front .cv{display:block}.phone #hand .card:not(.zoom) .front .cv em{display:block;white-space:nowrap;letter-spacing:-.03em;font-size:1.06em}
-.phone #hand .card:not(.zoom) .front .cfx{font-size:calc(var(--hn)*.96)!important;line-height:1.2;padding-right:.4em}
-.phone #hand .card:not(.zoom) .front .ctype{font-size:calc(var(--hn)*.96);padding:0 .3em 0 .45em;margin-bottom:.5em}
 .phone #stsheet{font-size:var(--f11)}
 /* ---------- 휴대폰 세로 ---------- */
-#stage.phone.port{--hn:max(26px,var(--f11))}
 .phone.port #topbar{height:100px;gap:8px!important;padding-left:14px!important;padding-right:14px!important}
 .phone.port #topbar .tb-chip{font-size:max(27px,var(--f11));min-height:64px;padding:4px 12px}.phone.port #topbar .tb-chip b{font-size:max(27px,var(--f11))}.phone.port #topbar .tb-fl{font-size:max(27px,var(--f11))!important;margin-left:0;padding-left:0;border:0}
 .phone.port #topbar #menuBtn{min-width:92px;font-size:38px}
@@ -68,7 +57,7 @@
 .phone.port .trn .trgrid{grid-template-columns:repeat(4,1fr)}
 .phone.port .trn .trtop{flex-wrap:wrap;gap:8px}.phone .trn .cfb,.phone .gb-tab,.phone .cfb{white-space:nowrap}
 /* ---------- 휴대폰 가로 (무대 높이 540~640) ---------- */
-#stage.low{--in:8px;--hn:18.5px}
+#stage.low{--in:8px}
 #stage.low #topbar{height:66px;padding:0 calc(var(--sr) + 4px) 0 calc(var(--sl) + 4px);font-size:18px}
 .low #topbar .tb-chip{font-size:18.5px!important;min-height:44px;padding:4px 14px}.low #topbar .tb-chip b,.low #topbar .tb-fl{font-size:18.5px!important}
 .low #topbar .xp,.low #topbar .tb-hpbar{display:none}
