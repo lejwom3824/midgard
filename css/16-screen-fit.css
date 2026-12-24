@@ -131,3 +131,15 @@
 #stage.pad #topbar .tb-chip,#stage.pad #topbar .tb-chip b,#stage.pad .shield,#stage.pad #piles .pilex .plate-btn,#stage.pad #echips .chip,#stage.pad .uchips .chip,#stage.pad .foep .rib{font-size:max(16px,var(--f11))}
 #stage:is(.phone,.pad) .mbtn small{font-size:var(--f11)!important}
 #stage.pad #topbar .tb-fl,#stage.pad .shield b{font-size:max(16px,var(--f11))!important}
+/* 창 머리글: 닫기는 늘 오른쪽 위, 카드 종류 단추는 아랫줄 */
+.phone.port #modal .maphead:has(>.btn-ghost)>div:first-child{flex:1 1 60%;min-width:0}.phone.port #modal .maphead>.btn-ghost{order:1;flex:0 0 auto;align-self:flex-start}.phone.port #modal .maphead>.btn-ghost~*,.phone.port #modal .maphead>.cfb{order:2}.phone.port #modal .maphead>div:not(:first-child):not(.btn-ghost){order:2;flex:1 1 100%}
+/* 사건 판정: 카드 석 장을 읽을 수 있는 크기로 */
+.phone .evchk-c{zoom:1}.phone.port .evchk{width:97%;max-width:97%;padding:28px 14px}.phone.port .evchk-g{gap:10px;width:100%}.phone.port .evchk-c{padding:4px;gap:10px}.phone.port .evchk-c .scard{font-size:15px}.phone.port .evchk-v,.phone.port .evchk-v b{font-size:var(--f11)}.phone.port .evchk-t{font-size:max(24px,var(--f11))}.phone.port .evchk-c .plate-btn{width:100%;white-space:nowrap;padding:4px;font-size:max(25px,var(--f11));min-height:var(--tap)}
+.phone.low .evchk-c{padding:4px}.phone.low .evchk-c .plate-btn{min-height:var(--tap)}
+/* 승리 창 (가로): 얻은 것은 한 줄, 계속은 카드 오른쪽 */
+.low .panel:has(>.lines):has(>.cardrow){display:grid;grid-template-columns:auto auto;gap:8px 26px;padding:12px 24px;justify-items:center;align-items:center}
+.low .panel:has(>.lines):has(>.cardrow)>*{grid-column:1/-1}.low .panel:has(>.lines):has(>.cardrow)>.cardrow{grid-column:1;flex-wrap:nowrap}.low .panel:has(>.lines):has(>.cardrow)>.choices{grid-column:2;flex-direction:column!important}
+.low .panel:has(>.lines):has(>.cardrow) .lines{display:flex;flex-direction:row;justify-content:center;gap:34px;width:auto;min-width:0!important}.low .panel:has(>.lines):has(>.cardrow) .lines>div{gap:10px}.low .panel:has(>.lines):has(>.cardrow) .ptitle{font-size:26px}.low .panel:has(>.lines):has(>.cardrow) .scard{font-size:10.6px}.low .panel:has(>.lines):has(>.cardrow) .cardpick{gap:6px}.low .panel:has(>.lines):has(>.cardrow) .cardpick .plate-btn{min-height:var(--tap);min-width:120px}
+.evdot{font-style:normal}.phone.port .evdot{display:none}.phone.port .evgr{display:block}
+.phone.port #screen .panel:has(>.lines):has(>.cardrow){width:97%;max-width:97%;padding:30px 14px}.phone.port .panel:has(>.lines)>.cardrow{flex-wrap:nowrap;gap:14px}.phone.port .panel:has(>.lines)>.cardrow .scard{font-size:15.6px}.phone.port .panel:has(>.lines)>.cardrow .plate-btn{min-width:170px;min-height:var(--tap)}
+@media (max-height:350px){.low .evchk{padding:8px 20px;gap:6px}.low .evchk .psub,.low .evchk-t{display:none}.low .evchk .ptitle{font-size:22px}.low .evchk-c{gap:4px}.low .evchk-c .scard{font-size:9.6px}.low .panel:has(>.lines):has(>.cardrow)>.psub{display:none}.low .panel:has(>.lines):has(>.cardrow){gap:4px 26px;padding:8px 22px}.low .panel:has(>.lines):has(>.cardrow) .scard{font-size:9px}}

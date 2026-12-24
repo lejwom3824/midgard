@@ -487,7 +487,7 @@ svg .pt{transform-box:view-box}
 .mode.sel b{color:var(--brass-hi)}
 .port .mode{min-width:0;flex:1}.port .mode b{font-size:26px}.port .mode span{font-size:17px}
 .port .ap-bottom .btn-main{flex-basis:100%}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){#box,#stage,#screen,#modal,#ppanel{transition:none!important}*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* transition veil */
 #veil{position:absolute;inset:0;z-index:12;background:#070809;display:grid;place-items:center;opacity:0;transition:opacity .3s;cursor:pointer}

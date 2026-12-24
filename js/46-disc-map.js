@@ -41,6 +41,7 @@ const discMap=(()=>{
     const near=[{x:0,y:0,z:TOP+10},pos(GATE_ROW,1)];for(let a=0;a<12;a++)near.push({x:Math.cos(a*TAU/12)*14,y:Math.sin(a*TAU/12)*14,z:0});
     const inn=[posIn(GATE_ROW,1),{x:0,y:0,z:(FL-1)*FH+17}];for(let k=0;k<FL;k++)for(const sx of[-1,1])inn.push({x:sx*flR(k),y:0,z:k*FH});
     return port?{out:camFit(out,[80,150,W-80,H-480],[.1,-1],.82),near:camFit(near,[120,280,W-120,H-520],[.1,-1],.62),inn:camFit(inn,[70,230,W-70,H-470],null,1)}
+      :L.low?{out:camFit(out,[300,34,W-180,H-168],[.95,-.3],.85),near:camFit(near,[400,50,W-400,H-130],[.95,-.3],.9),inn:camFit(inn,[300,26,W-300,H-160],null,.92)}/* 휴대폰 가로: 낮은 화면을 다 씀 */
       :{out:camFit(out,[360,96,W-120,H-190],[.86,-.5],.92),near:camFit(near,[430,120,W-430,H-190],[.86,-.5],.95),inn:camFit(inn,[380,104,W-380,H-150],null,1)}}
   /* ---- 바탕: 원판 · 구역 고리 · 바다 · 안개 · 탑 ---- */
   const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=v=>Math.round(clamp(v*f,0,255));return`rgb(${c(n>>16)},${c(n>>8&255)},${c(n&255)})`};
@@ -112,7 +113,7 @@ const discMap=(()=>{
     if(ch1Fixed(r))for(const row of Object.keys(CH1_FIX).map(Number)){if(row<=nr||(!inside&&row>GATE_ROW)||(inside&&row<=GATE_ROW))continue;for(const ln of Object.keys(CH1_FIX[row])){const q=at(row,+ln);if(on(q))node(q,'ahead',CH1_FIX[row][ln][0])}}
     for(const[row,t]of[[5,'event'],[10,'elite'],[11,'elite'],[15,'boss']]){if(row<=nr||(row===11&&r.mode!=='human')||(row===5&&!rapRow(r,5)))continue;const q=at(row,1);if(!on(q)||(!inside&&row>GATE_ROW))continue;node(q,'ahead',t,t==='boss')}
     const fs=port?21:14,pill=(txt,p0,onz)=>{const w=txt.length*fs*1.07+18,h=fs+10,p={x:clamp(p0.x,w/2+16,W-w/2-16),y:p0.y};labs+=`<g class="dmzone${onz?' on':''}"><rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}"/><text x="${p.x}" y="${p.y+1}">${txt}</text></g>`};
-    if(inside){const t=proj({x:0,y:0,z:(FL-1)*FH+15},cam);labs+=`<text class="mrow dmboss" x="${t.x}" y="${t.y}" text-anchor="middle">순수유물주의자 사히테</text>`;pill('바벨탑 내부',port?proj({x:-flR(0)*.72,y:flR(0)+9,z:0},cam):proj({x:-flR(1)-10,y:0,z:FH*1.5},cam),true)}
+    if(inside){const t=proj({x:0,y:0,z:(FL-1)*FH+15},cam);labs+=`<text class="mrow dmboss" x="${t.x}" y="${t.y}" text-anchor="middle">순수유물주의자 사히테</text>`;pill('바벨탑 내부',port?proj({x:-flR(0)*.72,y:flR(0)+9,z:0},cam):proj({x:-flR(1)-(L.low?22:10),y:0,z:FH*(L.low?.6:1.5)},cam),true)}
     else{for(const z of ZONES.slice(1,4)){const d=(z[1]+z[2])/2,off=port?-58:62;pill(z[0],proj({x:HX*d-HY*off,y:HY*d+HX*off},cam),z===zone)}
       pill('0구역 · 교단',proj({x:-HY*(port?-60:66),y:HX*(port?-60:66)},cam),false)}
     /* 몇 막인지: 갈 수 있는 칸 가운데 가장 왼쪽 칸의 왼편 */

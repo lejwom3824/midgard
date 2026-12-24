@@ -1,11 +1,13 @@
 "use strict";
 /* ================= rendering ================= */
-function rerender(){
+/* 화면 크기가 바뀌었을 때 다시 그림 — 열어 둔 창(보관함 · 메뉴 · 설정)은 닫지 않음 */
+function rerender(){const open=!$('#modal').hidden;
+  if(open&&(S.screen==='title'||S.screen==='climbPrep'))return;
   if(S.screen==='title')return showTitle({menu:S.titleMenu});
   if(S.screen==='climbPrep')return showClimbPrep();
   renderTop();
-  if(S.screen==='combat'){positionScene();renderCombat();return}
-  if(S.screen==='map')return showMap();
+  if(S.screen==='combat'){const z=[...handEls.values()].find(e=>e.classList.contains('zoom'));positionScene();renderCombat();if(z&&z.isConnected)zoomCard(z,true);return}
+  if(S.screen==='map'){if(!open)return showMap();viewFor('map');return discMap(openScreen('<div class="dmap"></div>'),S.run)}
   if(S.screen==='shop')return showShop();
 }
 const HIC={deck:'<svg class="hic" viewBox="0 0 18 18" aria-hidden="true"><rect x="5" y="1.5" width="11" height="14" rx="2"/><rect x="2" y="3.5" width="11" height="13" rx="2" fill="#12151a"/></svg>',store:'<svg class="hic" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7h14v9H2zM2 7l2-4.5h10L16 7M7 10.5h4"/></svg>'};
@@ -235,10 +237,10 @@ function renderPlayer(){
 }
 /* 오른쪽 아래: 뽑을 카드 · 버린 카드 · 소멸 · 계산 로그 · 턴 종료 */
 /* 자동 전투 (V31.16.5) — 켜 두면 패의 오른쪽 카드부터, 지금 쓸 수 있는 카드를 전부 쓰고 턴을 끝냄 (설정에 남음) */
-let AUTO_RUN=false;
-async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();let lt=-1;
+let AUTO_RUN=null;/* 자동 전투가 도는 전투(C) — 전투 도중 나가서 앞의 것이 멈춰 있어도 새 전투에서는 다시 돎 */
+async function autoLoop(){const C0=S.C;if(!C0||AUTO_RUN===C0)return;AUTO_RUN=C0;const skip=new Set();let lt=-1;
   try{while(SET.auto){
-    if(S.screen!=='combat')break;const C=S.C;if(!C||C.over||C.dead)break;
+    if(S.screen!=='combat')break;const C=S.C;if(C!==C0||!C||C.over||C.dead)break;
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
     if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
@@ -248,7 +250,7 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
       {if(C.E&&!alive(C.E)){const f=liveFoes()[0];if(f)C.E=f}await playStack([c.uid])}
       if(C.hand.includes(c))skip.add(c.uid);did=true;break}
     if(!did&&SET.auto&&S.C===C&&C.phase==='player'&&!S.busy&&!C.over&&!C.select)await endTurn()
-  }}finally{AUTO_RUN=false}}
+  }}finally{if(AUTO_RUN===C0)AUTO_RUN=null}}
 function autoToggle(){SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
   const ts=S.screen==='combat'&&C.select&&(C.select.type==='toss'||C.select.type==='discard')?C.select:null;
@@ -263,7 +265,7 @@ function pilesHTML(C,label,dis,onEnd){
   if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
   $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;if($('#tossCancel'))$('#tossCancel').onclick=cancelToss;$('#endTurn').classList.toggle('tossb',!!ts);
-  if(SET.auto&&!AUTO_RUN)setTimeout(autoLoop,60);
+  if(SET.auto&&AUTO_RUN!==C)setTimeout(autoLoop,60);
 }
 function openLog(){
   const C=S.C;if(!C||!C.log)return;const m=$('#modal');m.hidden=false;

@@ -143,7 +143,7 @@ function showMap(){setTimeout(()=>msPend(),700);setTimeout(()=>{if(S.screen==='m
   if(M.row===4&&rapRow(r,5)&&!(M.opts.length===1&&M.opts[0]==='event'))M.opts=['event'];/* 이전 저장: 4막에 서 있으면 5막을 라피에 칸으로 */
   if((!r.act||r.act===1)&&M.opts.includes('rest'))M.opts=M.opts.map(t=>t==='rest'?'event':t);/* 이전 저장의 모닥불 칸은 사건 칸으로 */
   if(!ch1Fixed(r))dmLaneFix(M);else if(M.row<BOSS_ROW&&M.fixV!==2){M.fixV=2;M.opts=genOpts(r,M.row+1)}/* 이전 저장: 갈래를 고정 자리로 */
-  dmPlan(r);save();discMap(openScreen(''),r);
+  dmPlan(r);save();discMap(openScreen('<div class="dmap"></div>'),r);
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
 function enterNode(i){
