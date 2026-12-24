@@ -54,7 +54,8 @@ const NODES=[['feed','배식',800,196],['laugh','웃는 단원들',508,352],['me
 const black=(fn,ms=420)=>{let v=$('#blk');if(!v){v=document.createElement('div');v.id='blk';document.body.appendChild(v);void v.offsetWidth}v.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>v.classList.remove('on'),60)},ms)};
 const screen=h=>{openScreen(h,{full:true}).classList.add('ch0')};
 function begin(again){endTitleScene();closeModal();S.run=null;S.C=null;S.busy=false;hideCombatUI();renderTop();viewFor('title');S.screen='ch0';R={at:-1,again:!!again};screen('');
-  const go=()=>talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()}));again?go():titleCard(go)}
+  /* 인트로(js/54-intro.js) → '배식시간이다!' */
+  const feed=()=>talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()})),go=()=>INTRO.run(feed);again?go():titleCard(go)}
 /* 처음 켰을 때: 첫 대사 앞에 게임 제목을 2초 남짓. 누르면 바로 넘어감 */
 function titleCard(done){const d=document.createElement('div');let over=false;d.id='tcard';d.innerHTML='<h1>재의 미드가르드</h1>';stage.appendChild(d);
   const end=()=>{if(over)return;over=true;d.classList.add('off');done();setTimeout(()=>d.remove(),420)};d.onclick=end;setTimeout(end,2800)}
