@@ -52,7 +52,7 @@ function foeRefill(E){const C=S.C;if(E.noAct){E.c=0;E.cMax=0;E.ap=0;E.apMax=0;E.
   const gr=growth(C.turn),keep=E.key==='bishop'&&E.phase>=2;/* 보존: 총 드로우·총 코스트 고정 */
   E.cMax=keep?3:gr.e;E.c=E.cMax;E.wkF=0;if(eFracOn(E)&&E.c>0){E.c--;clog(`${E.name}: 골절 · 턴 시작 불씨 -1`,'e')}foeDraw(E,keep?5:gr.d);
   if(E.apBase==null)E.apBase=E.apMax||(E.boss?10:E.tier==='elite'?6:5);const lo=Math.max(2,E.apBase-1),hi=E.apBase+1,dA=ENEMY[E.key].ap;
-  E.apMax=E.trAp?E.trAp:E.fixAp?E.fixAp:E.key==='bishop'?(E.phase>=2?3:5):dA?ri(dA[0],dA[1]):ri(lo,hi);if(E.retreat)E.apMax+=E.retreat;E.ap=E.pendAct?1:E.apMax+(C.turn===1&&eq('bind')?2:0);E.early=false;E.dmgTurn=0;E.used=E.used||[];if(E.key==='connector'){E.apMax=0;E.ap=0}/* 커넥터: 거리 없음 */
+  E.apMax=E.trAp?E.trAp:E.fixAp?E.fixAp:E.key==='bishop'?(E.phase>=2?BP2_AP:5):dA?ri(dA[0],dA[1]):ri(lo,hi);if(E.retreat)E.apMax+=E.retreat;E.ap=E.pendAct?1:E.apMax+(C.turn===1&&eq('bind')?2:0);E.early=false;E.dmgTurn=0;E.used=E.used||[];if(E.key==='connector'){E.apMax=0;E.ap=0}/* 커넥터: 거리 없음 */
   if(E._gen&&E._gen.length)E.hand.push(...E._gen);E._gen=null;E._drawAt=Date.now();/* 뽑는 모습 연출 */}
 /* V2.32.64.15 버그 수정: 뽑을 카드가 하나도 없을 때 드로우 카드(숨 고르기·망치 돌리기)를 내면 자기 자신을 다시 뽑아 끝없이 반복하며 적 턴이 멈추던 문제 */
 const FOE_DRAW=new Set(['숨 고르기','망치 돌리기']);const foeDrawOk=(E,n)=>!FOE_DRAW.has(n)||(E.fdeck||[]).length+(E.fdisc||[]).length>0;
@@ -123,16 +123,19 @@ function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.leng
   const id=ids[0];cnt[id].forEach(c=>{if(!C.brand.includes(c.uid))C.brand.push(c.uid)});toast('파문 선고',`「${CARDS[id].name}」 ${cnt[id].length}장에 낙인`);clog(`파문 선고: 「${CARDS[id].name}」 ${cnt[id].length}장에 낙인 (사용할 때마다 체력 -3)`,'e')}
 /* 명령 — 살아 있는 모든 에인헤랴르가 명령 이행 카드를 실행, 피해를 받은 턴의 에인헤랴르는 원호 방어(명령 이행-방패 세우기)만 */
 async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
-  if(a.rally){ks.forEach(k=>k.hurtT=-1);let n=0;for(let i=0;i<2;i++)if(addKnight(true))n++;toast('명령-전열 정리',n?`에인헤랴르 ${n}명 추가`:'에인헤랴르가 다시 명령을 따른다');clog(`명령-전열 정리: 피해를 받은 에인헤랴르가 다시 명령을 따름${n?` · ${n}명 추가 소환`:' (이미 7명)'}`,'e');renderCombat();return}
+  /* 명령: 총공세 — 그때 있던 모든 에인헤랴르가 처단을 준비, 다음 공격 명령에 처단을 씀 (피해를 받은 턴이면 처단 대신 방패) */
+  if(a.rally){ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
   if(!ks.length){clog(`${name}: 명령을 받을 에인헤랴르가 없다`,'e');return}
-  for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':a.cmd;
+  const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk');
+  for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk?'명령 이행-처단':a.cmd;if(atk)k.purgeArm=false;
     await withFoe(k,()=>execAct(act));if(C.over||r.hp<=0)return}}
 /* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 행동 예측(상대 패를 읽음) */
-function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i],E)<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&h[i]!=='명령-전열 정리');if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
+function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i],E)<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&!ACT[h[i]].rally);if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
   if((E.phase||1)<2){
     if((i=f('망치 돌리기'))>=0)return i;if(fracOn()&&(i=f('박 살'))>=0)return i;if((i=f('뼈와 살의 해체학'))>=0)return i;
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
+  if(ks.some(k=>k.purgeArm))for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기'])if((i=f(n))>=0)return i;/* 처단을 준비했으면 공격 명령부터 */
   const pE=C.phase==='player'?C.energy:C.maxE,aff=x=>{const o=costOf(x);return o&&!o.none&&(o.e==null||o.e<=pE)};
   const canAtk=C.hand.some(x=>CARDS[x.id]&&CARDS[x.id].type==='atk'&&aff(x));
   if(canAtk){const pref=ks.some(k=>!k.block)?['명령-방패 세우기','명령-빈틈 노리기']:['명령-빈틈 노리기','명령-방패 세우기'];for(const n of pref)if((i=f(n))>=0)return i}
@@ -155,8 +158,8 @@ async function enemyTurn(){
   if(C.over)return;
   buffBreak('enemy');E.weak=0;E.vuln=0;E.strF=0;
   if(E.boss&&E.phase>=2&&!C.over)knightUpkeep();
-  /* 명령-전열 정리: 턴 종료 시에만, 패에 있으면 무조건 사용 */
-  if(E.boss&&E.phase>=2&&!C.over&&E.hand&&E.hand.includes('명령-전열 정리')){const nm='명령-전열 정리';E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm);E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
+  /* 명령: 총공세 — 턴 종료 시에만, 패에 있으면 무조건 사용 */
+  if(E.boss&&E.phase>=2&&!C.over&&E.hand&&E.hand.includes('명령: 총공세')){const nm='명령: 총공세';E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm);E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
   a2EnemyTurnEnd(E);
   if(E.hand){const isG=n=>!!(ACT[n]&&ACT[n].gen);E.fdisc.push(...E.hand.filter(n=>!isG(n)));E.hand=E.hand.filter(isG)}/* 생긴 카드는 쓸 때까지 패에 남음 */
   renderCombat();

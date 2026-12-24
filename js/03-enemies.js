@@ -64,7 +64,7 @@ const ACT={
   '명령-내려찍기':{k:'cmd',cost:3,cmd:'명령 이행-내려찍기',desc:'살아 있는 모든 에인헤랴르가 명령 이행-내려찍기를 실행함'},
   '명령-방패 세우기':{k:'cmd',cost:3,cmd:'명령 이행-방패 세우기',desc:'살아 있는 모든 에인헤랴르가 명령 이행-방패 세우기를 실행함, 방어도는 각 에인헤랴르가 얻음'},
   '명령-빈틈 노리기':{k:'cmd',cost:3,cmd:'명령 이행-빈틈 노리기',desc:'살아 있는 모든 에인헤랴르가 명령 이행-빈틈 노리기를 실행함'},
-  '명령-전열 정리':{k:'cmd',cost:3,rally:1,desc:'턴 종료 시 무조건 사용 · 피해를 받은 에인헤랴르가 다시 명령을 따르고, 에인헤랴르 2명을 더 부름'},
+  '명령: 총공세':{k:'cmd',cost:3,rally:1,desc:'모든 에인헤랴르가 처단을 준비합니다'},
 };
 /* hp1 = 1레벨 체력. 같은 체력 공식으로 레벨에 따라 오름 — 문서의 체력 범위에서 거꾸로 구한 값 */
 const ENEMY={
@@ -78,35 +78,35 @@ const ENEMY={
     passives:[['현장 사수','어떤 효과로도 명중률과 회피가 변경되지 않음'],['새겨진 본능-단죄','이단을 심문할 때만 발동 — 이단 표식이 있는 대상에게 데미지 +25%'],['새겨진 본능-보호','순수유물주의자를 보호할 때만 발동']]},
   bishop:{name:'장로 사히테',sub:'순수유물주의자',tier:'boss',lv:45,hp1:160,acc:80,eva:45,art:'bishop',
     deck1:{'뼈와 살의 해체학':1,'으스러트리기':2,'박 살':2,'뜯어지는 강타':3,'망치 돌리기':2},
-    deck2:{'명령-베기':3,'명령-내려찍기':2,'명령-방패 세우기':2,'명령-빈틈 노리기':2,'명령-전열 정리':1},
+    deck2:{'명령-베기':3,'명령-내려찍기':2,'명령-방패 세우기':2,'명령-빈틈 노리기':2,'명령: 총공세':1},
     passives:[['페이즈 1 · 정화','망치로 직접 공격. 상대의 패를 읽지 않고 정해진 순서로 냄 — 망치 돌리기 → 대상이 골절이면 박 살 → 해체학을 낼 불씨가 있으면 해체학 → 골절이 아니면 으스러트리기 → 남은 불씨로 뜯어지는 강타'],
-      ['페이즈 2 · 단죄','체력 90% 이하에서 시작, 체력은 회복되지 않음. 에인헤랴르를 지휘함. 남은 거리 3, 모든 카드 불씨 3, 명령은 살아 있는 모든 에인헤랴르에게 적용'],
+      ['페이즈 2 · 단죄','체력 90% 이하에서 시작, 체력은 회복되지 않음. 에인헤랴르를 지휘함 (최대 4명). 남은 거리 5, 모든 카드 불씨 3, 명령은 살아 있는 모든 에인헤랴르에게 적용'],
       ['보존','페이즈 2: 자신의 총 드로우와 총 불씨가 변경되지 않음, 턴이 지나도 영향받지 않음'],
       ['간절한 기도','페이즈 2: 자신의 남은 거리가 0이 되면 즉시 자신의 불씨를 최대로 회복함'],
       ['행동 예측','페이즈 2: 상대방의 패를 읽음 — 상대가 낼 수 있는 공격 카드를 들고 있으면 방어도 없는 에인헤랴르가 있을 때 명령-방패 세우기 · 아니면 명령-빈틈 노리기, 그 밖에는 공격 명령'],
-      ['새겨진 본능-보호','페이즈 2: 살아 있는 무작위 에인헤랴르가 보스가 받을 데미지를 50% 확률로 대신 맞거나 50% 확률로 75%만 대신 맞음, 에인헤랴르가 전부 쓰러지면 보스가 데미지를 입음'],['승리 조건','페이즈 2: 에인헤랴르 4명 퇴각 또는 자신의 체력 80% 이하']]},
+      ['새겨진 본능-보호','페이즈 2: 살아 있는 무작위 에인헤랴르가 보스가 받을 데미지의 50%를 대신 맞음, 에인헤랴르가 전부 쓰러지면 보스가 데미지를 전부 입음'],['총공세','페이즈 2: 턴 종료 시 패에 명령: 총공세가 있으면 반드시 사용. 그때 있던 모든 에인헤랴르가 처단을 준비하고, 다음 공격 명령에 처단을 사용함. 피해를 받은 턴의 에인헤랴르는 처단 대신 방패를 세움. 처단은 방어도가 있으면 데미지 -90%'],['승리 조건','페이즈 2: 에인헤랴르 4명 퇴각 또는 자신의 체력 80% 이하']]},
   einherjar:{name:'에인헤랴르',sub:'명령-보호',tier:'elite',lv:[20,30],hp1:200,st:{hp:[150,250],atk:[40,65],def:[40,65]},acc:100,eva:0,art:'inquisitor',knight:1,deck:{},
-    passives:[['새겨진 본능-보호','순수유물주의자가 받을 데미지를 대신 받음'],['명령','남은 거리와 카드가 없음, 순수유물주의자가 명령한 카드만 에인헤랴르 본연의 스탯으로 사용'],['원호 방어','피해를 받은 턴에는 어떤 명령을 받아도 명령 이행-방패 세우기만 함'],['퇴각','턴 종료 시 체력이 50% 이하면 퇴각함']]},
+    passives:[['새겨진 본능-보호','순수유물주의자가 받을 데미지의 50%를 대신 받음'],['명령','남은 거리와 카드가 없음, 순수유물주의자가 명령한 카드만 에인헤랴르 본연의 스탯으로 사용'],['원호 방어','피해를 받은 턴에는 어떤 명령을 받아도 명령 이행-방패 세우기만 함'],['퇴각','턴 종료 시 체력이 50% 이하면 퇴각함']]},
 };
 
 const BOSS_LINES={};/* 보스 대사 없음 — 글은 문서 보류 탭 */
 const angerLine=n=>BOSS_LINES['anger'+n];
 /* V32 은빛 기사: 보스가 소환하는 적 캐릭터. 살아 있는 동안 보스 대신 피해를 받음 */
-/* 은빛 기사 2명 — 대상 지정 불가, 명령-보호: 살아 있는 무작위 1명이 보스의 피해를 50%는 전부, 50%는 75%만 대신 맞고, 대신 맞은 기사는 다음 턴에 움직이지 않음 */
+/* 은빛 기사 2명 — 대상 지정 불가, 명령-보호: 살아 있는 무작위 1명이 보스가 받을 피해의 50%를 대신 맞고, 맞은 턴에는 방패만 세움 */
 const knAlive=E=>liveFoes().filter(f=>f.knight);
-const KN_MAX=7,KN_DMG=.03;/* 에인헤랴르 피해 보정은 Claude 임시 값 */
+const KN_MAX=4,KN_TAKE=.5,KN_DMG=.03;/* 에인헤랴르 피해 보정은 Claude 임시 값 */
 function addKnight(extra){const C=S.C;if(!C||C.over)return null;if(!C.foes)C.foes=[C.E];if(knAlive().length>=KN_MAX)return null;
   const k=makeEnemy('einherjar');k.traits=[];k.knight=1;k.extra=!!extra;k.noAct=1;k.hurtT=-1;k.c=0;k.cMax=0;k.ap=0;k.apMax=0;k.hand=[];k.used=[];
   let _hp=k.maxHp;Object.defineProperty(k,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){if(v<_hp&&S.C)k.hurtT=S.C.turn;_hp=v;if(v>0&&v<=k.maxHp*.5&&S.C&&typeof cutKnightHurt==='function')cutKnightHurt()}});
   C.foes.push(k);clog(`에인헤랴르 소환${extra?' (늘어난 에인헤랴르)':''} · 체력 ${k.maxHp}`,'e');return k}
 function summonKnights(){for(let i=0;i<2;i++)addKnight(false);fxAt('enemy','에인헤랴르 소환','info');renderCombat()}
-function knightTake(d){const C=S.C,ks=knAlive();if(!ks.length||d<=0)return d;const k=pick(ks),take=rnd()<.5?d:Math.ceil(d*.75),bl=Math.min(k.block||0,take),part=Math.min(k.hp,take-bl),rest=d-bl-part;
+function knightTake(d){const C=S.C,ks=knAlive();if(!ks.length||d<=0)return d;const k=pick(ks),take=Math.ceil(d*KN_TAKE),bl=Math.min(k.block||0,take),part=Math.min(k.hp,take-bl),rest=d-bl-part;
   if(bl)k.block-=bl;k.hp=Math.max(0,k.hp-part);fxAt('enemy',`에인헤랴르 -${part}`,'info');clog(`새겨진 본능-보호: 에인헤랴르가 대신 받음 ${take}${bl?` (방어도 ${bl})`:''} · 체력 -${part} (남은 체력 ${k.hp})${rest?` · 보스 -${rest}`:''}`,'e');
   if(k.hp<=0){k.dead=true;clog('에인헤랴르가 쓰러졌다','e')}renderCombat();return rest}
 /* 페이즈 2 승리 조건: 에인헤랴르 4명 퇴각(쓰러진 수 포함) 또는 순수유물주의자 체력 80% 이하 */
-const BP2=.9,BWIN=.8,KN_OUT=4;
+const BP2_AP=5,BP2=.9,BWIN=.8,KN_OUT=4;
 function bossYield(E,why){if(E.dead)return true;clog(why,'h');return foeDown(E)}
-/* 턴 종료: 퇴각(체력 50% 이하 전부) → 승리 조건 확인 → 수복(2명까지) → 에인헤랴르 +1명 (최대 7명) */
+/* 턴 종료: 퇴각(체력 50% 이하 전부) → 승리 조건 확인 → 수복(2명까지) → 에인헤랴르 +1명 (최대 4명) */
 function knightUpkeep(){const C=S.C;if(!C||C.over)return;let out=0;
   if(!C.foes)return;
   C.foes=C.foes.filter(f=>{if(!f.knight)return true;if(!alive(f)){out++;return false}if(f.hp<=f.maxHp*.5){clog(`${f.name} 퇴각 (체력 50% 이하)`,'e');out++;return false}return true});
@@ -116,7 +116,7 @@ function knightUpkeep(){const C=S.C;if(!C||C.over)return;let out=0;
   if(B&&alive(B)&&C.knOut>=KN_OUT){bossYield(B,`에인헤랴르 ${KN_OUT}명 퇴각 — 승리`);return}
   if(B&&alive(B)&&B.hp<=B.maxHp*BWIN){bossYield(B,'순수유물주의자 체력 80% 이하 — 승리');return}
   let n=knAlive().filter(k=>!k.extra).length;while(n<2){if(!addKnight(false))break;n++}
-  addKnight(true);toast('에인헤랴르',`${knAlive().length}명`);renderCombat()}
+  if(addKnight(true))toast('에인헤랴르',`${knAlive().length}명`);renderCombat()}
 /* V32 페이즈 전환: 체력이 1 이하로 떨어지면 턴 종료 후 특수 대사(컷신)를 보여 주고 다시 재개 */
 async function bossPhaseCut(){
   const C=S.C,E=C.E,p=E.pendPhase;E.pendPhase=0;if(!p||C.over)return;
@@ -124,7 +124,7 @@ async function bossPhaseCut(){
   if(p===2){
     /* 단죄 장면 — 한 판에 한 번 */
     {const r=S.run;if(E.key==='bishop'&&typeof cutCh1==='function'&&cutCh1(r)&&typeof filmHas==='function'&&filmHas('phase')&&!(r.flags=r.flags||{}).cutPhase){r.flags.cutPhase=1;await new Promise(res=>cutScene('phase',res));if(!S.C||S.C!==C||C.over)return}}
-    E.phase=2;E.idx=0;foeRedeal(E);E.apMax=3;E.ap=3;E.cMax=3;E.c=3;
+    E.phase=2;E.idx=0;foeRedeal(E);E.apMax=BP2_AP;E.ap=BP2_AP;E.cMax=3;E.c=3;
     summonKnights();await wait(600);
     toast('페이즈 2 · 단죄','순수유물주의자가 에인헤랴르를 지휘한다');clog('페이즈 2 · 단죄 — 에인헤랴르 2명 소환','e');
   }
