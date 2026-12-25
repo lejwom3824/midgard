@@ -130,15 +130,16 @@ function openTutMenu(){const m=$('#modal');m.hidden=false;
     <button class="choice" id="tuCh0"><b>0장 다시 플레이</b><span>배식부터 잠들 때까지</span></button>
     <button class="choice" id="tuSpar"><b>라피에와 대련</b><span>공격 · 막기 · 숨 고르기 · 거리</span></button></div></div>`;
   $('#tuX').onclick=closeModal;$('#tuCh0').onclick=()=>CH0.begin(true);$('#tuSpar').onclick=fbReplay}
-/* 게임 외 — 연계 · 저장 기록 · 패치 내역 (훈련장 · 보관함 없음, 새 기획서) */
+/* 게임 외 — 연계 · 저장 기록 · 플레이 기록 · 패치 내역 (훈련장 · 보관함 없음, 새 기획서) */
 function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">
     <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
     <button class="choice" id="mSlots"><b>저장 기록</b><span>${slotCount()?wlSub():'저장 기록이 없다'}</span></button>
+    <button class="choice" id="mLog"><b>플레이 기록</b><span>덱과 낸 카드를 코드로 복사하거나 붙여 넣어 봄</span></button>
     <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
     <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
     <button class="choice" id="mDev"><b>개발자 모드</b><span>체력 · 돈 · 불씨 · 적 체력</span></button></div></div>`;
-  $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
+  $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mLog').onclick=()=>openPlayLog(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
   $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
 /* 소리 출처 — 받아 쓴 효과음의 제목 · 만든 사람 · 라이선스 (CC BY 는 표기가 조건) */
 function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

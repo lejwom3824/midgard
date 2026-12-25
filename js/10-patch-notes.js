@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 재의 미드가르드 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.18.93.32','12/25','설정 · 위력 주사위',{u:['설정: 화면 · 소리 · 전투 · 안내 네 묶음으로 나눔 — PC는 두 칸','위력 주사위를 끄면 가운데 창 없이 바로 공격하고, 맞은 자리에서 숫자가 돌다가 멈춤 — 위력이 높게 나올수록 크고 밝음','플레이 기록: 설정 → 게임 외로 옮김']}],
   ['V1.18.92.32','12/25','메인 화면',{u:['타이틀 → 메인 화면(집) → 지도','타이틀 메뉴를 메인 화면으로 옮김 — 지도(이어하기 · 세계수 등반) · 보관함 · 훈련장은 물건을 눌러서, 튜토리얼 · 게임 외 · 설정 · 타이틀은 위쪽 단추']}],
   ['V1.18.91.32','12/25','에인헤랴르 버그 수정',{f:['에인헤랴르를 대상으로 잡거나 에인헤랴르가 움직일 때 작아지며 뒤로 밀려나던 것 — 이제 제자리에 섬','명령: 총공세 뒤 피해를 받은 에인헤랴르가 방패를 세우면 처단 준비까지 풀리던 것 — 처단은 다음 공격 명령까지 남음']}],
   ['V1.18.91.31','12/25','인트로',{n:['0장 앞에 인트로: 최종장 미리 보기 — 수르트와의 전투 뒤 0장으로 이어짐'],u:['인트로 전투: 수르트와 배경 그림, 카드가 깨지며 터지는 효과, 망치에 맞아 손상되는 화면, 검 결정타']}],
@@ -93,14 +94,17 @@ function openPatch(back){
 const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BACK='<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',I_GO='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 /* 설정 = 환경 설정만 (소유자 12월 11일: 설정에는 설정과 관련된 항목만). 패치 내역 · 저장 기록 · 개발자 모드는 「게임 외」와 게임 중 메뉴로 옮김 */
 function openSettings(){openEnvSettings()}
-/* 환경 설정 — UI 크기는 세 칸 중 고르기, 나머지는 켬/끔 스위치 */
+/* 환경 설정 — 화면 · 소리 · 전투 · 안내 네 묶음 (PC 두 칸, 휴대폰 한 줄) */
 function openEnvSettings(){
   const m=$('#modal');m.hidden=false;
   const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
-  m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
-    <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
-    <div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>
-    ${sw('sSound','효과음',!!SET.sound)}<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>${sw('sDark','다크 모드',!!SET.dark,'시작 화면에 태양 대신 달이 뜸')}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
+  const grp=(n,...x)=>`<section class="sgrp"><h3>${n}</h3>${x.join('')}</section>`,old=m.querySelector('.senv'),top=old?old.scrollTop:0;
+  m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div><div class="sgrps">
+    ${grp('화면',`<div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>`,sw('sDark','다크 모드',!!SET.dark,'시작 화면에 태양 대신 달이 뜸'))}
+    ${grp('전투',sw('sDfocus','위력 주사위',SET.dfocus!==false,'끄면 맞은 자리에 숫자만 뜸'),sw('sShake','화면 흔들림',!!SET.shake),sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임'))}
+    ${grp('소리',sw('sSound','효과음',!!SET.sound),`<div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>`,`<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>`)}
+    ${grp('안내',sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림'),sw('sTips','전환 팁',!!SET.tips))}</div></div>`;
+  if(top)m.querySelector('.senv').scrollTop=top;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   const forgeOpen=$('#forgeOpen');forgeOpen.disabled=!SET.sound;forgeOpen.onclick=combatSound.panel;

@@ -4,12 +4,24 @@
 const plX=()=>S.orient==='land'?250+(parseFloat(stage.style.getPropertyValue('--ix'))||0):L.port.W/2,plY=()=>S.orient==='land'?L.land.H-300:L.port.H-820;
 function fxAt(who,txt,cls){
   if(who==='player'&&cls==='info'&&typeof txt==='string'){try{if(SFX_BUFF_RE.test(txt))sfx('buff');else if(SFX_BAD_RE.test(txt))sfx('bad')}catch(e){}}
+  if(DF_Q&&DF_Q.who===who&&/^(-?\d+$|막힘 |막음 |빗나감$)/.test(txt)){const q=DF_Q;DF_Q=null;if(performance.now()-q.t<4000)return rollNum(who,String(txt),cls||'',q.q)}
   const o=L[S.orient];let x,y;
   if(who==='enemy'){x=o.ex+(rnd()-.5)*90;y=o.efeet-o.eh*.55+(rnd()-.5)*50}
   else{if(S.orient==='land'){x=plX()-80+(rnd()-.5)*60;y=o.H-270+(rnd()-.5)*20}else{x=o.W/2+(rnd()-.5)*160;y=o.H-810}}
   const el=document.createElement('div');el.className='fnum '+(cls||'');el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';
   $('#fx').appendChild(el);setTimeout(()=>el.remove(),1150);
 }
+/* 맞은 자리에서 숫자가 0.2초 돌다가 멈춤 — 위력이 높게 나올수록 크고 밝고, 화면이 더 흔들림 */
+function rollNum(who,txt,cls,q){
+  const o=L[S.orient],me=who==='player',miss=/miss/.test(cls),blk=/block/.test(cls),n=+txt.replace(/\D/g,'')||0,pre=txt.replace(/\d+$/,''),port=S.orient==='port';
+  const x=(me?(port?o.W/2:plX()-80):o.ex)+(rnd()-.5)*50,y=(me?(port?o.H-810:o.H-270):o.efeet-o.eh*.55)+(rnd()-.5)*30;
+  const el=document.createElement('div');el.className='fnum rnum '+cls.replace(/\bt[23]\b/g,'').trim();el.style.left=x+'px';el.style.top=y+'px';
+  if(!miss)el.style.fontSize=Math.round((blk?34:46+q*48)*(port?1.2:1))+'px';
+  if(!miss&&!blk){el.style.setProperty('--rb',(.82+q*.4).toFixed(2));if(q>=.8)el.classList.add('hi')}
+  $('#fx').appendChild(el);
+  const stop=()=>{el.textContent=txt;el.classList.remove('spin');el.classList.add('set');if(!miss&&!blk&&n&&q>.55)shake(.35+q*.75);setTimeout(()=>el.remove(),1150)};
+  if(miss||!n)return stop();
+  el.classList.add('spin');const f=()=>{el.textContent=pre+Math.max(1,Math.round(n*(.65+rnd()*.7)))};f();const t=setInterval(f,36);setTimeout(()=>{clearInterval(t);stop()},200)}
 function hitEnemyAnim(big){const en=$('#enemy');en.classList.remove('hit');void en.offsetWidth;en.classList.add('hit');if(big)shake()}
 function flashHurt(big,opts){const v=$('#vignette');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),big?140:70);
   const pp=$('#ppanel');if(pp){pp.classList.remove('jolt');void pp.offsetWidth;pp.classList.add('jolt')}

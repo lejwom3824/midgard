@@ -14,6 +14,8 @@ async function volleyEnd(){const b=$('#fvolley');if(S.C)S.C.volley=false;if(!b)r
   box.classList.toggle('lots',box.children.length>4);box.classList.toggle('flood',box.children.length>8);
   await wait(90)}}
 {const _df=diceFocus;diceFocus=async function(o){const C=S.C;if(!o.foe||!C||!C.volley)return _df(o);
+  /* 위력 주사위를 끄면 숫자는 내 쪽에서 — 공격 사이에 0.3초쯤 틈 */
+  if(dfOff()){dfNote(o);await wait(260);return}
   if(REDUCED||SET.dfocus===false)return;
   const col=volleyBox().lastElementChild;if(!col)return;
   const d=document.createElement('b');d.className='roll';col.querySelector('.fv-dice').appendChild(d);sfx('diceTick',.2);

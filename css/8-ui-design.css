@@ -430,3 +430,16 @@
 .cuthear{position:absolute;z-index:30;transform:translate(-50%,-50%);max-width:46%;pointer-events:none;text-align:center;word-break:keep-all;font-size:30px;line-height:1.35;color:#e8e2d4;text-shadow:0 0 14px #000,0 0 4px #000;filter:blur(var(--b));opacity:0;animation:cuthear 5s ease-in-out forwards}
 @keyframes cuthear{0%{opacity:0}22%{opacity:.85}68%{opacity:.8}100%{opacity:0}}
 .prep-i .bms{font-size:14px!important}#stage.port .prep-i .bms{font-size:19px!important}.maphead .gb-tabs+.psub{margin-top:8px}
+
+/* 환경 설정 네 묶음 */
+#modal>.spanel.senv{width:min(1080px,94%)}
+.senv .sgrps{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;align-items:start}
+.senv .sgrp h3{margin:0;padding:0 4px 8px;border-bottom:1px solid #b8925a80;font-family:var(--f-display);font-weight:400;font-size:21px;letter-spacing:.08em;color:#e4c48e}
+.senv .sgrp .sopt:last-child{border-bottom:0}
+.port #modal>.spanel.senv{width:94%}
+.port .senv .sgrps{grid-template-columns:1fr;gap:20px}
+.port .senv .sgrp h3{font-size:26px}
+.senv .sopt>span{word-break:keep-all}
+.low #modal>.spanel.senv{padding:16px 30px}
+.low .senv .sgrps{gap:10px 44px}
+.low .senv .shead{margin-bottom:4px}

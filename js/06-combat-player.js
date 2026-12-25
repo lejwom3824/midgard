@@ -305,7 +305,12 @@ async function apTick(n=1){
 /* 공격 주사위 하나: 굴림 → 명중 판정 → 최종 데미지 공식 → 방어도 */
 /* 주사위 연출 (V26) — 주사위가 굴러간 뒤 위력과 피해를 가운데에 크게 보여 주고 나서 공격이 들어감 · 누르면 빨리 넘김 · 설정에서 끔 */
 let DF_T=0,DF_SKIP=false;
+/* 위력 주사위를 끄면: 창 없이 바로 공격이 나가고, 맞은 자리의 숫자가 돌다가 멈춤 (rollNum, 13-fx.js) — 굴린 값은 DF_Q로 넘김 */
+let DF_Q=null;
+const dfOff=()=>SET.dfocus===false&&!REDUCED;
+function dfNote(o){DF_Q={who:o.foe?'player':'enemy',q:o.b>o.a&&typeof o.r0==='number'?clamp((o.r0-o.a)/(o.b-o.a),0,1):.5,t:performance.now()}}
 async function diceFocus(o){
+  if(dfOff()&&S.screen==='combat'){dfNote(o);return}
   if(REDUCED||SET.dfocus===false||S.screen!=='combat')return;
   const now=performance.now(),fast=now-DF_T<1400;DF_SKIP=false;const w=ms=>DF_SKIP?Promise.resolve():wait(ms);
   let el=$('#dfocus');if(!el){el=document.createElement('div');el.id='dfocus';stage.appendChild(el);el.addEventListener('pointerdown',()=>{DF_SKIP=true})}
