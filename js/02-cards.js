@@ -30,7 +30,7 @@ const CARDS={
   steam:{name:'어딘가의 뜨거움',cost:1,type:'skill',rar:'adv',text:'다음 턴 불씨 +2',flavor:''},
   /* 검·창 — 공격 */
   slash:{name:'어설픈 베기',sword:1,cost:1,type:'atk',rar:'start',d:[A(60,90)],text:'공격 60~90',flavor:''},
-  stab:{name:'찌르기',cost:0,type:'atk',rar:'common',d:[A(30,50)],text:'공격 30~50',flavor:''},
+  stab:{name:'찌르기',cost:0,type:'atk',rar:'common',gainE:1,d:[A(30,50)],text:'공격 30~50\n불씨 +1',flavor:''},
   ms_slash:{name:'베기',sword:1,cost:1,type:'atk',rar:'common',d:[A(100,150)],text:'공격 100~150',flavor:''},
   double:{name:'연속 베기',wpn:['검'],cost:1,type:'atk',rar:'common',d:[A(40,55),A(40,55)],text:'공격 40~55 × 2',flavor:''},
   parry:{name:'흘려 베기',wpn:['검'],cost:1,type:'atk',rar:'common',text:'이번 턴 회피 +10\n회피 성공 시 공격 90~120',flavor:''},
