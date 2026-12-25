@@ -20,6 +20,7 @@
 #tcard h1{margin:0;font:400 96px/1.1 'Song Myung','Nanum Myeongjo',serif;color:#fffdf6;white-space:nowrap;animation:tin .9s .15s both}.port #tcard h1{font-size:112px}
 /* 시작 화면 제목 */
 .tname{position:absolute;left:0;right:0;top:25%;margin:0;text-align:center;font:400 84px/1.1 'Song Myung','Nanum Myeongjo',serif;color:#fffdf6;white-space:nowrap;pointer-events:none;text-shadow:0 2px 3px #0d3c66b0,0 0 34px #0f4a7c99}.port .tname{top:29%;font-size:112px}
+.tname small,#tcard small{display:block;margin-top:.5em;font-size:.38em;line-height:1.2;letter-spacing:.12em;text-align:center;color:inherit}
 /* 휴대폰 가로: 제목 왼쪽, 메뉴 오른쪽 */
 #stage.low .ttl.menu .tname{right:46%;top:40%;font-size:76px}#stage.low .ttl.menu .ttl-menu{left:76%!important}
 /* 0장 끝에 처음 나타날 때: 제목이 먼저, 메뉴는 그다음 */
