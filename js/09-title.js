@@ -17,32 +17,16 @@ function handPortY(){/* 전투 중에는 내 체력 패널 위에 간격 막대�
 function openScreen(html,o={}){const sc=$('#screen');sc.hidden=false;sc.className=o.dim?'dim':'';sc.style.top=o.full?'0':'';sc.innerHTML=html;return sc}
 
 /* 1. 타이틀 */
-/* 시작 메뉴 항목 (V2.39.83.23 시안) — 고르면 양옆 선과 마름모 */
-const mItem=(n,sub)=>`<i></i><em></em><span>${n}${sub?`<small>${sub}</small>`:''}</span><em></em><i></i>`;
+/* 타이틀은 '게임 시작'만. 메뉴는 메인 화면(js/56-lobby.js) — menu:true 로 부르면 메인 화면. first: 0장을 막 끝낸 첫 타이틀 */
 function showTitle(o={}){
+  if(o.menu&&!o.first)return showLobby();
   S.screen='title';S.run=null;S.C=null;hideCombatUI();renderTop();closeModal();
-  $('#redout').className='';
-  const menu=!!o.menu;S.titleMenu=menu;const cs=loadSave();
+  $('#redout').className='';S.titleMenu=false;
   viewFor('title');startTitleScene();
-  const sc=openScreen(`<div class="ttl${menu?' menu':''}${o.first?' first':''}" id="ttl" ${menu?'':'tabindex="0" role="button" aria-label="시작"'}>
-    <h1 class="tname">재의 미드가르드</h1>
-    ${menu?`<div class="ttl-menu" style="${o.animate&&!REDUCED?'animation-delay:.25s':''}">
-      ${slotCount()?`<button class="mbtn" id="mCont">${mItem('이어하기',wlSub())}</button>`:''}
-      ${false&&cs?`<button class="mbtn" id="mContC">이어하기 · 세계수 등반<small>${(CDIFF[cs.diff]||CDIFF.easy).n} · ${cs.act===2?`2장 니다벨리르 · ${cs.floor||0}막`:`${cs.floor} / ${ROWS}막`} · ${cs.mode==='dain'?'다인모드':`Lv ${cs.lvl}`}</small></button>`:''}
-      <button class="mbtn pri" id="mClimb">${mItem('세계수 등반')}</button>
-      <button class="mbtn" id="mTuto">${mItem('튜토리얼')}</button>
-      <button class="mbtn" id="mTrain">${mItem('훈련장')}</button>
-      <button class="mbtn" id="mKeep">${mItem('보관함',`남긴 카드 ${keepCards().length}장`)}</button>
-      <button class="mbtn" id="mOut">${mItem('게임 외','연계 · 저장 기록 · 패치 내역')}</button>
-      <button class="mbtn" id="mSet">${mItem('설정')}</button></div>`:`<div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div>`}</div>`,{full:true});
-  if(!menu){
-    const el=$('#ttl');el.focus({preventScroll:true});
-    const go=()=>{if(S.screen!=='title')return;showTitle({menu:true,animate:true})};
-    el.addEventListener('click',go);
-    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  }else{
-    $('#mClimb').onclick=climbStart;$('#mTuto').onclick=openTutMenu;$('#mOut').onclick=openOutMenu;$('#mTrain').onclick=()=>{endTitleScene();openTrain()};$('#mKeep').onclick=openKeepVault;$('#mSet').onclick=openSettings;
-    if($('#mCont'))$('#mCont').onclick=()=>openSlots('load');
-    if(false)$('#mContC').onclick=()=>{S.run=migrateRun(cs);syncUID();transition(resumeAt)};
-  }
+  openScreen(`<div class="ttl${o.first?' first':''}" id="ttl" tabindex="0" role="button" aria-label="시작">
+    <h1 class="tname">재의 미드가르드</h1><div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div></div>`,{full:true});
+  const el=$('#ttl');el.focus({preventScroll:true});
+  const go=()=>{if(S.screen!=='title')return;showLobby()};
+  el.addEventListener('click',go);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
 }

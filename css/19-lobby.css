@@ -1,0 +1,25 @@
+/* 메인 화면 (js/56-lobby.js) */
+.lobby{position:absolute;inset:0;overflow:hidden;background:#17141b}
+.lb-pic{position:absolute;inset:0}.lb-pic svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.lb-pic .lb-ov{overflow:hidden}
+.lb-obj{cursor:pointer;outline:none}.lb-hit{fill:transparent}
+.lb-tag{fill:#14100ee6;stroke:#8a7a68;stroke-width:2}
+.lb-obj:hover .lb-tag,.lb-obj:focus-visible .lb-tag{stroke:#e4c48e;stroke-width:4}
+.lb-obj[data-k=map] .lb-tag{stroke:#d08a4e;stroke-width:3}
+.lb-obj text{fill:#f0e4d2;font-family:var(--f-serif);font-size:34px;text-anchor:middle;pointer-events:none}
+.lb-obj .lb-sub{font-size:22px;fill:#b8aa9c}
+.lb-name{position:absolute;left:var(--sl);top:14px;padding:10px 26px 12px 18px;background:#14100ee6;border:1px solid #8a5a34;border-radius:6px;font-family:var(--f-serif);color:#f0e4d2}
+.lb-name b{display:block;font-weight:400;font-size:34px}.lb-name span{font-size:max(18px,var(--f11));color:#b8aa9c}
+.lb-top{position:absolute;right:var(--sr);top:14px;display:flex;gap:10px}
+.lb-top button{min-height:var(--tap)}
+.lb-list{display:none}
+#stage.port .lb-pic{inset:auto 0;top:20%;aspect-ratio:16/9}
+#stage.port .lb-ov{display:none}
+#stage.port .lb-pic svg{overflow:hidden}
+#stage.port .lb-top{left:var(--sl);top:auto;bottom:calc(24px + var(--sb));justify-content:center}
+#stage.port .lb-list{display:flex;flex-direction:column;gap:18px;position:absolute;left:60px;right:60px;top:calc(20% + 540px)}
+#stage.port .lb-list .choice{min-height:110px;align-items:center;text-align:center}
+#stage.port .lb-list .choice b{font-size:36px}#stage.port .lb-list .choice span{font-size:26px}
+#stage.port .lb-top button{font-size:28px;padding-left:22px;padding-right:22px}
+#stage.port .lb-name b{font-size:48px}#stage.port .lb-name span{font-size:28px}
+#stage:has(.lobby) #modal{backdrop-filter:none}/* 흐림 처리가 그림을 가장자리에서 거울처럼 겹쳐 보이게 함 */
