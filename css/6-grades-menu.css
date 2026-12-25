@@ -256,3 +256,9 @@
 .trn .trctl b{min-width:20px;text-align:center;color:#7d8690;font-size:14px}.trn .trcell.in .trctl b{color:var(--brass-hi)}
 .trn .trtop .cfilt{margin:0;justify-content:flex-start}.trn .trfoes>.trf:first-child{grid-column:1/-1}
 
+
+/* 내 궁극기(처단 · 익투스, js/59-my-ult.js) — 배경만 어두워지고 적은 그대로, UI는 흐려짐 */
+#myshade{position:absolute;inset:0;z-index:1;background:#050609;opacity:0;pointer-events:none;transition:opacity .25s}
+#myshade.on{opacity:.62}
+#stage.ultmy #cui,#stage.ultmy #topbar,#stage.ultmy #hand,#stage.ultmy #eplate,#stage.ultmy #intent,#stage.ultmy #dockL,#stage.ultmy #dockR{opacity:.28;transition:opacity .22s}
+#stage.ultmy-out #cui,#stage.ultmy-out #topbar,#stage.ultmy-out #hand,#stage.ultmy-out #eplate,#stage.ultmy-out #intent,#stage.ultmy-out #dockL,#stage.ultmy-out #dockR{transition:opacity .3s}

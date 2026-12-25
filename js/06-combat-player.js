@@ -206,7 +206,7 @@ async function playCardRaw(uid,o={}){
       case'e_charge':C.rushEvaT=C.turn;clog('무리한 돌격: 이번 턴 회피 -20');C.pVuln=Math.min(10,(C.pVuln||0)+d.selfVuln);fxAt('player',`취약 ${d.selfVuln}`,'info');clog(`무리한 돌격: 자신에게 취약 ${d.selfVuln}`);break;
       case'e_crush':if(hitAny&&C.E&&alive(C.E))hamFrac(C.E,2,'으스러트리기');break;
       case'u_exec':if(C.E&&C.E.pmk){C.E.pmk.lv=0;C.E.pmk.lock=-9;clog('처형 집행: 표식을 전부 소모')}break;
-      case'u_purge':C.pPurge=0;clog('처단: 적중 수가 0으로 돌아감');break;
+      case'u_purge':C.pPurge=0;C.purgeShow=null;clog('처단: 적중 수가 0으로 돌아감');break;
       default:break;
     }
     if(U){ctx.hit=hitAny;ctx.hadAtk=hadAtk;if(d.fx)await d.fx(c,ctx)}

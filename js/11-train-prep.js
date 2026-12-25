@@ -84,7 +84,7 @@ const TR_FX_OLD=['명령 이행-처단','행동-처형 집행'];
 function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,ids)=>ids.filter(id=>CARDS[id]).map(id=>['c:'+id,`${p} · ${cardName(id)}`]);
   const own=E?[...new Set([...(E.fdeck||[]),...(E.hand||[]),...(E.fdisc||[])])].filter(n=>ACT[n]&&ACT[n].ult&&!TR_FX_OLD.includes(n)):[];
   return[['표식 · 제압',[['chime','표식 종소리 Ⅰ→Ⅴ'],['fin','보스 제압']]],
-    ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')]]],
+    ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')],['p_purgeB',cardName('u_purge')+' · 방어도'],['p_ich',cardName('u_ichthys')+' · 드러남'],['p_ichM',cardName('u_ichthys')+' · 빗나감']]],
     ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...own.map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
     ['검',[['w:sword','기본 공격'],...cd('카드',['ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi']),...cd('합성',['f_ryeo','f_dae','f_shin','f_yeon']),['storm','몰아치는 격류']]],
     ['창',[['w:spear','기본 공격'],...cd('자세',['sp_push','sp_first','sp_focus','sp_swirl']),['spEvade','휘감기 · 회피 성공'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
@@ -110,7 +110,8 @@ async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return 
   S.busy=true;const E=C.E,hold=ms=>wait(REDUCED?Math.min(ms,400):ms);
   try{
     if(k==='chime'){for(let i=1;i<=5;i++){markChime(i);await wait(i<5?520:1600)}}
-    else if(k==='p_exec'||k==='p_purge'){const id=k==='p_exec'?'u_exec':'u_purge';if(id==='u_exec'){E.pmk=pmkOf(E);E.pmk.lv=5}await ultDash(id);await wait(500);await ultBack();if(E.pmk)E.pmk.lv=0}
+    else if(k==='p_purge'||k==='p_purgeB'||k==='p_ich'||k==='p_ichM'){C.purgeShow=null;if(k[2]==='p'){C.pPurge=3;renderPlayer()}await myUltShow(k[2]==='p'?'u_purge':'u_ichthys',{tg:1,blocked:k==='p_purgeB',expo:k==='p_ich',miss:k==='p_ichM'});C.purgeShow=null;C.pPurge=0;renderPlayer()}
+    else if(k==='p_exec'){const id='u_exec';if(id==='u_exec'){E.pmk=pmkOf(E);E.pmk.lv=5}await ultDash(id);await wait(500);await ultBack();if(E.pmk)E.pmk.lv=0}
     else if(k.startsWith('e_')||k.startsWith('u:')){const name=k.startsWith('u:')?k.slice(2):k==='e_purge'?'명령 이행-처단':'행동-처형 집행',n=k.startsWith('e_exec')?+k.slice(-1):0,keep=C.mk.lv;if(k.startsWith('e_')){C.mk.lv=n;renderCombat()}
       E.ulting=true;ultCheck();await foeUltFx(E,name);if(C.ultFx)await C.ultFx.impact();await wait(450);await foeUltEnd(E,name);C.mk.lv=keep;renderCombat()}
     else if(k==='fin'){await bossFinish();$('#enemy').classList.remove('dead','kneel')}

@@ -203,7 +203,7 @@ function renderPlayer(){
   if(C.bashPend)chips.push(stChip('bash',`+${C.bashPend}`,`${PTRAIT.bash.n} · 첫 공격 위력 +${C.bashPend}`));
   if(leechOn())chips.push(stChip('leech','',PTRAIT.leech.n,'bad'));
   if(C.parryN)chips.push(stChip('parry',C.parryN,`흘려 베기 · 반격 ${C.parryN}`));
-  if(r.ults&&r.ults.includes('u_purge')&&C.pPurge)chips.push(stChip('purge',`${Math.min(3,C.pPurge)}/3`,`처단 ${Math.min(3,C.pPurge)}/3`,'brass'));
+  {const pp=C.purgeShow!=null?C.purgeShow:C.pPurge;/* 처단을 드는 동안은 하나씩 꺼지는 수 (js/59-my-ult.js) */if(r.ults&&r.ults.includes('u_purge')&&pp)chips.push(stChip('purge',`${Math.min(3,pp)}/3`,`처단 ${Math.min(3,pp)}/3`,'brass'))}
   if(C.pBleed>0)chips.push(stChip('bleed',`${C.pBleed}`,`출혈 ${C.pBleed} · 카드를 쓸 때마다 고정 피해, 그 뒤 +1`,'steel'));
   if(r.ults&&r.ults.includes('u_spear'))chips.push(stChip('flow',`${C.pFlow||0}/6`,`흐름 ${C.pFlow||0}/6 · 공격 적중 시 +1 (턴당 최대 2회) · 6이 되면 일창필살이 패에 생김`,'steel'));
   if(C.mk&&C.mk.lv)chips.push(kwMark('me',C.mk.lv,`표식${ROMAN[C.mk.lv]} · 받는 피해 +${C.mk.lv*10}%${C.mk.lock>=C.turn?' · 유지':''}`));
