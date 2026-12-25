@@ -198,7 +198,7 @@ async function fusionCut(id){if(!CUT_ART[id])return;combatSound.play('fuse');if(
   bd.animate([{opacity:1,clipPath:full},{opacity:1,clipPath:line}],ez);
   eg[0].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${bh/2-3}px)`}],ez);eg[1].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${-bh/2+3}px)`}],ez);
   await wait(110);for(const e of[bd,...eg])e.animate([{opacity:1},{opacity:0}],{duration:90,fill:'forwards'});dm.animate([{opacity:.65},{opacity:0}],{duration:140,fill:'forwards'});
-  await wait(60);setTimeout(()=>{bd.innerHTML=''},120)}
+  await wait(150);for(const e of[dm,bd,...eg])e.remove()/* 끝나면 층을 지움 — 테두리 흰 줄이 남지 않게 */}
 /* ---------- V2.41.93.29 창 합성 카드 연출 ---------- */
 /* 번쩍임(반전 프레임)은 설정 '번쩍임 연출'을 켰을 때만 — 기본 꺼짐 */
 function spImpact(ms=70){if(REDUCED||!SET.flash)return;stage.animate([{filter:'grayscale(1) contrast(4) invert(1)'},{filter:'grayscale(1) contrast(4) invert(1)',offset:.55},{filter:'grayscale(1) contrast(2.5)',offset:.56},{filter:'none'}],{duration:ms+60})}

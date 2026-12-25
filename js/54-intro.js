@@ -48,7 +48,7 @@ wrap('drawBG',(o,...a)=>I&&I.still?undefined:o(...a));
 /* 카드를 쓰면 — 주사위 창 대신, 카드가 가운데로 튀어나와 갈라지며 그 안에서 효과가 터짐 */
 const TINT={in_throw:'#dfe6f2',in_bolt:'#7fb4ff',f_dae:'#ffd98f',in_spear:'#ffcf6a',in_mount:'#ff8a4a',in_space:'#7dffe6'};
 wrap('playCard',(o,uid,...a)=>{if(I&&S.C&&!S.busy){const c=S.C.hand.find(x=>x.uid===uid),el=c&&stackOf(uid);if(el){const R=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),z=R.height/L[S.orient].H;I.card={id:c.id,x:(r.left+r.width/2-R.left)/z,y:(r.top+r.height/2-R.top)/z}}}return o(uid,...a)});
-wrap('fusionCut',async(o,...a)=>{if(I)await burst();return o(...a)});
+wrap('fusionCut',async(o,...a)=>{if(I){await burst();if(!I)return}return o(...a)});/* 건너뛴 뒤에는 컷인을 띄우지 않음 */
 wrap('diceFocus',(o,...a)=>I?burst():o(...a));
 async function burst(){
   const c=I&&I.card;if(!c)return;I.card=null;if(REDUCED)return;const o=L[S.orient],W=o.W,H=o.H,port=S.orient==='port',col=TINT[c.id]||'#fff',q=c.id==='in_mount'||c.id==='in_space',fs=port?25:21,w=16.8*fs,h=23.6*fs,cx=W/2,cy=port?H*.3:H*.42;
@@ -97,6 +97,7 @@ function add(tag,cls,txt,css){const e=document.createElement(tag);e.className=cl
 function finish(){
   const me=I;if(!me)return;I=null;clearInterval(me.timer);document.removeEventListener('pointerdown',me.touch,true);
   (me.fz||[]).forEach(a=>{try{a.play()}catch(e){}});INTRO_FX.stop();(me.brk||[]).forEach(f=>f());me.els.forEach(e=>e.remove());for(const e of[$('#bg'),$('#enemy'),$('#usvg')])if(e){e.style.scale=e.style.translate=e.style.transformOrigin=e.style.zIndex=''}for(const a of document.getAnimations())if(a.id==='intro')a.cancel();
+  for(const id of['ucdim','ucut','ucutE0','ucutE1'])$('#'+id)?.remove();
   if(S.C)S.C.over=true;SET.auto=me.setAuto;closeModal();
   stage.classList.remove('introing');S.run=null;S.C=null;S.busy=false;try{hideCombatUI()}catch(e){}unmount();renderTop();viewFor('title');S.screen='ch0';
   $('#screen').innerHTML='';me.done();
