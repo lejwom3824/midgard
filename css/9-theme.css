@@ -78,11 +78,7 @@
 /* ---- 장면 연출 (js/32-cutscene.js) ---- */
 #cutlayer{position:absolute;inset:0;z-index:60;background:#070709;opacity:0;transition:opacity .35s;cursor:pointer;overflow:hidden;font-family:'Nanum Myeongjo','Song Myung',serif}
 #cutlayer.on{opacity:1}
-.cut-art{position:absolute;inset:0;transition:filter .8s ease}.cut-art svg{width:100%;height:100%;display:block}.cut-art.dim{filter:brightness(.35)}
 .cut-shade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(#0000,#000c 55%,#000e);pointer-events:none}
-.cut-bar{position:absolute;left:0;right:0;height:11%;background:#030304;transition:transform .5s ease}
-.cut-bar.t{top:0;transform:translateY(-100%)}.cut-bar.b{bottom:0;transform:translateY(100%)}
-#cutlayer.lb.on .cut-bar{transform:none}
 .cut-sub{position:absolute;left:0;right:0;bottom:14%;text-align:center;padding:0 8%;color:var(--t-text)}
 .cut-sub[hidden]{display:none}
 .cut-who{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--t-gold);font-size:calc(20px*var(--uiz,1));letter-spacing:.14em;margin-bottom:8px}
@@ -99,8 +95,6 @@
 .cutsay.on{opacity:1;animation:cutshake .3s ease}.cutsay.me{left:44px;bottom:320px}.cutsay.foe{left:50%;top:150px;translate:-50% 0}
 /* 대련: 체력 바를 가리지 않게 라피에 옆에서 */
 .land .cutsay.spar{left:calc(50% + 150px);top:215px;translate:none}
-.cut-st{position:absolute;inset:0;pointer-events:none}.cut-st .fig{position:absolute;bottom:11%;left:50%;height:74%;aspect-ratio:4/9;translate:-50% 0}.cut-st .fig svg{width:100%;height:100%;display:block}.cut-st .fig.r{left:70%}.cut-st .fig.fg{left:24%;bottom:0;height:96%}.cut-st .fig.sil svg *{fill:#020203}.cut-st .fig.sil{filter:drop-shadow(0 0 1.5px #6b717c)}
-.cut-mono{position:absolute;left:0;right:0;top:44%;text-align:center;padding:0 10%;font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(30px*var(--uiz,1));text-shadow:0 2px 10px #000,0 0 24px #000;opacity:0;transition:opacity .5s;pointer-events:none;word-break:keep-all}.cut-mono.on{opacity:1}
 .cutstrip{position:absolute;left:50%;top:96px;z-index:40;translate:-50% -30px;opacity:0;transition:translate .35s,opacity .35s;max-width:70%;padding:12px 28px;background:#060608d1;border:1px solid #c8a25a59;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(22px*var(--uiz,1));text-align:center;pointer-events:none}.cutstrip.on{translate:-50% 0;opacity:1}
 .cutbig{position:absolute;left:50%;top:110px;z-index:41;translate:-50% 0;font-family:'Nanum Myeongjo','Song Myung',serif;font-weight:700;color:var(--t-text);font-size:calc(46px*var(--uiz,1));text-shadow:0 2px 8px #000,0 0 20px #000;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}.cutbig.on{opacity:1;animation:cutshake .3s ease}
 @media (prefers-reduced-motion:reduce){.cut-line.punch,.cut-line.shake,.cutsay.on,.cutbig.on{animation:none}}

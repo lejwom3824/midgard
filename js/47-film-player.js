@@ -1,4 +1,4 @@
-/* 1장 컷신 재생기 — 그림은 47-film-motion.js · 47-film-knight.js 가 매 순간 SVG로 그린다.
+/* 움직이는 장면(사히테 2페이즈) 재생기 — 그림은 47-film-motion.js 가 매 순간 SVG로 그린다.
    받은 재생기에서 바꾼 것:
    · 시계는 벽시계. 소리는 따라오기만 한다 — 소리 위치를 옮기지 못하는 곳에서도 그림이 처음으로 되돌아가지 않는다
    · load(key, n): 게임의 대사 줄 수 n 만큼만 멈춘다
@@ -6,7 +6,7 @@
 class MidgardPlayer {
  static scenes=MidgardScenes;
  static draw(s,t,width=1600){
-   return s.key==='knight1'?SilverKnight.frame(t,false,width):MidgardBoard.frame(s.key,t,s.duration,[],width);
+   return MidgardBoard.frame(s.key,t,s.duration,[],width);
  }
  constructor(element,options={}){
    this.opt=options;

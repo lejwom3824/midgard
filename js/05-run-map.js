@@ -99,7 +99,7 @@ const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만
 const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
 const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
 /* 5막 라피에: 사건 칸 하나 (대화만, 전투 없음) */
-const rapRow=(r,row)=>row===5&&r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&typeof filmHas==='function'&&filmHas('rapie');
+const rapRow=(r,row)=>row===5&&r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&!r.train&&typeof showRapie==='function';
 /* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
 const PRIEST3_DECK={'막기':3,'내려찍기':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},

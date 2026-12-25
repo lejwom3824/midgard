@@ -46,7 +46,7 @@ function winCombatGo(res){
   setTimeout(()=>{
     hideCombatUI();
     if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,cards:(evb||(!killed.length&&fled.length>0))?[]:rewardCards(info.rw||null,top)};save();
-    {const ck=curseBy?'win':typeof cutAfterWin==='function'?cutAfterWin(r,top):null;if(ck&&typeof cutScene==='function'){save();return cutScene(ck,()=>showReward(gold,lines,loot))}}
+    {const ck=curseBy?'win':typeof cutAfterWin==='function'?cutAfterWin(r,top):null;if(ck&&typeof CH0!=='undefined'){save();return CH0.talk(ck,()=>showReward(gold,lines,loot))}}
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }

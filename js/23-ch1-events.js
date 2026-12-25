@@ -61,7 +61,7 @@ const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
 /* 선택지 왼쪽 아이콘 — 종류 구분 */
 const EV1_ICON={talk:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z" fill="currentColor"/></svg>',go:'<svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="currentColor"/></svg>',fight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 4l11 11M13 18l5-5M18 20l-2.5-2.5M19 4L8 15M11 18l-5-5M6 20l2.5-2.5"/></svg>'};
 /* 사건 화면 (12월 19일, 소유자: 원래 형식 그대로 · 읽는 방식과 선택지만 바꿈)
-   글 판(왼쪽) + 장면 칸(오른쪽). 스토리 컷신(32-cutscene.js)과는 따로 — 사건은 그림 작업 없이 scene 값(ash · ember · white)만으로 나옴
+   글 판(왼쪽) + 장면 칸(오른쪽). 스토리 대화 장면(52-ch0.js)과는 따로 — 사건은 그림 작업 없이 scene 값(ash · ember · white)만으로 나옴
    읽는 방식: 그 칸의 글이 차례로 저절로 나옴 (한 줄씩 누르지 않음). 누르거나 Enter · Space 면 한 번에 다 나옴. 지난 칸의 글은 치우고, 방금 고른 선택지만 맨 위에 남김
    줄 모양: [종류, 문장, 화자] — s 대사(화자가 바뀔 때만 이름) · p 서술 · i 속마음(기울임) · y 시스템 문구(금색)
    선택지: 장면 칸 위에 알약 모양으로 쌓임 (젠레스 존 제로식) — 아이콘 · 문장 · 꼬리표(판정 · 전투 · 비용). 숫자 키(위에서부터 1, 2, 3…)로도 고름. 글이 선택지에 밀리지 않음
