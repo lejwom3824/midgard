@@ -1,6 +1,8 @@
 
 "use strict";
 /* ================= utilities ================= */
+/* 저장 기록 초기화 (V1.18.102.34, 12/25): 이 버전을 처음 여는 브라우저에서 한 번, 이 게임이 남긴 기록을 전부 지움 — 세계선 · 남긴 카드 · 플레이 기록 · 튜토리얼과 0장 기록 · 설정 */
+try{const W='midgard-wipe';if(localStorage.getItem(W)!=='1225'){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('midgard-n1-')||k==='midgard_foeSeen'))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));localStorage.setItem(W,'1225')}}catch(e){}
 const $=(s,r=document)=>r.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=Math.random;
