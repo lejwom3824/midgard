@@ -61,15 +61,19 @@ function showReward(gold,lines,loot){
   S.screen='reward';renderTop();viewFor('map');
   const loots=(Array.isArray(loot)?loot:[loot]).filter(k=>typeof k==='string'&&GEAR[k]);/* V15 저장(카드 보상)은 무시 */
   const lt=loots.length>0,at=S.run.at||{};
+  /* 고른 카드: 보관함으로 간 뒤 그 자리에서 덱에 넣을 수 있음 */
+  const inSt=(S.run.store||[]).find(c=>c.uid===at.got),got=at.picked&&at.got!=null?inSt||S.run.deck.find(c=>c.uid===at.got):null;
+  const gotHTML=got?`<div class="psub">${inSt?'카드 보관함으로':'덱에 넣음'}</div><div class="cardrow shoprow"><div class="cardpick">${staticCard(got.id,false)}${!inSt?'':wpnOk(got.id)?'<button class="plate-btn" id="rwDeck">덱에 넣기</button>':'<span class="hint">지금 무기로 쓸 수 없음</span>'}</div></div>`:'';
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel" style="align-items:center">
     <div class="ptitle">승리</div>
     <div class="lines" style="min-width:min(520px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()}</b></div>`:at.fledAll?'<div class="nogold"><span>실링</span><b></b></div>':''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
     ${at.cards&&at.cards.length&&!at.picked?`<div class="psub">카드 보상 — 하나를 골라 카드 보관함으로</div><div class="cardrow shoprow">${at.cards.map((id,i)=>`<div class="cardpick${wpnOk(id)?'':' off'}">${staticCard(id,false)}${wpnOk(id)?'':'<span class="hint">지금 무기로 쓸 수 없음</span>'}<button class="plate-btn" data-rw="${i}">고른다</button></div>`).join('')}</div>`:''}
-    
+    ${gotHTML}
     <div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="goR">${lt?'가져간다':at.then==='fall'?'세계수 아래로':at.then==='rush'?'다음 상대':'계속'}</button>${at.chase?`<button class="plate-btn" id="goChase">따라잡기 — 도망친 ${at.chase.map(f=>f.name).join(', ')}</button>`:''}</div>
     ${at.chase?'<div class="psub">따라잡아도 다시 도망칠 수 있습니다</div>':''}</div>`;
-  sc.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const id=at.cards[+b.dataset.rw];S.run.store=S.run.store||[];S.run.store.push({uid:UID++,id});at.picked=true;toast('카드',`「${CARDS[id].name}」 — 카드 보관함으로`);save();showReward(gold,lines,loot)});bindStatic(sc);
+  sc.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const id=at.cards[+b.dataset.rw];S.run.store=S.run.store||[];at.got=UID++;S.run.store.push({uid:at.got,id});at.picked=true;toast('카드',`「${CARDS[id].name}」 — 카드 보관함으로`);save();showReward(gold,lines,loot)});bindStatic(sc);
+  if($('#rwDeck'))$('#rwDeck').onclick=()=>{const r=S.run,i=r.store.indexOf(inSt);if(i<0)return;r.store.splice(i,1);r.deck.push(inSt);toast('덱',`「${CARDS[inSt.id].name}」 — 덱으로`);save();showReward(gold,lines,loot)};
   const chain=(ks,fin)=>ks.length?gainGear(ks[0],()=>chain(ks.slice(1),fin)):fin();
   $('#goR').onclick=()=>chain(loots,afterReward);
   if($('#goChase'))$('#goChase').onclick=()=>chain(loots,startChase);
