@@ -24,7 +24,7 @@ function showTitle(o={}){
   $('#redout').className='';S.titleMenu=false;
   viewFor('title');startTitleScene();
   openScreen(`<div class="ttl${o.first?' first':''}" id="ttl" tabindex="0" role="button" aria-label="시작">
-    <h1 class="tname">박제된 마침표<small>Embalmed End.</small></h1><div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div></div>`,{full:true});
+    <h1 class="tname">Embalmed End.<small>박제된 마침표</small></h1><div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div></div>`,{full:true});
   const el=$('#ttl');el.focus({preventScroll:true});
   const go=()=>{if(S.screen!=='title')return;showLobby()};
   el.addEventListener('click',go);
