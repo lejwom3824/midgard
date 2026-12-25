@@ -11,6 +11,5 @@ const MidgardScenes=[
   {"key":"phase","duration":9,"act":"15","title":"단죄","poster":3,"lines":[]},
   {"key":"fall","duration":12,"act":"15","title":"추락","poster":3.48,"lines":[]},
   {"key":"blade","duration":14,"act":"05","title":"칼을 겨눈다","poster":5,"lines":[[1.68,4.38],[4.47,7.01],[7.1,9.99],[10.08,13.39]]},
-  {"key":"knight2","duration":11,"act":"외전","title":"또 다른 기사","poster":6,"lines":[[1.47,5.84],[5.93,9.34]]},
-  {"key":"wake","duration":12.6,"act":"00","title":"깨어남","poster":1,"lines":[]}
+  {"key":"knight2","duration":11,"act":"외전","title":"또 다른 기사","poster":6,"lines":[[1.47,5.84],[5.93,9.34]]}
 ];

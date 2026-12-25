@@ -26,9 +26,7 @@ const SC_FILM={
     {who:'라피에',text:'"그래 더 이상 할 말은 없겠지"'},
     {who:'라피에',text:'"가. 네가 뭘 원하는지는 모르겠어."'},
     {who:'라피에',text:'"앞으로 단원들이 너를 노릴 거야 조심해"'}]},
-  phase:{lines:[]},
-  /* 1장 시작: 떨어지며 깨어남 → 붉은 천을 찢음. marks = 누르면 건너뛸 자리, cues = 소리 */
-  wake:{lines:[],marks:[3,6,7.4],cues:[[6.12,'n_puff.wav']]}
+  phase:{lines:[]}
 };
 const FILM_SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const filmLines=key=>SC_FILM[key]?SC_FILM[key].lines:SC_CUT[key]?SC_CUT[key].steps.filter(s=>s.text||s.mono).map(s=>s.mono?{mono:s.mono}:{who:s.who,text:s.text,punch:s.punch}):null;

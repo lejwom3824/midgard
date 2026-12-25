@@ -1,7 +1,7 @@
 "use strict";
 /* ================= 0장 — 게임을 처음 켰을 때 한 번, 시작 화면보다 먼저 =================
    제목 → 배식시간이다! → 배식 → 웃는 단원들 (지도 없이 이어짐) → 천막 지도: 종소리와 밥 · 라피에와 대련(게임 전투) → 집 → 잠듦 → 시작 화면이 처음 나타남
-   그 뒤로는 시작 화면 메뉴 튜토리얼에서 다시 플레이. 1장 시작(떨어짐 · 깨어남 · 오프닝 대화)도 여기
+   그 뒤로는 시작 화면 메뉴 튜토리얼에서 다시 플레이. 1장 시작(떨어짐 → 깨어남 → 오프닝 대화)도 여기 — 깨어남도 0장과 같은 대화 화면
    인물과 배경은 js/47-film-motion.js 의 CAST · BG */
 const CH0=(()=>{
 const KEY='midgard-n1-ch0-v1',HERO='주인공',RA='라피에';let MEM=null,R={at:-1,again:false};
@@ -14,7 +14,9 @@ let AC=null;const vol=()=>{const v=Math.max(0,Math.min(100,SET.vol==null?100:SET
 function snd(k,v){v*=vol();if(!v)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();const t=AC.currentTime,o=AC.createGain();o.gain.value=v*.22;o.connect(AC.destination);
   for(const[f,g,d]of[[392,1,3.6],[784,.5,2.4],[1050,.4,1.8],[1568,.25,1.1],[2350,.12,.6]]){const s=AC.createOscillator(),e=AC.createGain();s.frequency.value=f;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(e);e.connect(o);s.start(t);s.stop(t+d)}}catch(e){}}
 
-/* 줄: [말하는 자리, 이름, 글, {bg,snd,shake,pre,sp}] · pre = 글이 나오기 전 침묵(ms), sp = 한 글자 속도(ms) · 자리 = cast 의 번호, 이름이 비면 이름표 없음 · cry = 화면 가운데 외침 */
+/* 장면 소리: 천 찢기는 예전 깨어남 컷과 같은 소리, 나머지는 컷씬 소리 (js/13-fx.js 의 cut:) */
+function cue(k){if(!vol())return;try{if(k==='rip'){const a=new Audio('sfx/n_puff.wav');a.volume=Math.min(1,vol()*.7);a.play().catch(()=>{})}else cutBeep(k)}catch(e){}}
+/* 줄: [말하는 자리, 이름, 글, {bg,snd,cue,shake,pre,sp}] · pre = 글이 나오기 전 침묵(ms), sp = 한 글자 속도(ms) · cue = [[ms, 소리]] 줄이 뜬 뒤 그 시각에 · 자리 = cast 의 번호, 이름이 비면 이름표 없음 · cry = 화면 가운데 외침 */
 const LAUGH=[[9,'','다들 배식을 받고는 편한 자리에서 밥을 먹는다',{nar:1,sp:38}],[-1,'','이번에도 미트스튜네..',{nar:1,bg:'pot',pre:500,sp:46}],[-1,'','내 옆에 앉은 3명의 대화가 유독 잘 들린다',{nar:1,pre:1000,sp:38}],[0,'','아무리 생각해도 그 바보들은 무슨 근거로 거기에 레바테인이 있다고 생각한 거야?',{sp:17}],[1,'','아무리 아무리 선배들한테 들어도 내 뇌로는 이해할 수가 없네',{sp:17}],[2,'','그러게나 말이다 그 정도로 터졌으면 도시 하나가 날아갈 정도인데 마을 하나에서 그친 것도 대박이고',{sp:17}],[0,'','뭐, 마을 하나로 끝난 게 다행이지',{sp:17}],[1,'','그 마을 이름이 시즈 마을이었던가?',{pre:700,sp:44}],[-1,'','',{hold:2800}]];
 const DUO=[[HERO,460],[RA,1140]],SC={
   feed:{bg:'feed',cast:[['배식',800,760,.98]],lines:[[-1,'','배식시간이다!',{bg:'dark',cry:1,sp:1}],[0,'','점심이다!',{sp:60}],[0,'','오늘은 배식이 굉장히 많으니 마음대로 퍼가도 된다'],[0,'','특히 노제스! 매일 몰래 두 접시씩 가져가지 말고 오늘은 그냥 세 접시 가져가',{add:['노제스',1290,930,1]}]]},
@@ -23,6 +25,8 @@ const DUO=[[HERO,460],[RA,1140]],SC={
   /* 대련 뒤 — 대련 자체는 게임 전투 (js/20-first-battle.js), 마지막 대사 '오늘은 여기까지 할까?'도 전투에서 */
   bye:{bg:'spar',cast:DUO,lines:[[0,HERO,'그럼 일단 저는 먼저 들어갈게요'],[1,RA,'그래 내일도 똑같을 거지?',{pre:600,sp:40}],{choice:['네 아마도 그럴 거 같아요','글쎄요. 다를 수도 있겠죠']},[1,RA,'그럼 내일 보자',{pre:[500,2000],sp:48}]]},
   home:{bg:'out',cast:[[HERO,980,840,.5]],lines:[[-1,'','',{hold:2200}],[-1,'','',{bg:'shut',live:1,hold:2000}],[-1,'','붉은색이 눈앞에서 사라지자\n그제서야 긴장이 사라진다',{bg:'shut',nar:1,sp:48}],[-1,'','',{bg:'bed',hold:2200}],[-1,'','',{bg:'sleep',hold:2400}]]},
+  /* 1장 시작: 떨어진 뒤 눈을 뜸 → 붉은 천을 찢어 칼이 드러남 → 문 두드리는 소리. 글 없음 */
+  wake:{bg:'woke',cast:[],lines:[[-1,'','',{bg:'woke',live:1,hold:2400}],[-1,'','',{bg:'rip',live:1,hold:5900,cue:[[2300,'rip'],[4800,'knock']]}]]},
   /* 1장 오프닝 — 대사는 js/32-cutscene.js SC_CUT.open 하나만 고치면 됨 */
   open:{bg:'door',cast:[['성직자',800]],get lines(){const L=SC_CUT.open.steps.filter(x=>x.text),n=L.length;return L.map((x,i)=>[0,x.who,x.text.replace(/^"|"$/g,''),i===n-1?{pre:2300,sp:18,shake:1}:i===n-2?{pre:1500,sp:55}:i===n-3?{bg:'blade',pre:500,sp:75}:i===3?{pre:900}:i===4?{pre:700}:{}])}}
 };
@@ -30,13 +34,13 @@ const DUO=[[HERO,460],[RA,1140]],SC={
 /* ---- 대화 화면 ---- */
 function talkScene(key,done){const D=SC[key],L=document.createElement('div');$('#vn')?.remove();L.id='vn';
   L.innerHTML='<div class="vpic"></div><div class="vbar"></div><div class="vbx" hidden><b class="vwho"></b><p class="vtx"></p><i class="vnx"></i></div><div class="vtool"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="auto">자동</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';stage.appendChild(L);
-  const pic=L.firstChild,bx=L.querySelector('.vbx'),who=L.querySelector('.vwho'),tx=L.querySelector('.vtx'),cast=D.cast.slice(),LN=D.lines,hist=[];let i=-1,tm=0,at=0,live=0,full='',auto=false,busy=false,over=false,last='',wait=0,wt=0,pk=0;
-  const clear=()=>{clearInterval(tm);clearTimeout(at);clearInterval(live);tm=at=live=0},end=()=>{if(over)return;over=true;clear();L.classList.add('off');setTimeout(()=>{L.remove();done()},330)};
+  const pic=L.firstChild,bx=L.querySelector('.vbx'),who=L.querySelector('.vwho'),tx=L.querySelector('.vtx'),cast=D.cast.slice(),LN=D.lines,hist=[];let i=-1,tm=0,at=0,live=0,full='',auto=false,busy=false,over=false,last='',wait=0,wt=0,pk=0,cq=[];
+  const clear=()=>{clearInterval(tm);clearTimeout(at);clearInterval(live);cq.forEach(clearTimeout);cq=[];tm=at=live=0},end=()=>{if(over)return;over=true;clear();L.classList.add('off');setTimeout(()=>{L.remove();done()},330)};
   const put=n=>{const a=document.createElement('span'),b=document.createElement('span');a.textContent=full.slice(0,n);b.textContent=full.slice(n);b.style.visibility='hidden';tx.replaceChildren(a,b)};
-  const draw=(bg,on)=>{const t0=performance.now(),p=(t=1.3)=>{pic.innerHTML=MidgardBoard.still(bg,t,bg===D.bg?cast.map((c,k)=>({name:c[0],x:c[1],y:c[2],k:c[3],lit:on<0||k===on,hop:k===on&&last!==bg+on})):[])};if(last.split('|')[0]!==bg){pic.classList.remove('in');void pic.offsetWidth;pic.classList.add('in')}p();last=bg+'|'+on;return()=>{live=setInterval(()=>p((performance.now()-t0)/1000),50)}};
+  const draw=(bg,on,t1)=>{const t0=performance.now(),p=(t=1.3)=>{pic.innerHTML=MidgardBoard.still(bg,t,bg===D.bg?cast.map((c,k)=>({name:c[0],x:c[1],y:c[2],k:c[3],lit:on<0||k===on,hop:k===on&&last!==bg+on})):[])};if(last.split('|')[0]!==bg){pic.classList.remove('in');void pic.offsetWidth;pic.classList.add('in')}p(t1);last=bg+'|'+on;return()=>{live=setInterval(()=>p((performance.now()-t0)/1000),50)}};
   const next=()=>{if(over||busy)return;if(wait){if(performance.now()-wt<450)return;const w=wait;wait=0;clearTimeout(at);at=0;return w()}if(tm){clearInterval(tm);tm=0;put(full.length);bx.classList.add('ok');if(auto)at=setTimeout(next,1500);return}clear();if(++i>=LN.length)return end();const l=LN[i];
     if(l.choice){busy=true;pop(l.choice.map((c,k)=>`<button class="plate-btn vch" data-c="${k}">${c}</button>`).join(''),k=>{pk=k;hist.push(['','▸ '+l.choice[k]])},'ch');return}
-    const[on,nm,t,x={}]=l;const show=()=>{wait=0;if(x.add)cast.push(x.add);const go=draw(x.bg||D.bg,on);if(x.live)go();if(x.snd)snd(x.snd,.8);if(x.shake){L.classList.remove('sh');void L.offsetWidth;L.classList.add('sh')}
+    const[on,nm,t,x={}]=l;const show=()=>{wait=0;if(x.add)cast.push(x.add);const go=draw(x.bg||D.bg,on,x.live?0:void 0);if(x.live)go();if(x.snd)snd(x.snd,.8);if(x.cue)cq=x.cue.map(([ms,k])=>setTimeout(()=>cue(k),ms));if(x.shake){L.classList.remove('sh');void L.offsetWidth;L.classList.add('sh')}
     if(!t){bx.hidden=true;at=setTimeout(next,x.hold);return}
     bx.hidden=false;bx.classList.toggle('nar',!!x.nar);L.classList.toggle('cry',!!x.cry);bx.classList.remove('ok');who.textContent=nm;who.hidden=!nm;hist.push([nm,t]);full=t;put(0);let n=0;const sp=x.sp||28,step=()=>{put(++n);if(n>=full.length){tm=0;bx.classList.add('ok');if(auto)at=setTimeout(next,1500);return}
       /* 문장 안의 숨: 말줄임은 한 점씩, 쉼표 · 마침표 뒤는 잠깐 멈춤 */
@@ -71,8 +75,8 @@ function fall(then){let done=false;S.screen='ch0';screen('');const cv=document.c
   const go=()=>{if(done)return;done=true;black(()=>{cv.remove();then()},320)};cv.onclick=go;
   const g=cv.getContext('2d'),s0=performance.now(),F=CH0_FALL,fr=()=>{if(!cv.isConnected)return;const q=Math.min(devicePixelRatio||1,1.25),W=Math.round(innerWidth*q),H=Math.round(innerHeight*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
     const t=(performance.now()-s0)/1000;F.fall(g,W,H,REDUCED?1.2:Math.min(t,F.LEN));if(!done&&t>F.LEN-.32)go();if(!REDUCED)requestAnimationFrame(fr)};fr();if(REDUCED)setTimeout(go,2600)}
-/* 1장 오프닝: 깨어남(컷씬) → 성직자(대화) */
-let PRE=null;const opening=done=>{PRE=new Image();PRE.src=ENEMY_IMG.priest;cutScene('wake',()=>talkScene('open',done))};
+/* 1장 오프닝: 깨어남 → 성직자, 둘 다 대화 화면 */
+let PRE=null;const opening=done=>{PRE=new Image();PRE.src=ENEMY_IMG.priest;try{const a=sfxCtx();if(a)sfxLoad(a)}catch(e){}talkScene('wake',()=>talkScene('open',done))};
 
 /* ---- 천막 지도: 위에서 내려다본 팔각형 ---- */
 const IC={feed:'<path d="M5 22h38c0 11-7 17-13 18H18C12 39 5 33 5 22z"/><path class="st" d="M17 15q-4-4 0-9M25 15q-4-4 0-9M33 15q-4-4 0-9" style="stroke-width:3"/>',laugh:'<path d="M6 8h36v24H25L14 42V32H6z"/><path d="M14 19h4M22 19h4M30 19h4" stroke="#15120e" stroke-width="4"/>',meal:'<path d="M24 4c3 0 4 2 4 4 7 2 9 8 9 15l4 11H7l4-11c0-7 2-13 9-15 0-2 1-4 4-4z"/><path d="M19 37h10a5 5 0 0 1-10 0z"/>',spar:'<path d="M37 7h5v5L20.5 33.5l-5-5z"/><path class="st" d="M11 25.5l11.5 11.5M15.5 34.5L9 41"/><circle cx="7.5" cy="42.5" r="3"/>',talk:'<circle cx="16" cy="14" r="7"/><path d="M4 40c0-12 5-17 12-17s12 5 12 17z"/><circle cx="34" cy="17" r="6"/><path d="M30 40c0-7-1-11-3-14 2-2 4-2 7-2 6 0 10 5 10 16z"/>'};

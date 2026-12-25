@@ -558,16 +558,15 @@ function room(t,lie=0,sw=1,hands=0){
  if(lie)b+=tint(place(440,592,place(0,-52,nordHead()),1.25,-74),v=>v.map(c=>c*1.22+10))+P('#33323b','M500 560Q560 520 700 548Q960 520 1260 580L1330 740L470 760Z')+P('#4d4a54','M512 572Q600 536 700 560Q960 534 1240 590Q900 580 540 630Z');
  if(sw)b+=place(850,(lie?694:656)-250*hands,bundle(0)+(hands>.01?'':''),.74,-3);
  return b}
+/* 침대 위 붉은 천을 두 손이 찢어 칼이 드러남. t = 4.5(천만 놓임) → 9.4(조각이 가라앉음) */
 function wake(t){
- if(t<3)return sky(2.35+t)+fill(ink,ramp(t,2.86,3));
- const grip=ramp(t,4.8,5.6),rip=ramp(t,6.1,6.75),sk=shake(t,3.1,6.15,6.4),off=ramp(t,7.2,8.2);
+ const grip=ramp(t,4.8,5.6),rip=ramp(t,6.1,6.75),sk=shake(t,6.15,6.4),off=ramp(t,7.2,8.2);
  let b=bedtop(t);
  if(rip>0)b+=place(800,470,place(120,-6,dagger(t),1.5,-97));
  b+=place(800,470,bundle(rip),1.1,-6,1-.9*0);
  if(t>4.7)b+=place(560-430*rip-off*400,560+130*rip+520*(1-grip)+off*300,fist(),1.9,24)+place(1040+430*rip+off*400,540+130*rip+520*(1-grip)+off*300,fist(),1.9,-24);
  if(rip>0)for(let i=0;i<9;i++){const u=ramp(t,6.15+i*.03,8.2+i*.12);b+=place(800+cos(i*2.3)*(80+u*620),450+sin(i*1.9)*120-170*sin(u*PI)+u*430,P(i%2?red:'#5a1720','M-34 -8L20 -16L38 4L-8 14Z'),.8+i%3*.4,i*50+u*400,1-.85*ramp(t,8,9.4))}
- b=view(b,800+12*sk,450+16*sk,1.02+.16*ramp(t,7,12),1.5*sk);
- return b+fill(ink,.8*(1-ramp(t,3,4)))}
+ return view(b,800+12*sk,450+16*sk,1.02+.16*ramp(t,7,12),1.5*sk)}
 
 /* 대화 화면 배경: [뒤, 앞(인물 앞에 놓이는 것)] */
 const counter=()=>P('#0f0c10','M-60 742H1660V980H-60Z')+P('#3f302a','M-60 742H1660V756H-60Z');
@@ -596,6 +595,8 @@ const BG={
   for(let i=0;i<8;i++){const a=x+(1184-x)*i/8;d+=box('#2c2329',a,88,(1184-x)/8-4*k,900)}
   return[b+d+(k<1?'':circle(brass,1130,520,13)+box('#7a2f22',416,88,3,900)),w+(k<1?'':fill(ink,.25))]},
  bed:t=>[room(t,0,1,0),''],sleep:t=>[room(t,1,1)+fill(ink,.4),''],
+ /* 1장 시작: 잠든 방이 밝아지며 눈을 뜸 → 천을 찢음 (1초 동안은 천만 놓여 있음) */
+ woke:t=>[room(t,1,1)+fill(ink,.75*(1-ramp(t,.3,1.6))),''],rip:t=>[wake(t<1?4.5:Math.min(9.4,4.5+(t-1)*1.25)),''],
  /* 메인 화면(js/56-lobby.js) — 같은 집. 가운데 창, 왼쪽 침대, 탁자(지도) · 궤짝(보관함) · 말뚝(훈련장) */
  lobby:t=>{let b=box('#17141b',-900,-500,3400,1900);for(let i=-7;i<25;i++)b+=box('#211c23',i*140-60,-500,132,1140)+box('#2d252b',i*140-60,-500,3,1140);
   b+=place(-380,0,box('#0c0a0e',1010,120,330,330)+box('url(#dusk)',1026,136,298,298)+P('#1c1216','M1108 434L1122 300H1238L1252 434Z')+P('#241519','M1146 136H1214V300H1146Z')+P('#f08a45','M1146 136H1214L1210 196L1196 172L1184 214L1170 176L1154 202Z')+box('#0c0a0e',1168,136,12,298)+box('#0c0a0e',1026,276,298,12)+P('#d8743c','M1026 434H1324L1260 900H740Z',.09));
@@ -612,14 +613,14 @@ const BG={
 function still(key,t,men=[],W=1600){const[a,b]=BG[key](t);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'+defs+more+defs0+defs1+a+men.map(m=>'<g class="'+(m.hop?'hop':'')+'">'+man(m.x,m.y||900,m.k||1.06,m.name,m.lit)+'</g>').join('')+b+box('url(#falloff)',0,0,1600,900,.6)+'</svg>'}
 
 function frame(key,t,N,cues,W=1600){
- const fn={open:opening,win:t=>door(t,true),cultist:cult,knight2:other,rapie:t=>friend(t,key),explain:t=>friend(t,key),blade:t=>friend(t,key),flash,council:table,phase,sortie,fall,wake}[key];
+ const fn={open:opening,win:t=>door(t,true),cultist:cult,knight2:other,rapie:t=>friend(t,key),explain:t=>friend(t,key),blade:t=>friend(t,key),flash,council:table,phase,sortie,fall}[key];
  let b=fn(t);
  b+=flakes(t,0,49)+box('url(#falloff)',0,0,1600,900,key==='open'&&t<5.45?.26:.77);
  b+=box(ink,0,0,1600,87)+box(ink,0,813,1600,87);
  const hitAt=key==='open'?[33.28,35.56]:key==='council'?[26.3,28.41]:null;
  if(hitAt)b+=box(ink,0,0,1600,810,.38*(ramp(t,hitAt[0],hitAt[0]+.16)-ramp(t,hitAt[1]-.18,hitAt[1])));
  b+=fill(ink,1-ramp(t,0,.56)+ramp(t,N-.65,N-.13));
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="'+W+'" height="'+W*9/16+'">'+defs+more+(key==='wake'?defs0+defs1:'')+b+'</svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="'+W+'" height="'+W*9/16+'">'+defs+more+b+'</svg>'
 }
 return {frame,still,set calm(v){calm=!!v},get calm(){return calm}}
 })();
