@@ -38,7 +38,7 @@ const KW_SVG={
  crack:'<path d="M4 4h16v16H4z"/><path d="M12.5 4 10.5 9l4 3-3.2 4 1.7 4M14.5 12l5.5-1.4M10.5 9 4 8"/>',
  expose:'<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="f" cx="12" cy="12" r="1.6"/>',
 };
-const KW_NAME={block:'방어도',str:'힘',weak:'약화',frail:'허약',vuln:'취약',exhaust:'소멸',persist:'지속',seal:'봉인',brand:'낙인',play:'유희',weight:'가중치',trueDmg:'트루 데미지',pierce:'방어도 무시',bound:'귀속',discard:'버림',unique:'유일',member:'단원',lock:'잠금',shock:'전격',numb:'마비',burn:'소각',steam:'증기',convert:'증기 변환',heat:'열기',art:'예술적 감각',workPrep:'작품 준비',work:'작품-완성',cool:'냉매',freeze:'냉동',fracture:'골절',crack:'깨짐',mark:'표식',expose:'드러남'};
+const KW_NAME={block:'방어도',str:'힘',weak:'약화',frail:'허약',vuln:'취약',exhaust:'소멸',persist:'지속',seal:'봉인',brand:'낙인',play:'유희',weight:'가중치',trueDmg:'트루 피해',pierce:'방어도 무시',bound:'귀속',discard:'버림',unique:'유일',member:'단원',lock:'잠금',shock:'전격',numb:'마비',burn:'소각',steam:'증기',convert:'증기 변환',heat:'열기',art:'예술적 감각',workPrep:'작품 준비',work:'작품-완성',cool:'냉매',freeze:'냉동',fracture:'골절',crack:'깨짐',mark:'표식',expose:'드러남'};
 const KW_COL={block:'#9fb8d2',str:'#f0a35e',weak:'#a993d8',frail:'#a993d8',vuln:'#e2736b',exhaust:'#b3aca0',persist:'#e6c36a',seal:'#a993d8',brand:'#e2605a',play:'#e6c36a',weight:'#e8dcc4',trueDmg:'#f4f1ea',pierce:'#9fb8d2',bound:'#d9d4c8',discard:'#b3aca0',unique:'#e6c36a',member:'#d9d4c8',lock:'#d9d4c8',shock:'#a9cdff',numb:'#a9cdff',burn:'#ff9a4d',steam:'#c9d3da',convert:'#ff9a4d',heat:'#ff7a45',art:'#e6c36a',workPrep:'#e6c36a',work:'#e6c36a',cool:'#8fe3ff',freeze:'#8fe3ff',fracture:'#e8dcc4',crack:'#b9d9ea',mark:'#d9d4c8',expose:'#e2736b'};
 const KW_ORDER=["block", "str", "weak", "frail", "vuln", "exhaust", "persist", "seal", "brand", "play", "weight", "trueDmg", "pierce", "bound", "discard", "unique", "member", "lock", "shock", "numb", "burn", "steam", "convert", "heat", "art", "workPrep", "work", "cool", "freeze", "fracture", "crack", "mark", "expose"];
 /* 새 키워드 아이콘 (V3, 보관함 UI 구상 11) — 빙결은 기존 눈꽃(freeze), 냉동(상태)은 새 그림.
@@ -122,6 +122,6 @@ const ST_SVG={
  blockDebt:'<path d="M12 2.5l8 3V11c0 5-3.4 8.6-8 10.5C7.4 19.6 4 16 4 11V5.5z"/><path d="M12 8v7M9 12l3 3 3-3"/>'};
 const ST_COL={good:'#8fd0c0',bad:'#e2736b',brass:'#e6c36a',steel:'#b7c4cf'};
 function stChip(k,num,full,tone='good',dim=false){return`<span class="chip kw${dim?' dim':''}" data-full="${kwEsc(full)}" title="${kwEsc(full)}">${kwSvg(k,ST_SVG[k]||'',ST_COL[tone]||tone)}${num!=null&&num!==''?`<b>${num}</b>`:''}</span>`}
-STATUS_INFO.push([/^단련/,'공격 카드 데미지 +25 · 이번 전투 동안 유지 · 여러 번 쓰면 겹침'],[/^이단 표식/,'노른교가 이단으로 보는 표식'],[/^회피 \+/,'이번 턴 회피 증가'],[/^반동/,'공격받으면 그만큼 반사'],[/^버팀/,'방어도가 다음 턴에도 전부 유지'],
+STATUS_INFO.push([/^단련/,'공격 카드 위력 +25 · 이번 전투 동안 유지 · 여러 번 쓰면 겹침'],[/^이단 표식/,'노른교가 이단으로 보는 표식'],[/^회피 \+/,'이번 턴 회피 증가'],[/^반동/,'공격받으면 그만큼 반사'],[/^버팀/,'방어도가 다음 턴에도 전부 유지'],
   [/^재의 흔적/,'다음 카드 위력 증가'],[/^다음 턴 불씨/,'다음 턴 시작 불씨 증가'],[/^다음 턴 드로우/,'다음 턴 시작 드로우 증가'],[/^파편 장식/,'다음 카드 불씨 -1'],
   ...['fresh','same','noHurt','focus','bash','leech'].map(k=>[new RegExp('^'+PTRAIT[k].n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),PTRAIT[k].t]));

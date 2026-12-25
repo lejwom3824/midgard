@@ -29,6 +29,8 @@ function migrateRun(r){
   if(r.flags&&r.flags.warm){r.keep=r.keep||[];if(!r.keep.includes('warm'))r.keep.push('warm')}
   /* 체력 5배 이전의 저장: 주인공 체력도 5배로 맞춤 */
   if(r.mode==='human'&&!r.hp5&&!r.train){r.base1=(r.base1||0)*5;r.maxHp=Math.round((r.maxHp||0)*5);r.hp=Math.round((r.hp||0)*5);r.hp5=1}
+  /* 2장 카드는 1장 저장에서 뺌 */
+  {const ok=c=>!(CARDS[c&&c.id||c]&&CARDS[c&&c.id||c].ch>1);for(const k of['deck','store'])if(Array.isArray(r[k]))r[k]=r[k].filter(ok);if(r.at&&Array.isArray(r.at.cards))r.at.cards=r.at.cards.filter(ok)}
   /* V2.38.81.22: 아랫지형 송출관 삭제 — 저장된 전투에서도 뺌 */
   if(r.at&&Array.isArray(r.at.enemies)){r.at.enemies=r.at.enemies.filter(e=>e&&e.key!=='sender');if(!r.at.enemies.length)r.at=null}
   /* V2.37.78.22: 삭제된 특성 튼튼함으로 오른 체력은 되돌림 */
@@ -147,7 +149,7 @@ function showMap(){setTimeout(()=>msPend(),700);setTimeout(()=>{if(S.screen==='m
 }
 /* 막에 들어설 때마다 자동 저장 — 전투는 시작 시점, 이벤트는 고르기 전으로 돌아감 */
 function enterNode(i){
-  const r=S.run,M=r.map,t=M.opts[i];if(!t||!dmReach(M).includes(i))return;
+  const r=S.run,M=r.map,t=M.opts[i];if($('#cutlayer')||!t||!dmReach(M).includes(i))return;
   
   const row=M.row+1,pl=(dmPlan(r)||[])[i]||null;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);if(!ch1Fixed(r))dmLaneFix(M);

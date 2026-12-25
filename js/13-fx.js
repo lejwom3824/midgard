@@ -8,6 +8,8 @@ function fxAt(who,txt,cls){
   const o=L[S.orient];let x,y;
   if(who==='enemy'){x=o.ex+(rnd()-.5)*90;y=o.efeet-o.eh*.55+(rnd()-.5)*50}
   else{if(S.orient==='land'){x=plX()-80+(rnd()-.5)*60;y=o.H-270+(rnd()-.5)*20}else{x=o.W/2+(rnd()-.5)*160;y=o.H-810}}
+  /* 내 쪽 글자는 덱 · 보관함 단추에 가려지지 않게 그 위에 */
+  if(who==='player'&&S.screen==='combat'){const tops=[$('#dockL'),$('#ppanel')].filter(d=>d&&!d.hidden&&d.offsetHeight).map(d=>d.getBoundingClientRect().top);if(tops.length){const top=(Math.min(...tops)-stage.getBoundingClientRect().top)/(S.scale||1);if(y>top-50)y=top-50}}
   const el=document.createElement('div');el.className='fnum '+(cls||'');el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';
   $('#fx').appendChild(el);setTimeout(()=>el.remove(),1150);
 }
@@ -74,7 +76,7 @@ const SFX_MIX={
   ws_stein:[L1('puff',.8,0,.8,0,{o:.08})],ws_kriv:[L1('click',2.4,0,.5),L1('draw',1,0,.4,30)],ws_krim:[L1('glitch',1,0,.5)]};
 /* 숫자가 단계인 소리(1~5, 한 단계에 온음 하나) · 한 번 난 뒤 이만큼은 다시 안 나는 소리(초) */
 const SFX_STEP={slashEx:1,chime:1},SFX_GAP={foeDown:1.5,bad:.3,buff:.3,warn:2};let SFX_DRAWQ=0;
-const SFX_BUFF_RE=/^(회피 \+|힘 \+|명중률 \+|받는 피해 -|데미지 \+|전설|불씨 \+|치명타|단조 활성화|감동)/,SFX_BAD_RE=/^(약화|취약|허약|왜곡|묶임|다음 턴 드로우 -|깨짐|출혈|풍화|전격|소각 \+|골절|드러남|자물쇠|표식)/;
+const SFX_BUFF_RE=/^(회피 \+|힘 \+|명중률 \+|받는 피해 -|위력 \+|전설|불씨 \+|치명타|단조 활성화|감동)/,SFX_BAD_RE=/^(약화|취약|허약|왜곡|묶임|다음 턴 드로우 -|깨짐|출혈|풍화|전격|소각 \+|골절|드러남|자물쇠|표식)/;
 const SFX_BUF={},SFX_LAST={},SFX_OFF={};
 function sfxCtx(){if(!SET.sound)return null;try{const a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(e){return null}}
 /* 재료를 읽음 — 앞의 무음은 건너뛰고, 거꾸로 쓸 재료는 뒤집은 것도 만들어 둠 */

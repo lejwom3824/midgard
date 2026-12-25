@@ -92,7 +92,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
         return`<button class="ev1-c k-${kind}${heard?' heard':''}" data-c="${x.i}" style="animation-delay:${(wait+n*.06).toFixed(2)}s" ${poor?'disabled':''}${heard?' title="이미 들은 이야기"':''}><i class="ev1-n" aria-hidden="true">${EV1_ICON[kind]}</i><b>${c.b}</b>${tg.length||poor?`<span class="ev1-tags">${tg.map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('')+gate+back
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
     sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em>${anim&&total>1?`<button class="ev1-ff" id="ev1ff" type="button">빨리감기</button>`:''}</div><div class="ev1-title">${ev.title}</div>
-      <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div></div></div>
+      <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div>${anim&&total>1?'<i class="ev1-more" aria-hidden="true">▼</i>':''}</div></div>
       <div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div><div class="ev1-ch">${ch}</div></div>`;
     const box=$('#ev1'),tx=box.querySelector('.ev1-text'),all=()=>{at.read=at.node;save();draw(false)};
     /* 줄은 누를 때마다 하나씩 · 빨리감기는 전에 저절로 내려가던 속도 */
@@ -164,7 +164,7 @@ Object.assign(ACT,{
   '몰아세우기':{k:'atk',d:[A(90,120)],cost:1,desc:'적중 시 대상에게 소각 15',fx:async hit=>{if(!hit)return;const E=S.C.E,n=15+(E._assistOn?10:0);a2Give('burn',n);clog(`몰아세우기: 소각 ${n}${E._assistOn?' (보조 +10)':''}`,'e')}},
   '꿰기':{k:'atk',d:[A(130,180)],cost:2},
   '자루 치기':{k:'atk',d:[A(60,90)],cost:0,desc:'남은 거리 30% 이하일 때만 · 방어 위력 7~11',ready:E=>distOf(E)<=.3,fx:async()=>{const E=S.C.E,v=Math.floor(ri(3,5)*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block')}},
-  '백색불의 아름다움':{k:'sup',neg:1,cost:1,desc:'데미지 없음 · 대상에게 소각 5 · 자신에게 힘 3',fx:async()=>{const E=S.C.E;a2Give('burn',5);E.strF=(E.strF||0)+3;fxAt('enemy','힘 3','info');clog(`${E.name}: 힘 3`,'e')}},
+  '백색불의 아름다움':{k:'sup',neg:1,cost:1,desc:'위력 없음 · 대상에게 소각 5 · 자신에게 힘 3',fx:async()=>{const E=S.C.E;a2Give('burn',5);E.strF=(E.strF||0)+3;fxAt('enemy','힘 3','info');clog(`${E.name}: 힘 3`,'e')}},
   '번제-밀어넣기':{k:'atk',d:[A(200,260)],cost:3,ult:1,desc:'궁극기 · 대상 소각 60 이상일 때 · 대상 소각만큼 위력 추가 · 적중 시 대상 소각 전부 없앰',
     pre(E){E.actFlat=(S.C.pBurn||0)},fx:async hit=>{const C=S.C;if(hit&&C.pBurn){C.pBurn=0;fxAt('player','소각 소멸','info');clog('번제-밀어넣기: 대상의 소각을 전부 없앰','e')}}},
 });

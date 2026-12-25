@@ -8,9 +8,9 @@ const CARDS={
   gap:{name:'빈틈 노리기',cost:1,type:'atk',rar:'common',d:[A(50,70)],vuln:1,text:'공격 50~70\n적중 시 취약 1',flavor:''},
   smash:{name:'내려찍기',cost:2,type:'atk',rar:'common',d:[A(130,190)],text:'공격 130~190',flavor:''},
   c_est:{name:'견적 내기',cost:1,type:'atk',rar:'adv',d:[A(30,40)],text:'공격 30~40\n적중 시 힘 +20',flavor:''},
-  hook:{name:'등반가의 갈고리',cost:1,type:'atk',rar:'adv',d:[A(70,105)],text:'공격 70~105\n이번 턴 방어 카드로 방어도를 얻었으면 데미지 2배',flavor:''},
+  hook:{name:'등반가의 갈고리',cost:1,type:'atk',rar:'adv',d:[A(70,105)],text:'공격 70~105\n이번 턴 방어 카드로 방어도를 얻었으면 위력 2배',flavor:''},
   e_charge:{name:'무리한 돌격',cost:1,type:'atk',rar:'adv',acc:-30,selfVuln:3,d:[A(120,180)],text:'공격 120~180\n명중률 -30%\n사용 후 자신에게 취약 3',flavor:''},
-  e_bash:{name:'박 살',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(140,210)],xFn:(C,E)=>eFracOn(E)?1.5:1,text:'공격 140~210\n골절 상태의 대상에게 공격 시 데미지 +50%',flavor:''},
+  e_bash:{name:'박 살',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(140,210)],xFn:(C,E)=>eFracOn(E)?1.5:1,text:'공격 140~210\n골절 상태의 대상에게 공격 시 위력 +50%',flavor:''},
   mimic:{name:'어딘가의 무구',cost:2,type:'atk',rar:'adv',acc:-40,d:[A(140,190)],text:'명중 -40%\n공격 140~190\n적중 실패 시 방어도 100',flavor:''},
   e_crush:{name:'으스러트리기',hammer:1,cost:2,type:'atk',rar:'adv',frac:1,d:[A(100,150)],text:'공격 100~150\n적중 시 골절',flavor:''},
   e_excom:{name:'파문 선고',cost:2,type:'atk',rar:'adv',text:'대상의 패에서 가장 많이 든 카드에 낙인',flavor:''},
@@ -26,7 +26,7 @@ const CARDS={
   hardtack:{name:'딱딱한 건빵',cost:0,type:'skill',rar:'common',heal:14,gainE:1,text:'체력 14 회복\n불씨 1 회복',flavor:''},
   tidy:{name:'정리',cost:0,type:'skill',rar:'common',text:'패에서 최대 3장 버림\n버린 장수만큼 드로우',flavor:''},
   ornament:{name:'파편 장식',cost:0,type:'skill',rar:'adv',text:'이번 턴 다음 카드 불씨 -1',flavor:''},
-  temper:{name:'단련',cost:1,type:'power',rar:'adv',text:'지속\n이번 전투 동안 공격 카드 데미지 +25',flavor:''},
+  temper:{name:'단련',cost:1,type:'power',rar:'adv',text:'지속\n이번 전투 동안 공격 카드 위력 +25',flavor:''},
   steam:{name:'어딘가의 뜨거움',cost:1,type:'skill',rar:'adv',text:'다음 턴 불씨 +2',flavor:''},
   /* 검·창 — 공격 */
   slash:{name:'어설픈 베기',sword:1,cost:1,type:'atk',rar:'start',d:[A(60,90)],text:'공격 60~90',flavor:''},
@@ -62,7 +62,7 @@ const CARDS={
   h_pull:{name:'끌어당기기',hammer:1,cost:1,type:'skill',rar:'adv',text:'대상 남은 거리 -2',flavor:''},
   /* 노르드교 무기 전용 — 공격 */
   n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',nord:1,d:[A(30,50)],text:'공격 30~50\n드러남 대상에게 공격 시 추가타 15~25, 이번 턴 최대 3회',flavor:''},
-  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 공격 시 데미지 +25%',flavor:''},
+  n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n드러남 대상에게 공격 시 위력 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'adv',nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* 검 숙련도 — 자세 */
   ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 시 드로우 +1',flavor:''},
@@ -102,7 +102,7 @@ const CARDS={
   n_twin:{name:'양손베기',wpn:['검'],cost:2,type:'atk',rar:'adv',nord:1,d:[A(40,60),A(40,60)],text:'공격 40~60 × 2\n둘 다 적중하면 표식 +1',flavor:''},
   sw_guard:{name:'검 들어 막기',wpn:['검'],cost:2,type:'def',rar:'common',d:[D(50,100)],text:'방어 50~100',flavor:''},
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅲ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가\n재사용까지 2턴`},flavor:''},
-  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%\n재사용까지 2턴`},flavor:''},
+  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 위력 +400%\n회피 불가\n방어도가 있으면 위력 -90%\n재사용까지 2턴`},flavor:''},
 };
 const START_DECK=[['slash',3],['guard',3],['breath',1],['gasp',1]];/* V2.33.65.16: 시작 덱 8장 — 어설픈 베기 3 · 막기 3 · 숨 고르기 2 */
 const POOL={common:['ms_slash','stab','double','smash','shield','gap','hardtack','prayer','duck','parry','tidy','c_est','c_stance','n_weak','n_tear','n_force'],rare:['steam','mimic','f_pi','ornament','hook','temper']};
@@ -163,7 +163,7 @@ function eq(k){const r=S.run;return!!(r&&r.equip&&r.equip.includes(k))}
 const KW={
   uniq:{n:'유일',t:'같은 유일 카드는 패에 1장만 보유할 수 있음',ids:['u_exec','u_purge']},
   member:{n:'단원',t:'단원 카드는 패에 모든 단원 카드를 포함해 1장만 소유 할 수 있음, 복제·강화·봉인·소멸·낙인 불가능, 모든 종류의 부정적·긍정적 키워드로 이 카드의 효과를 바꿀 수 없음',ids:[]},
-  crit:{n:'치명타',t:'모든 공격 카드, 적중했을 때만 · 확률은 명중률(거리 보정 포함) ÷ 10, 치명타 관련 카드는 ÷ 3 · 데미지 ×1.5',ids:['ms_flash']},
+  crit:{n:'치명타',t:'모든 공격 카드, 적중했을 때만 · 확률은 명중률(거리 보정 포함) ÷ 10, 치명타 관련 카드는 ÷ 3 · 위력 ×1.5',ids:['ms_flash']},
   toss:{n:'버림',t:'카드마다 정해진 수만큼 플레이어가 패에서 골라 버림',ids:['tidy','c_whirl']}
 };
 const kwOf=id=>Object.keys(KW).filter(k=>KW[k].ids.includes(id));

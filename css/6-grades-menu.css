@@ -191,7 +191,8 @@
 .fp-hand>div{display:flex;flex-wrap:wrap;gap:6px}.fp-hand em{font-size:13px;color:var(--bone-dim);padding-top:6px}
 .fh{border:0;border-radius:6px;color:#fff;font:inherit;font-size:14px;padding:5px 10px 5px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.fh i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0007;font-size:12px}.fh.sel{outline:2px solid #f3cf86}
 #enemy.flee,.ufoe.flee{animation:fleeRun .9s ease-in forwards}
-@keyframes fleeRun{0%{transform:none}25%{transform:scaleX(-1)}100%{transform:scaleX(-1) translateX(160%);opacity:0}}
+@keyframes fleeRun{0%,25%{transform:none}100%{transform:translateX(160%);opacity:0}}
+#enemy.flee #eart,.ufoe.flee .uf-art{scale:-1 1}
 .nogold b{min-width:70px;border-bottom:2px dashed #6a6252}
 #ppanel{cursor:pointer}#ppanel .chip,#ppanel .orb{cursor:default}
 

@@ -134,3 +134,7 @@
 @media (max-height:350px){.low .evchk{padding:8px 20px;gap:6px}.low .evchk .psub,.low .evchk-t{display:none}.low .evchk .ptitle{font-size:22px}.low .evchk-c{gap:4px}.low .evchk-c .scard{font-size:9.6px}.low .panel:has(>.lines):has(>.cardrow)>.psub{display:none}.low .panel:has(>.lines):has(>.cardrow){gap:4px 26px;padding:8px 22px}.low .panel:has(>.lines):has(>.cardrow) .scard{font-size:9px}}
 .phone .trhd .ptitle{white-space:nowrap}
 .phone #trFxBtn,.phone #trBotBtn{min-height:var(--tap);min-width:var(--tap);font-size:var(--f11);left:var(--sl)}.phone.port #trBotBtn{top:calc(162px + var(--tap))}.phone.low #trFxBtn{top:82px}.phone.low #trBotBtn{top:calc(90px + var(--tap))}
+
+/* 방어도 세 자리가 잘리지 않게 */
+#stage #ppanel .shield.d3 b{width:auto!important;min-width:56px!important;padding:0 6px;font-size:max(14px,.8em);clip-path:polygon(50% 0,100% 16%,100% 48%,86% 80%,50% 100%,14% 80%,0 48%,0 16%)!important}
+#stage.port #ppanel .shield.d3 b{font-size:22px!important}

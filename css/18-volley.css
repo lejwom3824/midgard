@@ -11,3 +11,5 @@
 #fvolley .fv-dice{display:flex;flex-direction:column;align-items:center;gap:2px}
 #fvolley .fv-dice b{font-size:30px;line-height:1.1;color:#f3ead6;text-shadow:0 2px 6px #000,0 0 3px #000;white-space:nowrap}
 #fvolley .fv-dice b.hit{color:#ff6a55}#fvolley .fv-dice b.blk{color:#7db4f0}#fvolley .fv-dice b.miss{color:#a9a395;font-size:22px}
+/* 적 카드를 펼치는 동안은 뒤의 적 이름 · 체력 줄을 가림 (카드 위 이름과 겹침) */
+#stage:has(#fvolley:not(.out) .fv) #foefigs .uf-plate{opacity:0}

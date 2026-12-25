@@ -53,7 +53,7 @@ function winCombatGo(res){
 /* 보상 3장: 지도 칸에 적혀 있던 카드 1장 + 나머지. 적어도 2장은 지금 무기로 쓸 수 있는 카드 · 정예는 희귀 1장 */
 const rwPool=()=>Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});
 function rewardCards(first,top){const pool=shuffle(rwPool()),out=[],add=id=>{if(id&&!out.includes(id))out.push(id)};
-  if(first&&CARDS[first])add(first);else if(top&&top.tier==='elite'&&!top.rwNormal)add(pool.find(id=>cardGrade(id)==='rare'&&wpnOk(id)));
+  if(first&&CARDS[first]&&!(CARDS[first].ch>1))add(first);else if(top&&top.tier==='elite'&&!top.rwNormal)add(pool.find(id=>cardGrade(id)==='rare'&&wpnOk(id)));
   for(const id of pool){if(out.length>=2)break;if(wpnOk(id))add(id)}
   for(const id of pool){if(out.length>=3)break;add(id)}
   return shuffle(out)}
@@ -65,9 +65,10 @@ function showReward(gold,lines,loot){
   sc.innerHTML=`<div class="panel" style="align-items:center">
     <div class="ptitle">승리</div>
     <div class="lines" style="min-width:min(520px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()}</b></div>`:at.fledAll?'<div class="nogold"><span>실링</span><b></b></div>':''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-    ${at.cards&&at.cards.length&&!at.picked?`<div class="psub">카드 보상 — 하나를 골라 카드 보관함으로</div><div class="cardrow shoprow">${at.cards.map((id,i)=>`<div class="cardpick">${staticCard(id,false)}<button class="plate-btn" data-rw="${i}">고른다</button></div>`).join('')}</div>`:''}
+    ${at.cards&&at.cards.length&&!at.picked?`<div class="psub">카드 보상 — 하나를 골라 카드 보관함으로</div><div class="cardrow shoprow">${at.cards.map((id,i)=>`<div class="cardpick${wpnOk(id)?'':' off'}">${staticCard(id,false)}${wpnOk(id)?'':'<span class="hint">지금 무기로 쓸 수 없음</span>'}<button class="plate-btn" data-rw="${i}">고른다</button></div>`).join('')}</div>`:''}
     
-    <div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="goR">${lt?'가져간다':at.then==='fall'?'세계수 아래로':at.then==='rush'?'다음 상대':'계속'}</button>${at.chase?`<button class="plate-btn" id="goChase">따라잡기 — 도망친 ${at.chase.map(f=>f.name).join(', ')}</button>`:''}</div></div>`;
+    <div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="goR">${lt?'가져간다':at.then==='fall'?'세계수 아래로':at.then==='rush'?'다음 상대':'계속'}</button>${at.chase?`<button class="plate-btn" id="goChase">따라잡기 — 도망친 ${at.chase.map(f=>f.name).join(', ')}</button>`:''}</div>
+    ${at.chase?'<div class="psub">따라잡아도 다시 도망칠 수 있습니다</div>':''}</div>`;
   sc.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const id=at.cards[+b.dataset.rw];S.run.store=S.run.store||[];S.run.store.push({uid:UID++,id});at.picked=true;toast('카드',`「${CARDS[id].name}」 — 카드 보관함으로`);save();showReward(gold,lines,loot)});bindStatic(sc);
   const chain=(ks,fin)=>ks.length?gainGear(ks[0],()=>chain(ks.slice(1),fin)):fin();
   $('#goR').onclick=()=>chain(loots,afterReward);

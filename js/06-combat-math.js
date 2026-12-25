@@ -52,7 +52,7 @@ const trPow=()=>{const C=S.C;if(!C)return 0;return((C.freshN||0)+(C.sameN||0)+(C
 const WEAPON={
   t_spear:{n:'훈련용 창',c:'창',g:'common',t:'훈련장 전용'},
   t_hammer:{n:'훈련용 망치',c:'둔기',g:'common',t:'훈련장 전용'},
-  n_dagger:{n:'노르드교 조잡한 단검',c:'검',g:'common',atk:2,nord:1,t:'모든 데미지 흡혈 +5% · 공격레벨 +2 · 표식 · 노르드교 전용 카드'},
+  n_dagger:{n:'노르드교 조잡한 단검',c:'검',g:'common',atk:2,nord:1,t:'모든 위력 흡혈 +5% · 공격레벨 +2 · 표식 · 노르드교 전용 카드'},
   n_spear:{n:'노르드교 가공된 창',c:'창',g:'adv',atk:1,wd:6,acc:6,nord:1,t:'공격레벨 +1 · 무기 피해 +6 · 명중 +6 · 표식 · 노르드교 전용 카드'},
   w_s1:{n:'조잡한 검',c:'검',g:'common',tier:1,wd:8,t:'무기 피해 +8'},
   w_s2:{n:'가공된 검',c:'검',g:'adv',tier:2,atk:1,wd:14,t:'공격레벨 +1 · 무기 피해 +14'},
@@ -92,8 +92,8 @@ function pTraits(o={}){
   if(E.vuln>0&&true)t.push({n:`취약 ${Math.min(10,E.vuln)}`,v:+(.1*Math.min(10,E.vuln)).toFixed(2),r:1});
   if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:.5*E.crack,r:1});
   if(E.pmk&&E.pmk.lv)t.push({n:`표식 ${E.pmk.lv}`,v:+(.1*E.pmk.lv).toFixed(2)});
-  if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 데미지 감소',v:-.2});
-  if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'데미지 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
+  if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 위력 감소',v:-.2});
+  if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'위력 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
   if(o.wb)t.push({n:`가중치 ${o.wb}`,v:+(.1*o.wb).toFixed(2)});
   if(o.card&&!o.wArea&&pasOn('ilgyeok'))t.push({n:'일격필살',v:.3});
   return t;
@@ -116,6 +116,14 @@ function ePreview(d){
   const C=S.C,E=C.E,r=S.run,x=has(E,'무모함')&&E.firstAtk?2:1;
   const g=gimOf(E),gmx=g?(g==='read'?(GIM.read.ok()?0:1.5):GIM[g].m()):1,m=(E.dmgMul||1)*gmx;return{lo:Math.round(formula(eAdj(d.a),E.revenge,E.atk,eTraits(),pDefR(),{x}).fin*m),hi:Math.round(formula(eAdj(d.b),E.revenge,E.atk,eTraits(),pDefR(),{x}).fin*m),ch:g==='read'?(GIM.read.ok()?0:100):eHit(E)};
 }
+/* 적 주사위 값 → 화면에 보이는 위력: 힘 · 레벨 · 상태 · 난이도까지 (치명타 · 방어도 제외) */
+function eShownVal(n,E,t,v){const C=S.C;if(!C||!E||!E.key)return v;const pv=C.E,pi=E.intent;C.E=E;E.intent=n;
+  try{if(t==='def')return Math.floor((v+eLvAdd(E))*(E.atk||1));if(t!=='atk')return v;
+    const xt=E.nord&&C.mk&&C.mk.lv?[{n:'표식',v:.1*C.mk.lv}]:[];
+    let d=Math.round(clerkClamp(formula(eAdj(v),E.revenge+(E.actFlat||0),E.atk,eTraits().concat(xt),pDefR(),{x:has(E,'무모함')&&E.firstAtk?2:1}).fin*(E.dmgMul||1),E));
+    if(expoOn())d=Math.round(d*1.25);const k=typeof diffTake==='function'?diffTake():1;return Math.round(d*k)}
+  catch(x){console.error(x);return v}finally{C.E=pv;E.intent=pi}}
+function eShown(n,E,x){const a=eShownVal(n,E,x.t,x.a),b=x.a===x.b?a:eShownVal(n,E,x.t,x.b);return a===b?`${a}`:`${a}~${b}`}
 function applyEnemyStatus(k,n){
   const E=S.C.E;
   if(k==='weak'){

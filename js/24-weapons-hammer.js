@@ -24,7 +24,7 @@ function wpnGive(k,msg){const r=S.run;if(!WEAPON[k])return;wbagOf(r).push(k);toa
 function wpnEquip(i){const r=S.run,b=wbagOf(r),k=b[i];if(!k||!WEAPON[k])return;b.splice(i,1);if(r.weapon)b.push(r.weapon);r.weapon=k;
   const out=r.deck.filter(c=>!wpnOk(c.id));r.store=r.store||[];for(const c of out){r.deck.splice(r.deck.indexOf(c),1);r.store.push(c)}
   toast('무기',`「${WEAPON[k].n}」 장착${out.length?` · 쓸 수 없는 카드 ${out.length}장은 카드 보관함으로`:''}`);save();
-  const cls=WCLS[k];if(r.mode==='human'&&!r.train&&MS_CLS[cls]){const m=msOf(r,cls);if(m.step===0){m.step=1;m.uses=Math.max(m.uses,MS_STEP[0]);save();stanceWindow(1,cls).then(()=>{try{if(S.C&&!S.C.over&&S.screen==='combat')renderCombat();else renderTop()}catch(e){}})}}}
+  const cls=WCLS[k];if(r.mode==='human'&&!r.train&&MS_CLS[cls]){const m=msOf(r,cls);if(m.step===0){m.step=1;m.uses=Math.max(m.uses,MS_STEP[0]);save();return stanceWindow(1,cls).then(()=>{try{if(S.C&&!S.C.over&&S.screen==='combat')renderCombat();else renderTop()}catch(e){}})}}}
 /* 1장 상점 무기 칸: 아직 없는 무기 중 무작위 (조잡한 50% · 가공된 35% · 멋들어진 15%) */
 function shopWeapon(r){const left=WPN_SHOP.filter(k=>!ownWpn(r,k));if(!left.length)return null;
   let t=wpick({1:50,2:35,3:15});for(let i=0;i<3;i++){const L=left.filter(k=>WEAPON[k].tier==+t);if(L.length){const k=pick(L);return{k,price:Math.round(WPN_PRICE[t]*shopMul())}}t=t==1?2:t==2?3:1}return null}

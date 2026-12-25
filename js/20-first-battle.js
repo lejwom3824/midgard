@@ -87,8 +87,8 @@ function fbEv(ev,id){const F=S.C&&S.C.fb;if(!F||!F.spar)return;const D=F.done,C=
 
 /* ---- 처음 마주칠 때 한 번 ---- */
 const ONCE={store:['보관함에서 덱에 넣어야 쓸 수 있습니다',()=>$('#prepBtn')],multi:['카드를 놓은 적이 맞습니다',()=>$('#foefigs .ufoe')||$('#eplate')],ult:['눈이 빛나면 궁극기가 옵니다',()=>$('#eplate')],hammer:['둔기는 가까울 때만 공격할 수 있습니다',()=>fbBar()],
-  rage:[()=>`노여움: 다음 카드 위력 −${(S.C.rage||0)*10}`,()=>chipEl('#ppanel',/^노여움/)],
-  brand:['낙인: 이번 전투 동안 이 카드의 불씨 +1',()=>{const B=S.C&&S.C.brand||[];for(const el of handEls.values())if(el._uids&&el._uids.some(u=>B.includes(u)))return el;return null}],
+  rage:['노여움이 걸렸습니다. 누르면 효과를 볼 수 있습니다',()=>chipEl('#ppanel',/^노여움/)],
+  brand:['낙인이 찍혔습니다. 누르면 효과를 볼 수 있습니다',()=>chipEl('#ppanel',/^낙인/)],
   buff:['버프가 생겼습니다. 누르면 효과를 볼 수 있습니다',()=>buffEl()]};
 const chipEl=(box,re)=>[...document.querySelectorAll(box+' .chip')].find(x=>re.test(chipText(x)))||null;
 /* 버프: 회피 · 위력 · 명중이 오르거나, 다음 턴 불씨 · 드로우가 늘거나, 거리 유지 — 나와 적 모두 */

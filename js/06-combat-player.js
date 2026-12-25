@@ -17,7 +17,7 @@ async function startPlayerTurn(){
   if(C.lockDisc&&C.lockDisc.length){C.disc.push(...C.lockDisc.filter(x=>x.t<=C.turn).map(x=>x.c));C.lockDisc=C.lockDisc.filter(x=>x.t>C.turn)}
   C.energy=Math.max(0,C.maxE+C.nextEnergy+(C.costMod||0)+(C.turn===1?(C.cost1||0)+gs('cost1'):0));C.nextEnergy=0;
   {const lg=legendLv();if(lg){C.energy+=lg;C.legendDraw=lg;fxAt('player',`전설 · 불씨 +${lg}`,'info');clog(`전설 ${lg}단계: 불씨 +${lg}, 드로우 +${lg}`)}}
-  if(C.turn>C.fracS&&C.turn<=C.fracEnd&&C.energy>0){C.energy--;fxAt('player','골절 · 불씨 -1','info');clog('골절: 턴 시작 불씨 -1')}
+  if(C.turn>C.fracS&&C.turn<=C.fracEnd&&C.energy>0){C.energy--;fxAt('player','골절','info');clog('골절: 턴 시작 불씨 -1')}
   if(C.drawN0&&C.turn===1)C.drawN+=C.drawN0;fbTurn(C);drawTurn();if(C.nextDraw){drawN(C.nextDraw);C.nextDraw=0}if(C.legendDraw){drawN(C.legendDraw);C.legendDraw=0}
   if(pt('penDraw')&&C.turn>1&&C.hand.length){const c=pick(C.hand);C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);toast('패널티 드로우',`「${CARDS[c.id].name}」을(를) 버렸다`)}
   renderCombat();
@@ -149,7 +149,7 @@ async function playCardRaw(uid,o={}){
   if(U&&c.id==='shpush'&&!nul){const v=Math.round((C.block||0)*.5);if(!lkShield)C.block-=v;dice=[{...A(v,v),lb:'공격'}];fxAt('player',lkShield?'방패 연계':`방어도 ${v} 소모`,'info');clog(lkShield?`방패 밀기: 방패 세우기 연계 — 방어도를 소모하지 않고 ${v}로 공격`:`방패 밀기: 방어도 ${v} 소모 → 공격 ${v}`);renderCombat()}
   let shinAcc=0;if(U&&c.id==='f_shin'&&!nul){shinAcc=C.block||0;C.block=0;fxAt('player',`방어도 ${shinAcc} 소모`,'info');{const sb=shinAcc;shinAcc=Math.floor(sb/2);clog(`신검합일: 방어도 ${sb} 소모 → 명중률 +${shinAcc}%, 크리티컬 피해량 +25%`);renderCombat();await shinSuck(sb)}}
   if(U&&c.id==='f_yeon'&&!nul){const rest=C.hand.slice(),n=rest.length;tossCards(rest);const v=150+(n>=3?100:0);/* 연속절단: 위력 150, 3장 이상 버리면 +100 — 패 4장을 버렸을 때 대절단이 3명을 맞춘 합계의 75% */dice=[];for(let i=0;i<=n;i++)dice.push({...A(v,v),lb:i?'재사용':'공격'});clog(`연속절단: 패 ${n}장 버림 · 공격 ${v} · 재사용 ${n}번`);C.yeonFast={n,i:0,dt:500/Math.max(1,n)}}
-  const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 데미지 2배')}
+  const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 위력 2배')}
   const ultFx=U&&d.rar==='ult'&&!nul;C.ultCut=ultFx;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
   C.lvUsed=false;C.cardHits=0;C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
@@ -395,7 +395,7 @@ function gainBlock(v,add,label,card){
 function fixedDmg(n,label,trueD,indirect){
   const C=S.C,E=C.E;if(n>0&&!trueD&&E&&pExpo(E))n=Math.round(n*1.25);if(C.over||n<=0)return 0;
   let b=0;if(!trueD){b=Math.min(E.block,n);E.block-=b}let l=n-b;if(indirect&&!phaseFoe(E))l=Math.min(l,Math.max(0,E.hp-1));E.hp-=l;if(E.hp<=0)E.dotKill=true;if(dagger()&&l>0)heal(l*.05);if(pt('drain')&&l>0)heal(l*.1);hurtFace(l);if(b)knightCheck();
-  clog(`${label} ${n} (${trueD?'트루 데미지':indirect?'간접 피해 · 체력 1까지':'고정 피해'} · 공식 없음)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${l}`);
+  clog(`${label} ${n} (${trueD?'트루 피해':indirect?'간접 피해 · 체력 1까지':'고정 피해'} · 공식 없음)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${l}`);
   fxAt('enemy',`${label} ${l}`,'info');if(l>0){const o=L[S.orient];sparks(o.ex,o.efeet-o.eh*.55,8);sfx('fixed',.7)}hitEnemyAnim(false);renderCombat();checkEnemy();return l;
 }
 function heal(n){

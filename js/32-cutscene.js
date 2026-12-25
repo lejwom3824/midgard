@@ -137,6 +137,9 @@ const cutCh1=r=>!!(r&&(!r.act||r.act===1)&&r.mode==='human'&&!r.tut&&!r.train&&r
   if(cutCh1(r)&&S.screen==='map'){r.flags=r.flags||{};const n=r.map.row;if(SC_HEAR[n]&&(r.flags.cutHear||0)<n){r.flags.cutHear=n;save();mapHear(SC_HEAR[n])}}}}
 /* 첫 성직자 제압 뒤 장면은 js/06-combat-end.js 가 부른다 (r.flags.curseSeen) */
 
+/* 장면이 떠 있는 동안 Enter · Space 는 장면만 넘김 — 아래 화면의 칸·단추에 닿지 않음 */
+document.addEventListener('keydown',e=>{const L=document.getElementById('cutlayer');if(!L||(e.key!=='Enter'&&e.key!==' '))return;
+  if(L.contains(e.target)&&e.target.closest('button'))return;e.preventDefault();e.stopPropagation();if(!e.repeat&&!L.querySelector('.cut-over'))L.click()},true);
 /* 전투 앞 컷 — 칸을 눌러 전투가 정해진 뒤, 전투 화면보다 먼저 (한 번씩) */
 function cutBefore(r){const at=r.at;if(!cutCh1(r)||!at||at.kind!=='combat'||!at.enemy)return null;const f=r.flags=r.flags||{},k=at.enemy.key;
   if(k==='cultist'&&!f.cutCult){f.cutCult=1;return'cultist'}

@@ -8,15 +8,15 @@
 /* 새 카드 3장 — 원문에 수치까지 적혀 있던 것 */
 CARDS.shpush={name:'방패 밀기',cost:1,type:'atk',rar:'rare',d:[A(0,0)],apPush:1,text:'지금 방어도의 50%를 소모하고 그 값으로 공격\n적중 시 대상 남은 거리 +1\n방어도가 0이어도 사용 가능',flavor:''};
 CARDS.skew={name:'꿰기',wpn:['창'],cost:2,type:'atk',rar:'adv',d:[A(130,180)],text:'공격 130~180',flavor:''};
-CARDS.weave2={name:'엮기',cost:1,type:'skill',rar:'rare',heal:25,draw:1,text:'체력 25 회복\n드로우 1\n패에 이름에 실이 든 카드가 없으면 코스트 0',flavor:''};
-Object.assign(CARD_PRICE,{shpush:80,skew:180,weave2:90});
+CARDS.weave2={ch:2,name:'엮기',cost:1,type:'skill',rar:'rare',heal:25,draw:1,text:'체력 25 회복\n드로우 1\n패에 이름에 실이 든 카드가 없으면 코스트 0',flavor:''};
+Object.assign(CARD_PRICE,{shpush:80,skew:180});
 /* 2단 연계 — [이름, 앞 카드, 뒤 카드, 효과] (V3.0 재작성: 소유자 "이 카드 쓴 다음 이 카드 쓰면 강해지는구나" — 연계마다 이름과 그 카드에 맞는 효과)
    효과: x 이 카드 피해 배율 · blk 방어도 · push 대상 남은 거리 + · free 남은 거리 안 줆 · keep 방어도 소모 없음 */
 const LINK2=[
   ['방패째 밀기','shield','shpush',{keep:1},'방패 밀기가 방어도를 소모하지 않음']/* 원문. 나머지는 새 카드 목록이 정해진 뒤 기믹으로 다시 짬 (소유자 2026-12-10: 피해량만 올리는 연계 · 옛 카드 이름 재사용 반려) */].filter(x=>CARDS[x[1]]&&CARDS[x[2]]);
 /* 심화 연계 (3~5단) — 순서대로 내면 마지막 카드가 강해짐. 자유로울 지니만 원문 보상 */
 const LINK_DEEP=[
-  {k:'jini',n:'자유로울 지니',s:['ms_slash','skew','stab','h_strike','weave2'],r:{free:1},t:'불씨 최대 10 · 드로우 최대 12 상한이 없어짐, 그 뒤 3턴마다 불씨 · 드로우 +2'}].filter(x=>x.s.every(id=>CARDS[id]));
+  {k:'jini',n:'자유로울 지니',s:['ms_slash','skew','stab','h_strike','weave2'],r:{free:1},t:'불씨 최대 10 · 드로우 최대 12 상한이 없어짐, 그 뒤 3턴마다 불씨 · 드로우 +2'}].filter(x=>x.s.every(id=>CARDS[id]&&!(CARDS[id].ch>1)));
 /* V3.7.19.12 (소유자 12월 11일) 카드에는 연계를 적지 않음 — 카드마다 따로 있는 연계는 여기 모으고, 발동했을 때만 알림 · 기록에 열림. [뒤 카드 이름, 앞 조건, 효과] */
 const LINK_CARD=[];
 function linkCard(n){try{if(LINK_CARD.some(x=>x[0]===n))linkOpen('c:'+n,n)}catch(e){}}

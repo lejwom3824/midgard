@@ -39,13 +39,14 @@ function prepSync(c,out){const C=S.C;if(!C||C.over||C.cnDeck)return;if(out){for(
 /* 카드를 옮겨 다시 그려도 스크롤 위치 유지 — 보관함→덱은 덱이 늘어난 만큼 보관함 제목 기준으로 맞춤 */
 const prepView=()=>{const a=$('#prepScroll'),d=$('#prepDeck');return a?{top:a.scrollTop,dt:d?d.scrollTop:0}:null};
 /* 장비 보관함 — 왼쪽 사람 그림 위 제 몸 자리에 6칸(V3.6.15.5: 머리는 머리에, 손은 손에), 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
-const prepTabs=(r,on)=>`<div class="gb-tabs"><button class="gb-tab${on==='card'?' on':''}" data-ptab="card">카드 보관함 ${(r.store||[]).length}</button><button class="gb-tab${on==='gear'?' on':''}" data-ptab="gear">장비 보관함 ${(r.bag||[]).length+(r.equip||[]).length+wornGear(r).length+(r.wbag||[]).length}</button></div>`;
+const prepTabs=(r,on)=>`<div class="gb-tabs"><button class="gb-tab${on==='card'?' on':''}" data-ptab="card">카드 보관함 ${(r.store||[]).length}</button><button class="gb-tab${on==='gear'?' on':''}" data-ptab="gear">장비 보관함 ${(r.bag||[]).length+(r.equip||[]).length+wornGear(r).length+(r.wbag||[]).length+(r.items||[]).length}</button></div>`;
 const GB_FIG='<svg viewBox="0 0 150 430"><circle cx="75" cy="38" r="36"/><rect x="26" y="84" width="98" height="166" rx="26"/><rect x="0" y="92" width="24" height="154" rx="12"/><rect x="126" y="92" width="24" height="154" rx="12"/><rect x="34" y="230" width="38" height="196" rx="14"/><rect x="78" y="230" width="38" height="196" rx="14"/></svg>';
 function openGearBag(){const r=ensureGear(S.run),m=$('#modal'),fight=S.screen==='combat'&&S.C&&!S.C.over;m.hidden=false;S.prepTab='gear';S.gearF=S.gearF||'all';
   const sel=S.gearSel,slot=(s,x)=>{const k=r.gear[s][0];return`<button class="gb-slot${k?' on':''}${sel&&sel.s===s?' sel':''}" data-gs="${s}" style="${x}"${k&&!fight?` data-duid="s:${s}" data-dsrc="wear" data-dname="${GEAR[k].n}"`:''}><i>${GSLOT[s].n}</i><em>${k?GEAR[k].n:'비어 있음'}</em></button>`};
   const F=S.gearF,bag=r.bag.map((k,i)=>({k,i})).filter(x=>GEAR[x.k]&&(F==='all'||(F==='wp'?['rh','lh'].includes(GEAR[x.k].s):F==='ar'?!['rh','lh'].includes(GEAR[x.k].s):false))),own=(F==='all'||F==='own')?(r.equip||[]).filter(k=>EQUIP[k]):[];
   const cells=bag.map(x=>`<button class="gb-c${sel&&sel.i===x.i?' sel':''}" data-gi="${x.i}"${fight?'':` data-duid="b:${x.i}" data-dsrc="bag" data-dname="${GEAR[x.k].n}"`}><b>${GSLOT[GEAR[x.k].s].n}</b><span>${GEAR[x.k].n}</span></button>`).join('')+own.map(k=>`<button class="gb-c own${fight?' live':''}${sel&&sel.o===k?' sel':''}" data-go="${k}"><b>${fight?'발동 중':'소유'}</b><span>${EQUIP[k].n}</span></button>`).join('')+(F==='all'||F==='wp'?wbagOf(r).map((k,i)=>WEAPON[k]?`<button class="gb-c gwp${sel&&sel.w===i?' sel':''}" data-gw="${i}"${fight||r.train?'':` data-duid="w:${i}" data-dsrc="bag" data-dname="${WEAPON[k].n}"`}><b>무기 · ${GRADE[WEAPON[k].g]||''}</b><span>${WEAPON[k].n}</span></button>`:'').join(''):'')+(r.keep||[]).filter(k=>KEEP_ITEM[k]).map(k=>`<button class="gb-c keep${sel&&sel.k===k?' sel':''}" data-gk="${k}"><b>귀속</b><span>${KEEP_ITEM[k].n}</span></button>`).join('')+'<div class="gb-c e"></div>'.repeat(Math.max(0,32-bag.length-own.length-wbagOf(r).length-(r.keep||[]).filter(k=>KEEP_ITEM[k]).length));
-  let tip='';if(sel&&(sel.w!=null||sel.cw||sel.k)){const k=sel.k?null:sel.cw?r.weapon:wbagOf(r)[sel.w],e=sel.k?KEEP_ITEM[sel.k]:WEAPON[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.k?'<small>귀속 · 버릴 수 없음</small>':sel.cw?'<small>장착 중인 무기</small>':fight?'<small>전투 중에는 확인만 할 수 있습니다.</small>':r.train?'<small>훈련장에서는 바꿀 수 없습니다.</small>':`<button class="plate-btn" id="gbWear">장착 · 쓰던 무기는 보관함으로</button>`}</div>`}else if(sel){const k=sel.s?r.gear[sel.s][0]:sel.o||r.bag[sel.i],e=sel.o?EQUIP[k]:GEAR[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.o?`<small>소유 효과 · 착용하지 않아도 효과가 남</small>`:fight?'<small>전투 중에는 확인만 할 수 있습니다.</small>':`<button class="plate-btn" id="gbAct">${sel.s?'벗기':'착용'}</button>`}</div>`}
+  let tip='';if(sel&&(sel.w!=null||sel.cw||sel.k)){const k=sel.k?null:sel.cw?r.weapon:wbagOf(r)[sel.w],e=sel.k?KEEP_ITEM[sel.k]:WEAPON[k];const out=sel.w!=null&&!fight?r.deck.filter(c=>{const w0=r.weapon;r.weapon=k;const ok=wpnOk(c.id);r.weapon=w0;return!ok}).map(c=>CARDS[c.id].name):[];
+    if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${out.length?`<small>장착하면 덱에서 빠지는 카드 ${out.length}장: ${[...new Set(out)].join(', ')}</small>`:''}${sel.k?'<small>귀속 · 버릴 수 없음</small>':sel.cw?'<small>장착 중인 무기</small>':fight?'<small>전투 중에는 확인만 할 수 있습니다.</small>':r.train?'<small>훈련장에서는 바꿀 수 없습니다.</small>':`<button class="plate-btn" id="gbWear">장착 · 쓰던 무기는 보관함으로</button>`}</div>`}else if(sel){const k=sel.s?r.gear[sel.s][0]:sel.o||r.bag[sel.i],e=sel.o?EQUIP[k]:GEAR[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.o?`<small>소유 효과 · 착용하지 않아도 효과가 남</small>`:fight?'<small>전투 중에는 확인만 할 수 있습니다.</small>':`<button class="plate-btn" id="gbAct">${sel.s?'벗기':'착용'}</button>`}</div>`}
   m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead">${prepTabs(r,'gear')}<button class="btn-ghost" id="mClose">닫기</button></div>
    <div class="gb-m"><div class="gb-fig" data-dz="wear"><div class="gb-body">${GB_FIG}${slot('head','left:50%;top:9%')}${slot('body','left:50%;top:35%')}${slot('rh','left:3%;top:54.5%')}${slot('lh','left:97%;top:54.5%')}${slot('leg','left:50%;top:72%')}${slot('foot','left:50%;top:94%')}<button class="gb-wslot" id="gbWcur" data-gs2="wpn"><i>무기</i>${WEAPON[r.weapon]?WEAPON[r.weapon].n:'없음'}</button></div></div>
    <div class="gb-r"><div class="gb-fl">${[['all','전체'],['wp','무기'],['ar','방어구']].map(([k,n])=>`<button class="${F===k?'on':''}" data-gf="${k}">${n}</button>`).join('')}</div><div class="gb-g" data-dz="bag">${cells}${(r.keep||[]).includes('nred')?'<button class="gb-c keep" id="gbRed"><b>귀속</b><span>노르드교의 붉은 천</span></button>':''}</div>${tip}
@@ -55,10 +56,10 @@ function openGearBag(){const r=ensureGear(S.run),m=$('#modal'),fight=S.screen===
   m.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{S.gearSel=r.gear[b.dataset.gs][0]?{s:b.dataset.gs}:null;openGearBag()});
   m.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{S.gearSel={i:+b.dataset.gi};openGearBag()});
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.gearSel={o:b.dataset.go};openGearBag()});
-  m.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{S.gearSel={w:+b.dataset.gw};openGearBag()});m.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{S.gearSel={k:b.dataset.gk};openGearBag()});if($('#gbWcur'))$('#gbWcur').onclick=()=>{S.gearSel={cw:1};openGearBag()};if($('#gbWear'))$('#gbWear').onclick=()=>{const i=S.gearSel.w;S.gearSel=null;wpnEquip(i);renderTop();openGearBag()};
+  m.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{S.gearSel={w:+b.dataset.gw};openGearBag()});m.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{S.gearSel={k:b.dataset.gk};openGearBag()});if($('#gbWcur'))$('#gbWcur').onclick=()=>{S.gearSel={cw:1};openGearBag()};if($('#gbWear'))$('#gbWear').onclick=()=>{const i=S.gearSel.w;S.gearSel=null;const p=wpnEquip(i);renderTop();if(p)p.then(openGearBag);else openGearBag()};
   if(!fight)bindDrag(m,(from,to,id)=>{const v=id.split(':')[1];
     const GL=()=>false;
-    if(from==='bag'&&to==='wear'&&id[0]==='w'){wpnEquip(+v)}
+    if(from==='bag'&&to==='wear'&&id[0]==='w'){const p=wpnEquip(+v);if(p){S.gearSel=null;save();renderTop();p.then(openGearBag);return}}
     else if(from==='bag'&&to==='wear'){const i=+v,k=r.bag[i];if(!k)return;if(GL(GEAR[k].s))return;r.bag.splice(i,1);const old=wearAt(r,k,GEAR[k].s,0);if(old)r.bag.push(old)}
     else if(from==='wear'&&to==='bag'){if(GL(v))return;const old=takeOff(r,v,0);if(old)r.bag.push(old)}
     else return;S.gearSel=null;save();renderTop();openGearBag()});
@@ -205,7 +206,7 @@ function renderPlayer(){
   if(r.ults&&r.ults.includes('u_purge')&&C.pPurge)chips.push(stChip('purge',`${Math.min(3,C.pPurge)}/3`,`처단 ${Math.min(3,C.pPurge)}/3`,'brass'));
   if(C.pBleed>0)chips.push(stChip('bleed',`${C.pBleed}`,`출혈 ${C.pBleed} · 카드를 쓸 때마다 고정 피해, 그 뒤 +1`,'steel'));
   if(r.ults&&r.ults.includes('u_spear'))chips.push(stChip('flow',`${C.pFlow||0}/6`,`흐름 ${C.pFlow||0}/6 · 공격 적중 시 +1 (턴당 최대 2회) · 6이 되면 일창필살이 패에 생김`,'steel'));
-  if(C.mk&&C.mk.lv)chips.push(kwMark('me',C.mk.lv,`표식${ROMAN[C.mk.lv]} · 받는 데미지 +${C.mk.lv*10}%${C.mk.lock>=C.turn?' · 유지':''}`));
+  if(C.mk&&C.mk.lv)chips.push(kwMark('me',C.mk.lv,`표식${ROMAN[C.mk.lv]} · 받는 피해 +${C.mk.lv*10}%${C.mk.lock>=C.turn?' · 유지':''}`));
   if(expoOn())chips.push(kwChip('expose','','드러남'));
   if(fracOn())chips.push(kwChip('fracture',C.fracEnd-C.turn+(C.turn>C.fracS?1:0),`골절 · 턴 시작 불씨 -1 (${C.fracEnd-C.turn+(C.turn>C.fracS?1:0)}턴)`));
   if(S.run.flags&&S.run.flags.heresy&&(S.run.act||1)===1)chips.push(stChip('heresy','','이단 표식','bad'));
@@ -223,14 +224,15 @@ function renderPlayer(){
   if(r.flags&&r.flags.warm)chips.push('<span class="chip good">따뜻한 온기 · 턴당 체력 2%</span>');
   if(C.E&&alive(C.E)&&typeof sureP==='function'&&sureP(C.E))chips.push('<span class="chip good">필중</span>');
   if(C.keepAp>0)chips.push('<span class="chip good">거리 유지</span>');
-  if(C.rage)chips.push(`<span class="chip bad">노여움 ${C.rage} · 위력 −${C.rage*10}</span>`);
+  if(C.rage)chips.push(`<span class="chip bad" data-full="노여움 ${C.rage} · 위력 −${C.rage*10}">노여움 ${C.rage}</span>`);
+  if(C.brand&&C.brand.length)chips.push('<span class="chip bad" data-full="낙인">낙인</span>');
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
-  if(C.pViewT>=C.turn)chips.push(`<span class="chip bad">감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가</span>`);
+  if(C.pViewT>=C.turn)chips.push(`<span class="chip bad" data-full="감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가">감상 강요</span>`);
   const pct=clamp(r.hp/r.maxHp*100,0,100);
   $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">일반인<small>Lv ${r.lvl}</small></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>
     <div class="pp-row">${(C.maxE<=8?`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}<b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`:`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}"><i class="${C.energy>0?'on':''}"></i><b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`)}
-      <div class="shield${C.block?'':' zero'}"><b>${C.block}</b>방어도</div></div>
+      <div class="shield${C.block?'':' zero'}${C.block>=100?' d3':''}"><b>${C.block}</b>방어도</div></div>
     ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}`;
   {const pp=$('#ppanel');pp.onclick=e=>{if(e.target.closest('.chip'))return;openMePanel()}}
   pilesHTML(C,C.phase==='enemy'?'적의 차례':'턴 종료',C.phase!=='player'||C.over||!!C.select,endTurn);
@@ -243,7 +245,7 @@ async function autoLoop(){const C0=S.C;if(!C0||AUTO_RUN===C0)return;AUTO_RUN=C0;
   try{while(SET.auto){
     if(S.screen!=='combat')break;const C=S.C;if(C!==C0||!C||C.over||C.dead)break;
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
-    if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
+    if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden||$('#cutlayer'))continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
     if(C.select){const s=C.select;if(s.type==='toss'||s.type==='discard'){const q=tossNeed();if((s.pick||[]).length<q.min||!s.pick.length)s.pick=tossAuto(q.n,q.min,s.src).map(x=>x.uid);finishPick();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
     const st=handStacks();let did=false;
@@ -270,7 +272,7 @@ function pilesHTML(C,label,dis,onEnd){
 }
 function openLog(){
   const C=S.C;if(!C||!C.log)return;const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">계산 로그</div><div class="psub">주사위 · 최종 데미지 공식 · 적중률 · 판정 · 방어도 흡수 · 최종 피해</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+  m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">계산 로그</div><div class="psub">주사위 · 최종 위력 공식 · 적중률 · 판정 · 방어도 흡수 · 최종 피해</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="logl" id="logl">${C.log.map(([c,t])=>`<div class="${c}">${t}</div>`).join('')}</div></div>`;
   $('#mClose').onclick=closeModal;const l=$('#logl');l.scrollTop=l.scrollHeight;
 }

@@ -106,7 +106,10 @@ const discMap=(()=>{
       node=(p,cls,t,big,extra='')=>{const rr=big?R0*1.35:R0;nodes.push([p.y,`<g class="mnode t-${t} ${cls}"${extra}>${cls.includes('avail')?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${rr}"/>`:''}<circle class="ring" cx="${p.x}" cy="${p.y}" r="${rr}"/>${t==='home'?`<g transform="translate(${p.x} ${p.y}) scale(${R0/23})">${HOME_IC}</g>`:nodeIcon(t,p.x,p.y,rr/36.6)}</g>`])};
     const h0=at(0,1);let prev=h0;if(on(h0)&&!inside)node(h0,'visited'+(cur?'':' cur'),'home');
     M.path.forEach((p,k)=>{if(inside&&k+1<GATE_ROW)return;const q=at(k+1,dmLane(p));if(!inside||k+1>GATE_ROW)edges+=`<path class="medge walked" d="M${prev.x} ${prev.y}L${q.x} ${q.y}"/>`;prev=q;if(on(q))node(q,'visited'+(k===M.path.length-1?' cur':''),p.t,p.t==='boss')});
-    reach.forEach(i=>{const t=opts[i],q=at(nr,opts.length===1?1:i);edges+=`<path class="medge" d="M${prev.x} ${prev.y}L${q.x} ${q.y}"/>`;
+    /* 갈 수 있는 칸끼리 겹치면 벌려 놓음 */
+    const rp={};reach.forEach(i=>{rp[i]=at(nr,opts.length===1?1:i)});
+    for(let k=0;k<8;k++)for(const a of reach)for(const b of reach){if(a>=b)continue;const A=rp[a],B=rp[b],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,need=R0*2+14;if(d>=need)continue;const m=(need-d)/2/d;rp[a]={...A,x:A.x-dx*m,y:A.y-dy*m};rp[b]={...B,x:B.x+dx*m,y:B.y+dy*m}}
+    reach.forEach(i=>{const t=opts[i],q=rp[i];edges+=`<path class="medge" d="M${prev.x} ${prev.y}L${q.x} ${q.y}"/>`;
       node(q,'avail',t,t==='boss',` data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"`)});
     /* 앞으로 정해진 막 */
     /* 자리가 고정된 사건 · 상점은 앞으로 갈 막도 보임 */
@@ -117,7 +120,7 @@ const discMap=(()=>{
     else{for(const z of ZONES.slice(1,4)){const d=(z[1]+z[2])/2,off=port?-58:62;pill(z[0],proj({x:HX*d-HY*off,y:HY*d+HX*off},cam),z===zone)}
       pill('0구역 · 교단',proj({x:-HY*(port?-60:66),y:HX*(port?-60:66)},cam),false)}
     /* 몇 막인지: 갈 수 있는 칸 가운데 가장 왼쪽 칸의 왼편 */
-    if(reach.length){const lf=reach.map(i=>at(nr,opts.length===1?1:i)).sort((a,b)=>a.x-b.x)[0];labs+=`<text class="mrow now dmrow" x="${lf.x-(opts[reach[0]]==='boss'?R0*1.35:R0)-14}" y="${lf.y+6}" text-anchor="end">${nr}막</text>`}
+    if(reach.length){const lf=reach.map(i=>rp[i]).sort((a,b)=>a.x-b.x)[0];labs+=`<text class="mrow now dmrow" x="${lf.x-(opts[reach[0]]==='boss'?R0*1.35:R0)-14}" y="${lf.y+6}" text-anchor="end">${nr}막</text>`}
     nodes.sort((a,b)=>a[0]-b[0]);
     sc.innerHTML=`<div class="dmap${port?' port':''}"><canvas class="dmcv"></canvas><svg class="dmov" viewBox="0 0 ${W} ${H}">${edges}${labs}${nodes.map(n=>n[1]).join('')}</svg>
       <button class="dmlegb" id="dmLegB" aria-expanded="false">범례</button>
@@ -133,7 +136,7 @@ const discMap=(()=>{
     /* 칸: 한 번 누르면 고르고, 두 번 누르면 그 칸으로 간다 */
     /* 아래 줄: 갈 수 있는 칸을 왼쪽부터 — 적 · 레벨 · 보상 카드. 칸이나 이 줄을 한 번 누르면 고르고, 두 번 누르면 이동 */
     const bx=$('#dmSel',sc),plan=dmPlan(r)||[],info=i=>{const t=opts[i],pl=plan[i];return pl?[dmFoeName(pl),'Lv '+pl.foes.map(f=>f.lv).join(' · '),`보상 「${CARDS[pl.rw]?CARDS[pl.rw].name:'카드'}」`]:[NODE[t].n,'',t==='shop'?`들른 상점 ${M.shops} / ${SHOP_MAX}`:NOTE[t]||'']};
-    bx.innerHTML=(opts.length?reach:[]).map(i=>{const[a,b,c]=info(i);return`<div class="m2box dmopt t-${opts[i]}" data-o="${i}" role="button" tabindex="0"><b>${a}</b>${b?`<small>${b}</small>`:''}<p>${c}</p><button class="btn-main" data-go="${i}" hidden>오른다</button></div>`}).join('');
+    bx.innerHTML=(opts.length?[...reach].sort((a,b)=>rp[a].x-rp[b].x):[]).map(i=>{const[a,b,c]=info(i);return`<div class="m2box dmopt t-${opts[i]}" data-o="${i}" role="button" tabindex="0"><b>${a}</b>${b?`<small>${b}</small>`:''}<p>${c}</p><button class="btn-main" data-go="${i}" hidden>오른다</button></div>`}).join('');
     const clear=()=>{sc.querySelectorAll('.mnode.sel,.dmopt.sel').forEach(x=>x.classList.remove('sel'));bx.querySelectorAll('[data-go]').forEach(b=>b.hidden=true)};let last={i:-1,t:0};
     const pickIt=i=>{clear();const n=sc.querySelector(`.mnode.avail[data-i="${i}"]`),o=bx.querySelector(`[data-o="${i}"]`);if(n)n.classList.add('sel');if(o){o.classList.add('sel');o.querySelector('[data-go]').hidden=false}},
       hit=(el,i)=>{el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-go]'))return enterNode(i);const now=performance.now();if(last.i===i&&now-last.t<420)return enterNode(i);last={i,t:now};pickIt(i)});
