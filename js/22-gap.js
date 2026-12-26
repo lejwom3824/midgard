@@ -29,9 +29,11 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
   if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();const ln=$('#gapLane');if(ln)ln.hidden=true;return}
   let h=GAP_DEFS;
   const figs=gapFigs(),port=S.orient==='port',myT=C.phase==='player';gapFigs.n=figs.length;
+  /* 세로 화면은 멀리 있어도 크게 서고 이름표가 발밑을 따라감 — 에인헤랴르 뒤에 선 보스만 예전 거리 */
+  const near=port&&!!L.phone&&!C.foes.some(f=>f.knight&&alive(f)),FD=near?.22:.5,FS=near?.8:GAP_FAR_S;
   /* 대상이 바뀌면 큰 그림(#enemy)의 거리도 새 적의 것으로 바로 바꿈 — 거리가 없는 에인헤랴르는 제자리 (보스의 먼 거리를 물려받지 않게) */
-  {const a=$('#eart');if(a&&a._gf!==C.E){a._gf=C.E;a.style.transition='none';if(!figs.some(g=>g.f===C.E)){a.style.translate='';a.style.scale=''}else delete a.dataset.gap;void a.offsetWidth;a.style.transition=''}}
-  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),cx=x+w/2;
+  {const a=$('#eart');if(a&&a._gf!==C.E){a._gf=C.E;a.style.transition='none';if(!figs.some(g=>g.f===C.E)){a.style.translate='';a.style.scale='';const ep=$('#eplate');if(ep)ep.style.transform=''}else delete a.dataset.gap;void a.offsetWidth;a.style.transition=''}}
+  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*FD),am=f.apMax,ap=gapAp(f),cx=x+w/2;
     const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t);
     const pre=S.gapPre!=null&&myT&&!f.apShow0,to=pre?gapAfter(f):ap,go=pre&&to<ap&&to<=0,warn=ap===1&&myT;
     if(pre||warn)for(let j=am-ap;j<am;j++){const t=(j+.5)/am,y=yAt(t),hw=half(t),hot=pre&&j<am-to,red=warn||go,k=(port?1.35:1)*(.7+.5*t),th=(hot||warn?4.4:2.8)*k,c=red?'#ff7a58':'#ffc987';
@@ -41,15 +43,15 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
     if(f===C.E){let ln=$('#gapLane');if(!ln){ln=document.createElement('div');ln.id='gapLane';ln.setAttribute('aria-hidden','true');$('#scene').appendChild(ln)}
       const L0=cx-half(1)-30,T0=yAt(0)-14;Object.assign(ln.style,{left:L0+'px',top:T0+'px',width:(half(1)*2+60)+'px',height:(yAt(1)-T0+8)+'px'});ln.hidden=false}
     /* 적: 남은 간격의 맨 앞에 섬 — 멀면 작게, 마지막 칸에서는 눈앞 */
-    if(g.art){const big=C.burstF===f&&C.apBurst,at=r=>[big?0:-(D-D*gapEase(1-r)),big?GAP_BIG_S:GAP_FAR_S+(GAP_NEAR_S-GAP_FAR_S)*(1-r)];
+    if(g.art){const big=C.burstF===f&&C.apBurst,at=r=>[big?0:-(D-D*gapEase(1-r)),big?GAP_BIG_S:FS+(GAP_NEAR_S-FS)*(1-r)];
       const[dy,sc]=at(gapRatio(f));
       /* 다른 적이 맞을 때마다 옆 적의 그림이 새로 그려짐 — 새 그림은 움직임 없이 바로 제자리에 둠 */
       const a=g.art,fresh=!a.dataset.gap;a.dataset.gap=1;if(fresh){a.style.transition='none'}
-      a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);if(fresh){void a.offsetWidth;a.style.transition=''}
+      a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);{const pl=f===C.E?$('#enemy #eplate'):g.el.querySelector('.uf-plate');if(pl)pl.style.transform=near&&dy?`translateY(${dy}px)`:''}if(fresh){void a.offsetWidth;a.style.transition=''}
       /* 잔상: 이 카드를 낸 뒤 적이 올 자리 */
       if(pre&&to<ap){const c=a.cloneNode(true),[gy,gs]=at(to/am);c.classList.add('gghost');if(go)c.classList.add('w');c.setAttribute('aria-hidden','true');c.style.translate=`0 ${gy}px`;c.style.scale=String(gs);a.after(c)}}}
   s.innerHTML=h;gapBarPre()}
-function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf-art')){a.style.translate='';a.style.scale=''}}
+function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf-art')){a.style.translate='';a.style.scale=''}const ep=$('#eplate');if(ep)ep.style.transform=''}
 /* 간격 막대 — 내 체력 패널 위 */
 function gapBarHTML(){const C=S.C;if(!C||C.over)return'';const fs=foes().filter(f=>alive(f)&&!f.noAct&&f.apMax>0);if(!fs.length)return'';
   const n=fs.length;

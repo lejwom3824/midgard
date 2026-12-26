@@ -33,10 +33,13 @@ function foeCardZoom(n,E){E=E||S.C&&S.C.E;const a=ACT[n];if(!a)return;const t=ac
 function stRows(box,first){const all=box?[...box.querySelectorAll('.chip')]:[];if(!all.length)return'';const hit=first!=null&&all.find(x=>chipText(x)===first),sorted=hit?[hit,...all.filter(x=>x!==hit)]:all;
   return`<div class="st-list">${sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return`<div${x===hit?' class="on"':''}><b>${sv?sv.outerHTML:''}${t}</b><span>${statusRule(t)||'설명이 아직 없습니다.'}</span></div>`}).join('')}</div>`}
 /* 적 상태창 (12/13) — 왼쪽 큰 창: 머리(소속 · 등급 · 이름 · Lv · 체력 · 불씨) · 탭(요약 · 패 · 패시브) · 아래 수치
-   요약 = 적의 덱을 작은 카드로(설명 없이, 장수는 겹친 카드와 ×N) · 지금 패에 있는 카드는 밝게 · 다음에 낼 카드 / 궁극기 표시 */
-function foeMini(n,f,k,mark){const a=ACT[n]||{},t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,nm=n.includes('-')?n.split('-').slice(1).join('-'):n;
-  return`<div class="fpm${mark?' '+mark:''}" data-n="${n}">${mark?`<span class="rib">${mark==='ul'?'궁극기':'다음'}</span>`:''}${k>=3?'<i class="lay l3"></i>':''}${k>=2?'<i class="lay l2"></i>':''}
-    <div class="scard${ult?' fult':''}" style="--fk:${FK_COL[t]}"><div class="lift"><div class="inner"><div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n,f)}</b></div><div class="cname"><span>${nm}${k>1?' ×'+k:''}</span></div><div class="art">${actArt(n)}</div><div class="ctext hasv"><div><div class="cvals">${(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} <span class="rng${a.lim?' lim':''}">${eShown(n,f,x)}</span></div>`).join('')||'—'}</div></div></div><div class="ctype">${(ult?'궁극기 · ':'')+TYPE_LABEL[ty]}</div></div></div></div></div></div>`}
+   요약 = 다음에 낼 카드 한 장을 크게, 덱 전체는 이름과 위력만 한 줄씩 · 지금 패에 있는 카드는 밝게 */
+/* 상태창 카드 (12/24): 다음에 낼 카드 한 장을 크게, 나머지는 한 줄에 이름 · 장수 · 위력. 누르면 크게 봄 */
+const actName=n=>n.includes('-')?n.split('-').slice(1).join('-'):n,actPow=(n,f)=>((ACT[n]||{}).d||[]).map(x=>`${DIE_NAME[x.t]} <b class="${ACT[n].lim?'lim':''}">${eShown(n,f,x)}</b>`).join(' · ');
+function foeNext(n,f){if(!n)return'<div class="fpnext none">지금 낼 수 있는 카드가 없습니다</div>';const a=ACT[n]||{},g=a.gim&&GIM[a.gim],t=[];
+  if(g)t.push(`${g.n}: ${g.t}`);if(a.vuln)t.push(`적중 시 취약 ${a.vuln}`);if(a.strip)t.push('방어도와 지속 효과 제거');if(a.tag)t.push(a.tag);if(a.desc&&a.desc!=='궁극기')t.push(a.desc);if(a.mercy)t.push('남은 체력만큼 공격');
+  return`<button class="fpnext${a.ult?' ul':''}" data-n="${n}">${foeFace(n,f)}<span class="fpn-t"><em>다음에 낼 카드${a.ult?' · 궁극기':''}</em><strong>${actName(n)}</strong>${actPow(n,f)?`<span class="fpn-p">${actPow(n,f)}</span>`:''}${t.length?`<small>${t.join('<br>')}</small>`:''}</span></button>`}
+function foeRow(n,f,k,mark,dim){const a=ACT[n]||{},t=actType(n);return`<button class="fpl${dim?' dim':''}${mark?' '+mark:''}" data-n="${n}" style="--fk:${FK_COL[t]}"><i>${actCost(n,f)}</i><span><b>${actName(n)}${k>1?` ×${k}`:''}</b><small>${actPow(n,f)||TYPE_LABEL[t==='sup'?'skill':t]}${mark==='ul'?' · 궁극기 준비':''}</small></span></button>`}
 function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key]||{};if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
@@ -50,14 +53,13 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   /* 패시브: 비스듬한 이름표 + 그 아래 설명, 설명 속 키워드는 색으로 */
   const KWR=/(표식(?: [ⅠⅡⅢⅣⅤ]+)?|취약|약화|골절|노여움|드러남|파쇄|소각|허약|깨짐|방어도|도망|궁극기|필중|회피 불가)/g,kw=t=>String(t).replace(KWR,'<em>$1</em>');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div class="fpp" data-pas="${n}"><b>${n}</b><p>${kw(t)}</p></div>`),...(f.traits||[]).map(t=>`<div class="fpp"><b>${t}</b><p>${kw(TRAITS[t]?TRAITS[t].text:'')}</p></div>`)];
-  let nx=null,nk=-1;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0){nk=k;nx=f.hand[k]}}}catch(e){}
-  const mk=n=>f.ultArmed===n?'ul':n===nx?'nx':'';
+  let nx=null;try{if(!f.noAct&&f.hand&&f.hand.length){const k=foePick(f);if(k>=0)nx=f.hand[k]}}catch(e){}
   let body='';
   if(hid)body='<div class="hint">???</div>';
   else if(tab==='sum'){const cnt={},src=[...(f.hand||[]),...(f.fdeck||[]),...(f.fdisc||[])];for(const n of src)cnt[n]=(cnt[n]||0)+1;if(!src.length&&d.deck)Object.assign(cnt,d.deck);
     const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
-    body=`<div class="fpdeck">${L.map(n=>foeMini(n,f,cnt[n],mk(n)).replace('class="fpm',`class="fpm${(f.hand||[]).includes(n)?'':' dim'}`)).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
-  else if(tab==='hand')body=`<div class="fpdeck fphand" data-st="hand">${(f.hand||[]).map((n,i)=>foeMini(n,f,1,f.ultArmed===n?'ul':i===nk?'nx':''))/* 같은 카드가 여러 장이어도 낼 한 장에만 */.join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 오른쪽 카드부터 냅니다</div>`;
+    body=`${foeNext(nx,f)}<div class="fplist">${L.map(n=>foeRow(n,f,cnt[n],f.ultArmed===n?'ul':'',!(f.hand||[]).includes(n))).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
+  else if(tab==='hand')body=`${foeNext(nx,f)}<div class="fplist" data-st="hand">${(f.hand||[]).map(n=>foeRow(n,f,1,f.ultArmed===n?'ul':'')).join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 뒤쪽 카드부터 냅니다</div>`;
   else body=`<div class="fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stBox&&stBox.querySelector('.chip')?`<div class="fpst"><div class="fpsth">걸린 상태</div>${stRows(stBox,first)}</div>`:''}`;
   const gap=lvGap(f),hit=pHit(f),db=Math.round(distB(f));
   const tabs=f.noAct?'':`<div class="fp-tabs"><button class="${tab==='sum'?'on':''}" data-tab="sum">요약</button><button class="${tab==='hand'?'on':''}" data-tab="hand">패</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>`;
@@ -72,7 +74,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
       <div data-st="hit"><span>내 적중률</span><b class="${hid?'':hit<50?'bad':'good'}">${Q(hit+'%')}</b></div>${f.noAct?'':`<div data-st="dist"><span>거리 보정</span><b>${Q('+'+db)}</b></div><div data-st="ap"><span>남은 거리</span><b>${Q(`${f.ap??0} / ${f.apMax??0}`)}</b></div>`}<div data-st="atk"><span>레벨 차이</span><b class="${hid||!gap?'':gap<0?'bad':'good'}">${Q((gap>0?'+':gap<0?'−':'')+Math.abs(gap))}</b></div></div></div>`;
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
   /* 카드를 누르면 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
-  m.querySelectorAll('.fpm').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n,f)});
+  m.querySelectorAll('.fpl,.fpnext[data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n,f)});
   m.querySelectorAll('.fpp em').forEach(el=>el.onclick=e=>{e.stopPropagation();const pn=m.querySelector('.foep');pn.querySelectorAll('.kwtip').forEach(x=>x.remove());
     const tip=statusRule(el.textContent);if(!tip)return;const r=el.getBoundingClientRect(),pr=pn.getBoundingClientRect(),sc=pr.width/pn.offsetWidth||1,d=document.createElement('div');d.className='kwtip';
     d.innerHTML=`<b>${el.textContent}</b>${tip}`;pn.appendChild(d);d.style.left=Math.max(8,Math.min(pn.offsetWidth-d.offsetWidth-8,(r.left-pr.left)/sc))+'px';d.style.top=((r.bottom-pr.top)/sc+6)+'px'});
@@ -131,8 +133,8 @@ function foeChipsOf(E){const C=S.C;
   if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
   if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);
   if(E.knight&&E.hurtT===C.turn)chips.push(`<span class="chip bad">원호 방어만</span>`);
-  if(E.boss){chips.push(`<span class="chip brass">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
-    if(knAlive(E).length)chips.push(`<span class="chip good">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);if(E.phase===2)chips.push(`<span class="chip">승리: 퇴각 ${C.knOut||0} / ${KN_OUT} · 체력 80% 이하</span>`);
+  if(E.boss){chips.push(`<span class="chip brass bph">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
+    if(knAlive(E).length)chips.push(`<span class="chip good bph">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);if(E.phase===2)chips.push(`<span class="chip"><i class="wl">승리: </i>퇴각 ${C.knOut||0}/${KN_OUT} · 체력 80% 이하</span>`);
     if(E.pendPhase)chips.push(`<span class="chip bad">페이즈 ${E.pendPhase} 준비</span>`);
     if(E.human)chips.push(`<span class="chip" data-full="인간의 몸 명중 -${E.human*5}">인간의 몸</span>`);
 }

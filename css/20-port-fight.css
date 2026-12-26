@@ -1,0 +1,131 @@
+/* ================= 휴대폰 세로 전투 (js/60-port-fight.js) · 적 상태창 =================
+   무대 너비 900이 휴대폰 너비 약 380에 맞춰 줄어듦(약 0.42배): 글자 12px = 29, 누르는 곳 44px = 104
+   전투 밖의 세로 화면과 태블릿은 css/16-screen-fit.css 그대로 */
+#stage.phone.port{--t12:29px;--b44:104px}
+/* 위쪽 줄 */
+#stage.phone.port #topbar:has(#fbtns){height:112px;padding:0 16px;font-size:29px;gap:8px}
+#stage.phone.port #topbar:has(#fbtns) .tb-l,#stage.phone.port #topbar:has(#fbtns) .tb-r{gap:8px}
+#stage.phone.port #topbar:has(#fbtns) .tb-chip,#stage.phone.port #topbar:has(#fbtns) .tb-r .tb-chip:not(.tb-hp){height:64px;font-size:29px;padding:0 14px;position:relative}
+#stage.phone.port #topbar:has(#fbtns) button.tb-chip::after{content:'';position:absolute;inset:-20px -4px}
+#stage.phone.port #topbar:has(#fbtns) .tb-fl{border-left:0;padding-left:0;margin-left:0;font-size:29px}
+#stage.phone.port #topbar:has(#fbtns) #menuBtn{width:104px;height:88px;font-size:44px;position:relative}
+#stage.phone.port #topbar:has(#fbtns) #menuBtn::after{content:'';position:absolute;inset:-12px -16px}
+#stage.phone.port #topbar:has(#fbtns) .tb-hpbar{display:none}
+#stage.phone.port #topbar:has(#fbtns) .tb-r .tb-chip:not(button){display:none}/* 전투 중에는 가운데 턴 표시 자리 */
+#stage.phone.port #modal>.panel:has(.gmf){width:820px!important}
+/* 전투 아래쪽 */
+#stage.phone.port #dockL.fight{display:none}
+#stage.phone.port #dockR.fight{left:328px;right:auto;top:auto;bottom:24px}
+#stage.phone.port #dockR.fight .plate-btn{width:140px;height:150px;font-size:29px;font-weight:700;padding:0 8px;white-space:normal;line-height:1.35;border-radius:var(--t-r)!important}
+#stage.phone.port:has(#tossCancel) #dockR.fight{display:none}
+#stage.phone.port #piles{gap:0}
+#stage.phone.port .pile{width:138px;font-size:29px}#stage.phone.port .pile b{font-size:46px}
+#stage.phone.port #piles .pilex:not(:has(#tossCancel)),#stage.phone.port #piles .pilex .plate-btn:not(#tossCancel){display:none}
+#stage.phone.port #piles #tossCancel{width:140px;min-height:150px;font-size:30px}
+#stage.phone.port #endTurn{width:auto!important;flex:1 1 0;min-width:0;height:150px!important;margin-left:172px;font-size:46px!important;letter-spacing:.08em!important;white-space:nowrap}
+#stage.phone.port:has(#tossCancel) #endTurn{margin-left:14px}
+#stage.phone.port[data-ui] .pile{width:112px}#stage.phone.port[data-ui] #dockR.fight{left:266px}#stage.phone.port[data-ui] #dockR.fight .plate-btn{width:112px}#stage.phone.port[data-ui] #endTurn{margin-left:140px;font-size:34px!important}
+/* 내 상태 */
+#stage.phone.port .pp-name small{font-size:29px}#stage.phone.port #ppanel .shield b{font-size:29px}
+#stage.phone.port .gapbar .gw,#stage.phone.port .gapbar .gmk,#stage.phone.port .gapbar .gme{font-size:29px}#stage.phone.port .gapbar .gmk{min-width:46px;height:46px}#stage.phone.port .gapbar .gmk small{font-size:29px}
+#stage.phone.port .chip{font-size:29px}
+/* 내 패: 설명 글을 12px 이상으로, 그림 칸은 그만큼 낮게 */
+#stage.phone.port #hand .card{font-size:calc(18.5px*var(--uip,1)*var(--hs,1))}
+#stage.phone.port #hand .cname,#stage.phone.port #hand .cname.long{height:3.3em}
+#stage.phone.port #hand .art{height:4.6em}
+#stage.phone.port #hand .ctext.hasv .cfx{font-size:.96em;line-height:1.16}#stage.phone.port #hand .ctext .cvals{font-size:1.02em}
+#stage.phone.port #hand .ctype{font-size:1.52em;margin-bottom:.6em}
+/* 적 이름표 */
+#stage.phone.port .ename small,#stage.phone.port .uf-plate b small,#stage.phone.port .uf-plate>small{font-size:29px}
+#stage.phone.port .uf-plate .fhp{height:40px}#stage.phone.port .uf-plate .fhp em{font-size:29px;line-height:40px;white-space:nowrap}
+#stage.phone.port #toast{top:124px;font-size:29px;max-width:560px}#stage.phone.port #toast *{font-size:29px}
+/* 보스전 */
+#bossbar{display:none}
+#stage.phone.port.bossf #bossbar{display:block;position:absolute;left:24px;right:24px;top:calc(116px*var(--uiz,1));cursor:pointer}
+#stage.phone.port #bossbar .bbc{justify-content:flex-start;gap:8px;margin:0}
+#stage.phone.port #bossbar :is(#eplate,.bbx){position:relative;left:auto;top:auto;translate:none;width:100%;display:grid;gap:6px}
+#stage.phone.port #bossbar .ename{font-size:40px;text-align:left;white-space:nowrap}
+#stage.phone.port #bossbar .ebar{height:48px;margin-top:0}#stage.phone.port #bossbar .ebar span{font-size:34px;line-height:48px}
+#stage.phone.port #bossbar #echips{position:static;translate:none;width:auto;justify-content:flex-start;gap:8px;transform:none}
+.ebar u.bmk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffd36a;box-shadow:0 0 8px #ffd36a;z-index:2;pointer-events:none}
+#stage.phone.port.bossf #toast{top:auto;bottom:var(--tob,900px);left:24px;right:24px;max-width:none;align-items:center;zoom:1}#stage.phone.port.bossf #toast .tmsg:nth-last-child(n+3){display:none}
+#stage.phone.port.bossf #foefigs .uf-plate{width:calc(var(--pw) - 14px)}#stage.phone.port.bossf #foefigs .uf-plate>b{display:none}
+#stage.phone.port.bossf #foefigs .uf-plate .fhp{height:44px;margin-top:0}#stage.phone.port.bossf #foefigs .uf-plate .fhp em{font-size:32px;line-height:44px;position:absolute!important;inset:0;display:block;text-align:center!important;padding:0!important}
+#stage.phone.port.bossf #foefigs .chip{white-space:normal;line-height:1.15;text-align:center}
+/* ☰ 메뉴 */
+.gmf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.gmf .choice:disabled{opacity:.45}
+/* 적 상태창 */
+.foep .fpnext{display:flex;align-items:stretch;gap:20px;width:100%;padding:14px;border:1px solid #ff9a3c;border-radius:12px;background:#1a130c;color:#e9dfc8;text-align:left;font:inherit;cursor:pointer}
+.foep .fpnext.ul{border-color:#ffd36a}.foep .fpnext.none{justify-content:center;border-color:#3b434d;background:none;color:#8e8370;cursor:default}
+.foep .fpnext .scard{font-size:7.6px!important;pointer-events:none}
+.fpn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.fpn-t em{font-style:normal;color:#ff9a3c;font-weight:700;font-size:15px}.fpnext.ul em{color:#ffd36a}
+.fpn-t strong{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.15;color:#f1e3c4}.fpn-p{font-size:18px}.fpn-p b{font-size:24px;color:#f1e3c4}.fpn-t small{font-size:15px;line-height:1.45;color:#cfc4ae;word-break:keep-all}
+.foep .lim{color:#ff6a5a!important}
+.foep .fplist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.foep .fpl{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 10px;border:1px solid #3b434d;border-left:4px solid var(--fk);border-radius:8px;background:#11151a;color:#e9dfc8;text-align:left;font:inherit;cursor:pointer}
+.foep .fpl.dim{opacity:.5}.foep .fpl.ul{border-color:#ffd36a}
+.foep .fpl>i{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px;background:#b8925a;color:#1a120a}
+.foep .fpl>span{min-width:0;display:flex;flex-direction:column}.foep .fpl span>b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foep .fpl small{font-size:15px;color:#b9ae98}
+#stage.phone.port #modal.side.fleft>.foep{max-height:72%}
+#stage.phone.port .foep .psub{font-size:29px}#stage.phone.port .foep .fpnm small,#stage.phone.port .foep .fphp>span,#stage.phone.port .foep .fpnote,#stage.phone.port .foep .fpsth,#stage.phone.port .foep .fpc,#stage.phone.port .foep .fphp .bar u em{font-size:29px}
+#stage.phone.port .foep .fphp .bar{height:20px}#stage.phone.port .foep .fphp .bar u em{top:26px}
+#stage.phone.port .foep .fpx{min-height:88px;min-width:120px;font-size:30px}
+#stage.phone.port .fp-tabs button{font-size:31px;min-height:var(--b44)}
+#stage.phone.port .foep .fpbody{padding-top:6px}
+#stage.phone.port .fpn-t em{font-size:29px}#stage.phone.port .fpn-t strong{font-size:46px}#stage.phone.port .fpn-p{font-size:31px}#stage.phone.port .fpn-p b{font-size:40px}#stage.phone.port .fpn-t small{font-size:29px;line-height:1.35}
+#stage.phone.port .foep .fpl{min-height:var(--b44)}#stage.phone.port .foep .fpl>i{width:48px;height:48px;font-size:30px}#stage.phone.port .foep .fpl span>b{font-size:32px}#stage.phone.port .foep .fpl small{font-size:29px}
+#stage.phone.port .foep .fpfoot span{font-size:29px}#stage.phone.port .foep .fpfoot b{font-size:34px}
+#stage.phone.port .foep .fpp b{font-size:31px}#stage.phone.port .foep .fpp p,#stage.phone.port .foep .kwtip,#stage.phone.port .foep .kwtip b{font-size:29px}
+/* 내 방어도 숫자 (7-hud의 !important를 이김) */
+#stage.phone.port #ppanel .shield b{font-size:29px!important;width:auto!important;min-width:52px;height:48px!important;padding:0 8px;transform:none;clip-path:none!important;border-radius:10px}
+#stage.phone.port .ebar span,#stage.phone.port .uf-plate .fhp em{font-size:29px}
+#stage.phone.port .gapbar .gmk{margin-left:-14px}
+#stage.phone.port #ppanel .shield{gap:6px}#stage.phone.port #ppanel .shield b{min-width:44px;padding:0 5px}
+#stage.phone.port #ppanel{top:auto;bottom:var(--ppb,640px)}
+#stage.phone.port .pile{word-break:keep-all}
+#stage.phone.port[data-ui] .tb-mid{left:36%;letter-spacing:0}#stage.phone.port[data-ui] .tb-mid::before,#stage.phone.port[data-ui] .tb-mid::after{display:none}
+#stage.phone.port[data-ui="x"] .pp-hp{flex:1 1 60%!important}
+/* UI 크게 · 매우 크게: 기본 글자가 이미 커졌으므로 넘치는 곳은 덜 키움 */
+#stage.phone.port.multi #eplate{zoom:1}#stage.phone.port.bossf #bossbar #eplate{zoom:1}
+#stage.phone.port[data-ui] .tb-mid{left:50%}
+/* 보스전에서 에인헤랴르가 대상일 때: 막대와 지금 체력만 */
+#stage.phone.port.bossf #enemy #eplate{width:calc(var(--pw) - 14px)}#stage.phone.port.bossf #enemy #eplate .ename{display:none}
+#stage.phone.port.bossf #enemy #eplate .ebar{height:44px;margin-top:0}#stage.phone.port.bossf #enemy #eplate .ebar span{position:absolute;inset:0;display:block;text-align:center;padding:0;font-size:32px;line-height:44px}
+#stage.phone.port.bossf #enemy #echips .chip{white-space:normal;line-height:1.15;text-align:center}
+#stage.phone.port.bossf .ufoe[data-boss] .uf-plate{display:none}#stage.phone.port.bossf .uf-plate>small{display:none}/* 방어도는 아래 칩에 있음 */
+#bossbar .bbx .ebar{display:flex;align-items:center;justify-content:flex-end;overflow:visible}#bossbar .bbx .ebar>span{padding-right:10px}
+#stage.phone.port.bossf #ppanel{zoom:min(var(--uiz,1),1.05)}#stage.phone.port.bossf #enemy #eplate .blk{display:none}#stage.phone.port.bossf #enemy #eplate .ebar{margin-left:0}
+/* 손패 글은 보이는 폭 안에 */
+#stage.phone.port #hand .card:not(.hover):not(.dragging):not(.zoom) :is(.cname,.ctext){box-sizing:border-box;max-width:calc(100%*var(--vis,1))}
+/* 보스 체력 숫자는 불씨 옆 왼쪽 — 눈금과 겹치지 않게 */
+#stage.phone.port #bossbar .ebar{justify-content:flex-start!important;gap:16px;padding-left:8px}#stage.phone.port #bossbar .ebar .ecost{position:relative!important;left:auto;top:auto;translate:none;transform:none}
+/* 2페이즈 막대 밑에는 이기는 조건과 걸린 상태만, 나머지는 눌러서 봄 */
+#stage.phone.port.multi #bossbar .bph,#stage.phone.port #bossbar .wl{display:none}.chip .wl{font-style:normal}
+#eplate,.uf-plate{transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+#stage.phone.port #hand .card :is(.cname,.ctext){align-self:flex-start}
+#stage.phone.port #hand .ctext.hasv .cfx,#stage.phone.port #hand .ctext .cvals{font-size:max(29px,.94em)}#stage.phone.port #hand .ctext:not(.hasv) .cfx{font-size:max(29px,.8em);line-height:1.2}
+#stage.phone.port #hand.h4 .art{height:2.6em}#stage.phone.port #hand.h5 .art{height:1.1em}#stage.phone.port #hand.h5 .zoom .art{height:4em}
+/* 다섯 종류부터 이름은 불씨 값 밑에 */
+#stage.phone.port #hand.h5 .cname,#stage.phone.port #hand.h5 .cname.long{height:4.9em;padding:2.75em .1em 0 .4em;align-items:flex-start;font-size:29px;line-height:1.05}#stage.phone.port #hand.h5 .ctext{padding:0 .05em 0 .32em}#stage.phone.port #hand.h5 .ctype{white-space:nowrap;max-width:calc(100%*var(--vis,1));overflow:hidden}
+#stage.phone.port #hand.h5 .ctext :is(.cfx,.cvals){font-size:29px;line-height:1.12}
+/* 다섯 종류부터는 가린 카드에 이름과 수치만 — 누르면 전부 보임 */
+#stage.phone.port #hand.h5 .card:not(.hover):not(.dragging):not(.zoom):not([style*="--vis: 1"]) .ctext.hasv .cfx{display:none}
+#stage.phone.port #hand.h6 .ctext :is(.cfx,.cvals){letter-spacing:-.04em}
+/* 상태창을 연 동안 알림이 글을 덮지 않게 */
+#stage.phone.port:has(.foep) #toast{visibility:hidden}
+/* 눌러서 뒤집은 카드는 옆 카드 위로 */
+#stage.phone.port #hand .card.flipped:not(.dragging):not(.zoom){z-index:40!important}
+/* 전투 위쪽 버튼 — Lv는 내 상태 칸에, 특성은 ☰ 메뉴에 */
+#fbtns{display:flex;gap:10px;margin-right:4px}
+#stage.phone.port #topbar:has(#fbtns) :is(#lvBtn,#trBtn){display:none!important}
+#stage.phone.port #topbar:has(#fbtns) .tb-mid{position:static;translate:none;transform:none;margin:0 auto 0 14px;order:1}#stage.phone.port #topbar:has(#fbtns) .tb-r{order:2;margin-left:0}#stage.phone.port #topbar:has(#fbtns){justify-content:flex-start}
+#stage.phone.port #fbtns .plate-btn{position:relative;min-width:124px;height:88px;padding:0 10px;font-size:29px;font-weight:700;line-height:1.08;white-space:nowrap}
+#stage.phone.port #fbtns .plate-btn b{display:block;color:var(--brass-hi)}#stage.phone.port #fbtns .plate-btn::after{content:'';position:absolute;inset:-12px -5px}
+#stage.phone.port #fbtns .plate-btn:disabled{opacity:.45}
+#stage.phone.port .foep .fpnext .scard{font-size:13px!important}
+#stage.phone.port #topbar:has(#fbtns){zoom:1}#stage.phone.port.bossf #bossbar{top:116px}
+/* 휴대폰 가로 상태창: 자리가 낮아 다음 카드는 글만 */
+.low .foep .fpnext{padding:8px 12px}.low .foep .fpnext .scard{display:none}.low .foep .fpn-t{gap:2px}.low .foep .fpn-t strong{font-size:22px}.low .foep .fpn-t small{font-size:max(15px,var(--f11));line-height:1.3}.low .foep .fpl small{font-size:max(15px,var(--f11))}.low .foep .fplist{margin-top:8px}
+.low .foep .fpbody{padding-top:4px!important;margin-top:0!important}
+/* UI 크게 · 매우 크게: 뽑을 카드 · 버린 카드 이름이 칸을 넘지 않게 */
+#stage.phone.port[data-ui] .pile{height:150px;font-size:calc(31px/var(--uiz,1))}

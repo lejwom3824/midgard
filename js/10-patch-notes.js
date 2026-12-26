@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.18.103.35','12/27','휴대폰 세로 전투 · 다크 모드',{u:['휴대폰 세로 전투: 적과 카드를 크게, 턴 종료 · AUTO는 맨 아래, 도망치기 · 덱 · 보관함은 위쪽 단추로 — 계산 로그는 ☰ 메뉴','휴대폰 세로 보스전: 보스 이름과 체력을 화면 위 긴 막대로, 에인헤랴르는 지금 체력만','적 상태창: 다음에 낼 카드를 크게, 나머지는 이름과 위력을 한 줄씩','설정: 다크 모드 — 배경과 창을 검게, 밝은 빛을 낮춤. 달이 뜨는 설정은 「시작 화면 달」로 이름을 바꿈']}],
   ['V1.18.102.35','12/27','보관함 첫 화면',{f:['인트로를 끝까지 본 뒤 보관함이 빈 장비 탭으로 열리던 것 — 이제 카드 탭으로 열림']}],
   ['V1.18.102.34','12/25','저장 기록 초기화',{x:['저장 기록: 이 버전을 처음 열 때 한 번, 그 브라우저에 남아 있던 기록을 전부 지움 — 세계선 · 남긴 카드 · 플레이 기록 · 튜토리얼과 0장 기록 · 설정','지워진 기록은 되돌릴 수 없음 — 0장부터 다시 시작하고, 그 뒤에 새로 쌓인 기록은 그대로 남음']}],
   ['V1.18.101.34','12/25','내 궁극기 연출',{u:['처단: 칼을 들어 올림 → 정적 → 한 번에 내려침 — 방어도가 있으면 머리 위에서 막힘','익투스: 적의 한 점을 겨눔 → 당김 → 찌름 → 뽑음 — 빗나가면 옆으로 지나감','두 궁극기 모두 배경만 어두워지고 적은 그대로 보임','훈련장 연출 보기: 처단(방어도) · 익투스(드러남 · 빗나감) 추가']}],
@@ -104,6 +105,9 @@ function openPatch(back){
 /* 설정 (V2.39.83.23 시안) — 깎은 모서리 판, 목록 줄 · 아이콘 닫기 · 뒤로 */
 const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BACK='<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',I_GO='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 /* 설정 = 환경 설정만 (소유자 12월 11일: 설정에는 설정과 관련된 항목만). 패치 내역 · 저장 기록 · 개발자 모드는 「게임 외」와 게임 중 메뉴로 옮김 */
+/* 다크 모드(SET.dim) — 시작 화면 달(SET.dark)과는 별개 (css/21-dark.css) */
+function dimMode(){$('#wrap').classList.toggle('dk',!!SET.dim)}
+dimMode();
 function openSettings(){openEnvSettings()}
 /* 환경 설정 — 화면 · 소리 · 전투 · 안내 네 묶음 (PC 두 칸, 휴대폰 한 줄) */
 function openEnvSettings(){
@@ -111,7 +115,7 @@ function openEnvSettings(){
   const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
   const grp=(n,...x)=>`<section class="sgrp"><h3>${n}</h3>${x.join('')}</section>`,old=m.querySelector('.senv'),top=old?old.scrollTop:0;
   m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div><div class="sgrps">
-    ${grp('화면',`<div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>`,sw('sDark','다크 모드',!!SET.dark,'시작 화면에 태양 대신 달이 뜸'))}
+    ${grp('화면',`<div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>`,sw('sDim','다크 모드',!!SET.dim,'배경과 창을 검게, 밝은 빛을 낮춤'),sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'))}
     ${grp('전투',sw('sDfocus','위력 주사위',SET.dfocus!==false,'끄면 맞은 자리에 숫자만 뜸'),sw('sShake','화면 흔들림',!!SET.shake),sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임'))}
     ${grp('소리',sw('sSound','효과음',!!SET.sound),`<div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>`,`<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>`)}
     ${grp('안내',sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림'),sw('sTips','전환 팁',!!SET.tips))}</div></div>`;
@@ -122,6 +126,7 @@ function openEnvSettings(){
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;saveSet();if(SET.sound)sfx('test');openEnvSettings()};
+  $('#sDim').onclick=()=>{SET.dim=!SET.dim;saveSet();dimMode();openEnvSettings()};
   $('#sDark').onclick=()=>{SET.dark=!SET.dark;saveSet();skyMode();openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
   $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};
