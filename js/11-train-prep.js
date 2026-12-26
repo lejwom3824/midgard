@@ -110,7 +110,7 @@ async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return 
   S.busy=true;const E=C.E,hold=ms=>wait(REDUCED?Math.min(ms,400):ms);
   try{
     if(k==='chime'){for(let i=1;i<=5;i++){markChime(i);await wait(i<5?520:1600)}}
-    else if(k==='p_purge'||k==='p_purgeB'||k==='p_ich'||k==='p_ichM'){C.purgeShow=null;if(k[2]==='p'){C.pPurge=3;renderPlayer()}await myUltShow(k[2]==='p'?'u_purge':'u_ichthys',{tg:1,blocked:k==='p_purgeB',expo:k==='p_ich',miss:k==='p_ichM'});C.purgeShow=null;C.pPurge=0;renderPlayer()}
+    else if(k==='p_purge'||k==='p_purgeB'||k==='p_ich'||k==='p_ichM'){C.purgeShow=null;if(k[2]==='p'){C.pPurge=3;renderPlayer()}await myUltShow(k[2]==='p'?'u_purge':'u_ichthys',{blocked:k==='p_purgeB',expo:k==='p_ich',miss:k==='p_ichM'});C.purgeShow=null;C.pPurge=0;renderPlayer()}
     else if(k==='p_exec'){const id='u_exec';if(id==='u_exec'){E.pmk=pmkOf(E);E.pmk.lv=5}await ultDash(id);await wait(500);await ultBack();if(E.pmk)E.pmk.lv=0}
     else if(k.startsWith('e_')||k.startsWith('u:')){const name=k.startsWith('u:')?k.slice(2):k==='e_purge'?'명령 이행-처단':'행동-처형 집행',n=k.startsWith('e_exec')?+k.slice(-1):0,keep=C.mk.lv;if(k.startsWith('e_')){C.mk.lv=n;renderCombat()}
       E.ulting=true;ultCheck();await foeUltFx(E,name);if(C.ultFx)await C.ultFx.impact();await wait(450);await foeUltEnd(E,name);C.mk.lv=keep;renderCombat()}
