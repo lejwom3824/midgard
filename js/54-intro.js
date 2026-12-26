@@ -97,7 +97,7 @@ function add(tag,cls,txt,css){const e=document.createElement(tag);e.className=cl
 function finish(){
   const me=I;if(!me)return;I=null;clearInterval(me.timer);document.removeEventListener('pointerdown',me.touch,true);
   (me.fz||[]).forEach(a=>{try{a.play()}catch(e){}});INTRO_FX.stop();(me.brk||[]).forEach(f=>f());me.els.forEach(e=>e.remove());for(const e of[$('#bg'),$('#enemy'),$('#usvg')])if(e){e.style.scale=e.style.translate=e.style.transformOrigin=e.style.zIndex=''}for(const a of document.getAnimations())if(a.id==='intro')a.cancel();
-  for(const id of['ucdim','ucut','ucutE0','ucutE1'])$('#'+id)?.remove();
+  for(const id of['ucdim','ucut','ucutE0','ucutE1'])$('#'+id)?.remove();S.prepTab=null;/* 인트로가 연 장비 탭이 본편 보관함에 남지 않게 */
   if(S.C)S.C.over=true;SET.auto=me.setAuto;closeModal();
   stage.classList.remove('introing');S.run=null;S.C=null;S.busy=false;try{hideCombatUI()}catch(e){}unmount();renderTop();viewFor('title');S.screen='ch0';
   $('#screen').innerHTML='';me.done();
