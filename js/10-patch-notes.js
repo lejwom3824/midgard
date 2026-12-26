@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.18.104.35','12/27','타격 박자 · 카드에서 뜨는 숫자',{u:['위력 숫자: 카드를 내면 카드가 올라온 자리에서 숫자가 돌다가, 터지는 순간 맞은 자리에 멈춤 — 그 카드 범위에서 높게 나오면 금빛, 낮게 나오면 흐리게','후 발동: 발도술 · 갈라내기는 베고 지나간 뒤 한 박자 늦게 터짐 — 일섬은 그대로','극 후 발동: 천근추는 떨어진 뒤 정적이 지나고 파편과 함께 숫자가 뜸','쫘라락: 으스러트리기 · 분쇄 · 뼈와 살의 해체학은 작은 숫자가 이어서 뜬 뒤 합계가 마지막에 뜸 — 방어도에 막힌 몫은 막힘 색으로 먼저, 적이 쓸 때도 같음','가장 센 타격 연출: 피해 60 이상 → 적 최대 체력의 15% 이상 — 5% 미만은 약하게, 5~15%는 중간으로','타격 뒤 대기: 0.15초 → 약 0.05초 · 중 0.1초 · 강 0.18초','빗나감: 휘두르는 궤적이 맞을 때와 같고, 터지는 순간에 갈림'],x:['위력 주사위 창과 설정 「위력 주사위」']}],
   ['V1.18.103.35','12/27','휴대폰 세로 전투 · 다크 모드',{u:['휴대폰 세로 전투: 적과 카드를 크게, 턴 종료 · AUTO는 맨 아래, 도망치기 · 덱 · 보관함은 위쪽 단추로 — 계산 로그는 ☰ 메뉴','휴대폰 세로 보스전: 보스 이름과 체력을 화면 위 긴 막대로, 에인헤랴르는 지금 체력만','적 상태창: 다음에 낼 카드를 크게, 나머지는 이름과 위력을 한 줄씩','설정: 다크 모드 — 배경과 창을 검게, 밝은 빛을 낮춤. 달이 뜨는 설정은 「시작 화면 달」로 이름을 바꿈']}],
   ['V1.18.102.35','12/27','보관함 첫 화면',{f:['인트로를 끝까지 본 뒤 보관함이 빈 장비 탭으로 열리던 것 — 이제 카드 탭으로 열림']}],
   ['V1.18.102.34','12/25','저장 기록 초기화',{x:['저장 기록: 이 버전을 처음 열 때 한 번, 그 브라우저에 남아 있던 기록을 전부 지움 — 세계선 · 남긴 카드 · 플레이 기록 · 튜토리얼과 0장 기록 · 설정','지워진 기록은 되돌릴 수 없음 — 0장부터 다시 시작하고, 그 뒤에 새로 쌓인 기록은 그대로 남음']}],
@@ -116,14 +117,13 @@ function openEnvSettings(){
   const grp=(n,...x)=>`<section class="sgrp"><h3>${n}</h3>${x.join('')}</section>`,old=m.querySelector('.senv'),top=old?old.scrollTop:0;
   m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div><div class="sgrps">
     ${grp('화면',`<div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>`,sw('sDim','다크 모드',!!SET.dim,'배경과 창을 검게, 밝은 빛을 낮춤'),sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'))}
-    ${grp('전투',sw('sDfocus','위력 주사위',SET.dfocus!==false,'끄면 맞은 자리에 숫자만 뜸'),sw('sShake','화면 흔들림',!!SET.shake),sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임'))}
+    ${grp('전투',sw('sShake','화면 흔들림',!!SET.shake),sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임'))}
     ${grp('소리',sw('sSound','효과음',!!SET.sound),`<div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>`,`<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>`)}
     ${grp('안내',sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림'),sw('sTips','전환 팁',!!SET.tips))}</div></div>`;
   if(top)m.querySelector('.senv').scrollTop=top;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   const forgeOpen=$('#forgeOpen');forgeOpen.disabled=!SET.sound;forgeOpen.onclick=combatSound.panel;
-  $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;saveSet();if(SET.sound)sfx('test');openEnvSettings()};
   $('#sDim').onclick=()=>{SET.dim=!SET.dim;saveSet();dimMode();openEnvSettings()};

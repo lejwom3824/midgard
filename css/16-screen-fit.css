@@ -19,7 +19,6 @@
 #stage.pad.land #dockR.fight{bottom:264px}
 #stage.pad.land .pile,#stage.pad.land .ename small,#stage.pad.land .pp-name small,#stage.pad.land .uf-plate b small,#stage.pad.land #piles .pile{font-size:max(13px,var(--f11))}
 .pad .sopt{min-height:var(--tap);box-sizing:border-box}
-.df-res b{transform-origin:0 0}
 /* ---------- 휴대폰 공통 (--tap: 손가락 40px · --f11: 글자 11px) ---------- */
 #stage{--tap:54px;--f11:15px}
 /* 켜고 끄는 단추: 보이는 것보다 넓게 눌림 */
@@ -104,8 +103,6 @@
 .low .shopmain>.ap-h:first-child,.low .shopside .ap-h{display:none}.low .shoplay{grid-template-columns:minmax(0,1fr) 150px;gap:14px}.low .shoppanel .scard{font-size:9.6px}.low .shoppanel .cardpick{gap:2px}.low .shopside{padding:8px}
 .low .ap-top{flex-wrap:nowrap!important;gap:14px!important}.low .ap-top .psub{display:none}.low .ap-top .ptitle{font-size:24px;white-space:nowrap}.low .aprep .dbtn{padding:5px 11px;white-space:nowrap}.low .aprep .diffbar{flex-wrap:nowrap}
 .low #ppanel .shield{font-size:0!important}
-.phone .df-pow,.phone .df-pow small,.phone .df-res em,.phone .df-lb{font-size:var(--f11)!important}.phone .df-info{gap:4px}
-.low #dfocus{padding:10px 20px 12px;top:44%;gap:4px}.low #dfocus.foe{top:44%}
 .phone #topbar{pointer-events:none}.phone #topbar>*{pointer-events:auto}.phone #topbar .tb-mid{pointer-events:none}
 .phone.port #topbar .tb-mid{position:static;transform:none;order:1;white-space:nowrap}.phone.port #topbar:has(.tb-mid)>:nth-child(2){order:2;margin-left:auto}
 #stage.phone.port[data-ui="x"] #ppanel .pp-name{display:none}

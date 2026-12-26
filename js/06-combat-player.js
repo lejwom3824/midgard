@@ -303,30 +303,7 @@ async function apTick(n=1){
   S.busy=false;renderCombat();
 }
 /* 공격 주사위 하나: 굴림 → 명중 판정 → 최종 데미지 공식 → 방어도 */
-/* 주사위 연출 (V26) — 주사위가 굴러간 뒤 위력과 피해를 가운데에 크게 보여 주고 나서 공격이 들어감 · 누르면 빨리 넘김 · 설정에서 끔 */
-let DF_T=0,DF_SKIP=false;
-/* 위력 주사위를 끄면: 창 없이 바로 공격이 나가고, 맞은 자리의 숫자가 돌다가 멈춤 (rollNum, 13-fx.js) — 굴린 값은 DF_Q로 넘김 */
-let DF_Q=null;
-const dfOff=()=>SET.dfocus===false&&!REDUCED;
-function dfNote(o){DF_Q={who:o.foe?'player':'enemy',q:o.b>o.a&&typeof o.r0==='number'?clamp((o.r0-o.a)/(o.b-o.a),0,1):.5,t:performance.now()}}
-async function diceFocus(o){
-  if(dfOff()&&S.screen==='combat'){dfNote(o);return}
-  if(REDUCED||SET.dfocus===false||S.screen!=='combat')return;
-  const now=performance.now(),fast=now-DF_T<1400;DF_SKIP=false;const w=ms=>DF_SKIP?Promise.resolve():wait(ms);
-  let el=$('#dfocus');if(!el){el=document.createElement('div');el.id='dfocus';stage.appendChild(el);el.addEventListener('pointerdown',()=>{DF_SKIP=true})}
-  el.hidden=false;el.className='dfocus '+(o.foe?'foe':'me');
-  el.innerHTML=`<div class="df-lb">${o.lb}</div><div class="df-row"><div class="df-die">${d36SVG(o.a,'rolling')}</div><div class="df-info"><div class="df-pow"></div><div class="df-res"></div></div></div>`;
-  const die=el.querySelector('.df-die');
-  for(let i=0,n=fast?3:7;i<n;i++){die.innerHTML=d36SVG(ri(o.a,o.b),'rolling');if(i%2===0)sfx('diceTick',.2);await w(fast?40:50)}
-  die.innerHTML=d36SVG(o.r0,o.hit?'ok':'ng');
-  el.querySelector('.df-pow').innerHTML=`<span>주사위 ${o.r0}${o.a!==o.b?` <small>(${o.a}~${o.b})</small>`:''}</span><span>위력 <b>${o.pow}</b></span>`;
-  await w(fast?150:280);
-  const res=el.querySelector('.df-res');res.className='df-res '+(o.hit?(o.dmg>0?'hit':'blk'):'miss');
-  res.innerHTML=o.hit?`<em>적중률 ${o.ch}%</em><b>${o.dmg>0?o.dmg:`막힘 ${o.bl}`}</b><em>${o.dmg>0?(o.bl?`피해 · 방어도 ${o.bl} 흡수`:'피해'):'방어도가 모두 막음'}</em>`:`<em>적중률 ${o.ch}%</em><b>빗나감</b>`;
-  sfx(o.hit?(o.dmg>0?'diceHit':'diceBlock'):'diceMiss',.5);
-  await w(fast?280:520);
-  el.classList.add('out');DF_T=performance.now();if(o.foe)combatSound.swing(null,true);await wait(120);el.hidden=true;el.classList.remove('out');
-}
+/* 카드에서 숫자가 뜸 (V1.18.104.35) — 카드를 내면 위력 숫자가 카드가 올라온 자리에서 돌고, 터지는 순간 맞은 자리에 멈춤 · 박자와 강약은 13-fx.js (numSpin · numLock · rakPieces) */
 /* 레벨당 +1: 카드 한 장에 한 번 (광역은 같은 주사위라 대상마다 같음) */
 function pLvOnce(o){const C=S.C,r=S.run;if(!o||!o.card||!r||r.mode!=='human')return 0;if(C.lvUsed&&!o.quick)return 0;C.lvUsed=true;return lvAddOf(r.lvl)}
 function pLvDef(){const C=S.C,r=S.run;if(!r||r.mode!=='human'||C.lvUsed)return 0;C.lvUsed=true;return lvAddOf(r.lvl)}
@@ -336,20 +313,22 @@ async function pStrike(die,o={}){
   const vs=(o.nul?`${r0}→0 [무효]`:`${r0}${C.pStr?` + 위력 ${C.pStr}`:''}${C.pWkF?` − 약화 ${C.pWkF}`:''}${C.rage?` − 노여움 ${C.rage*10}`:''}${trPow()?` + 특성 ${trPow()}`:''}`)+(v!==v0&&!o.nul?` → ${v}`:'');
   const ch=o.sure?100:pHit(E,o.accAdd),roll=fbSure('me')?1:ri(1,100),lb=o.label||'공격';
   const lz=leechOn(),hit=roll<=ch,crit=hit&&!o.nul&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*(pExpo(E)?1.25:1)/* 드러남 +25% */*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;
-  if(!C.yeonFast&&!o.quick){const rg=pDieRange(die);await diceFocus({lb:`${lb} 주사위 → ${E.name}`,a:rg[0],b:rg[1],r0,pow:v,hit,ch:E.key==='connector'?'???':ch,dmg:loss,bl})}
-  if(C.over)return false;
+  const q=die&&die.b>die.a?clamp((r0-die.a)/(die.b-die.a),0,1):.5,RAK=!o.quick&&!C.yeonFast&&!C.ultCut&&BEAT_RAK.has(C.fxCard);
+  if(!C.yeonFast&&!o.quick){const rg=pDieRange(die);await numSpin({a:rg[0],b:rg[1],still:RAK||!!C.ultCut||BEAT_GEUK.has(C.fxCard)})}
+  if(C.over){numSpinStop();return false}
   combatSound.swing(C.fxCard);
-  const CK=o.quick?null:await cardCut(hit),hp0=E.hp/Math.max(1,E.maxHp);if(C.over)return false;
+  const CK=o.quick?null:await cardCut(hit),hp0=E.hp/Math.max(1,E.maxHp);if(C.over){numSpinStop();return false}
   if(hit&&C.lastStorm&&!C.stormFx){C.stormFx=true;stormWhirl()}
   const spA=!!E.spAtk;if(o.card)E.spAtk=true;
-  if(!hit){fxAt('enemy','빗나감','miss');sfx('miss');clog(`${lb} 주사위 ${vs} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss');renderCombat();await wait(C.yeonFast||o.quick?0:170);return false}
+  if(!hit){numLock('enemy','빗나감',{miss:1});sfx('miss');clog(`${lb} 주사위 ${vs} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss');renderCombat();await wait(C.yeonFast||o.quick?0:170);return false}
+  if(RAK&&loss>0){await rakPieces('enemy',loss,bl);if(C.over)return false}
   E.block-=bl;E.hp-=loss;E.dmgTurn=(E.dmgTurn||0)+loss;C.cardDmg=(C.cardDmg||0)+loss;C.cardHit=(C.cardHit||0)+bl+loss;hurtFace(loss);if(bl)knightCheck();
   if(crit){C.critAny=true;fxAt('enemy','치명타','info');critFx()}
   if(o.card)hamHit(E);
   if(o.card&&pasOn('fixate')&&spA){const a0=E.fixAcc||0;E.fixAcc=Math.min(50,a0+5);if(E.fixAcc>a0)clog(`필살의 집념: ${E.name}에 대한 명중률 +${E.fixAcc}%p`)}
   if(E.key==='connector')clog(`${lb} → ${E.name}: ??? → 적중`);else clog(`${lb} 주사위 ${vs}: ${crit?'[치명타 ×1.5] ':''}${f.text} · 적중률 ${ch}% · 판정 ${roll} → 적중${o.pierce?' · 관통':''}${bl?` · 방어도 ${bl} 흡수`:''} · 피해 ${loss}`);
   const tier=impactEnemy(loss,bl,CK,crit);hpLag(hp0,E.hp/Math.max(1,E.maxHp));
-  fxAt('enemy',bl&&!loss?`막힘 ${bl}`:String(loss),bl&&!loss?'block':(tier>=2?'t'+tier:'')+(crit&&loss?' crit':''));
+  numLock('enemy',bl&&!loss?`막힘 ${bl}`:String(loss),{blk:!!(bl&&!loss),tier,q,crit:!!(crit&&loss)});
   if(!C.yeonFast&&!o.quick)await hitStop(tier,CK&&loss>0?(CK.K.stop||0):0);hitEnemyAnim(false);C.hitsTurn++;
   if(loss>0&&has(E,'복수심'))E.revenge=Math.min(10,E.revenge+2);
   if(o.leech&&loss>0)heal(loss*.2);
@@ -366,7 +345,7 @@ async function pStrike(die,o={}){
   if(pt('vulnOn'))applyEnemyStatus('vuln',1);
   renderCombat();
   if(checkEnemy())return true;
-  await wait(C.yeonFast?0:150);return true;
+  await wait(C.yeonFast?0:o.quick?150:BEAT_AFTER[tier]||100);return true;
 }
 /* 신검합일 뒤 방어도 획득 불가 · 합성 고유 카드 패시브 (사용 다음 턴부터 그 전투 동안, 중복 없음) */
 const noBlk=()=>{const C=S.C;return !!(C&&C.noBlkT&&C.turn<=C.noBlkT)};

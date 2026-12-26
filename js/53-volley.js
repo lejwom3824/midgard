@@ -14,12 +14,11 @@ async function volleyEnd(){const b=$('#fvolley');if(S.C)S.C.volley=false;if(!b)r
   col.innerHTML=`${many?`<div class="fv-who"${same?' style="visibility:hidden"':''}>${C.E.name}</div>`:''}${foeFace(n,C.E)}<div class="fv-dice"></div>`;box.appendChild(col);
   box.classList.toggle('lots',box.children.length>4);box.classList.toggle('flood',box.children.length>8);
   await wait(90)}}
-{const _df=diceFocus;diceFocus=async function(o){const C=S.C;if(!o.foe||!C||!C.volley)return _df(o);
-  /* 위력 주사위를 끄면 숫자는 내 쪽에서 — 공격 사이에 0.3초쯤 틈 */
-  if(dfOff()){dfNote(o);await wait(260);return}
-  if(REDUCED||SET.dfocus===false)return;
+{const _ns=numSpin;numSpin=function(o){const C=S.C;if(!o||!o.foe||!C||!C.volley)return _ns(o);return volleyNum(o)}}
+/* 숫자는 그 카드 밑에서 돌다가 멈춤 — 쫘라락 카드는 작은 숫자가 다 뜬 뒤에 */
+async function volleyNum(o){if(REDUCED)return;
   const col=volleyBox().lastElementChild;if(!col)return;
   const d=document.createElement('b');d.className='roll';col.querySelector('.fv-dice').appendChild(d);sfx('diceTick',.2);
   const spin=setInterval(()=>{d.textContent=ri(o.sa??o.a,o.sb??o.b)},45);
-  setTimeout(()=>{clearInterval(spin);d.className=o.hit?(o.dmg>0?'hit':'blk'):'miss';d.textContent=o.hit?(o.dmg>0?'−'+o.dmg:'막음 '+o.bl):'빗나감'},320);
-  await wait(150);combatSound.swing(null,true)}}
+  setTimeout(()=>{clearInterval(spin);d.className=o.hit?(o.dmg>0?'hit':'blk'):'miss';d.textContent=o.hit?(o.dmg>0?'−'+o.dmg:'막음 '+o.bl):'빗나감'},320+(o.rakMs||0));
+  await wait(150);combatSound.swing(null,true)}

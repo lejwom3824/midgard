@@ -4,7 +4,6 @@
 const plX=()=>S.orient==='land'?250+(parseFloat(stage.style.getPropertyValue('--ix'))||0):L.port.W/2,plY=()=>S.orient==='land'?L.land.H-300:L.port.H-820;
 function fxAt(who,txt,cls){
   if(who==='player'&&cls==='info'&&typeof txt==='string'){try{if(SFX_BUFF_RE.test(txt))sfx('buff');else if(SFX_BAD_RE.test(txt))sfx('bad')}catch(e){}}
-  if(DF_Q&&DF_Q.who===who&&/^(-?\d+$|막힘 |막음 |빗나감$)/.test(txt)){const q=DF_Q;DF_Q=null;if(performance.now()-q.t<4000)return rollNum(who,String(txt),cls||'',q.q)}
   const o=L[S.orient];let x,y;
   if(who==='enemy'){x=o.ex+(rnd()-.5)*90;y=o.efeet-o.eh*.55+(rnd()-.5)*50}
   else{if(S.orient==='land'){x=plX()-80+(rnd()-.5)*60;y=o.H-270+(rnd()-.5)*20}else{x=o.W/2+(rnd()-.5)*160;y=o.H-810}}
@@ -13,17 +12,38 @@ function fxAt(who,txt,cls){
   const el=document.createElement('div');el.className='fnum '+(cls||'');el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';
   $('#fx').appendChild(el);setTimeout(()=>el.remove(),1150);
 }
-/* 맞은 자리에서 숫자가 0.2초 돌다가 멈춤 — 위력이 높게 나올수록 크고 밝고, 화면이 더 흔들림 */
-function rollNum(who,txt,cls,q){
-  const o=L[S.orient],me=who==='player',miss=/miss/.test(cls),blk=/block/.test(cls),n=+txt.replace(/\D/g,'')||0,pre=txt.replace(/\d+$/,''),port=S.orient==='port';
-  const x=(me?(port?o.W/2:plX()-80):o.ex)+(rnd()-.5)*50,y=(me?(port?o.H-810:o.H-270):o.efeet-o.eh*.55)+(rnd()-.5)*30;
-  const el=document.createElement('div');el.className='fnum rnum '+cls.replace(/\bt[23]\b/g,'').trim();el.style.left=x+'px';el.style.top=y+'px';
-  if(!miss)el.style.fontSize=Math.round((blk?34:46+q*48)*(port?1.2:1))+'px';
-  if(!miss&&!blk){el.style.setProperty('--rb',(.82+q*.4).toFixed(2));if(q>=.8)el.classList.add('hi')}
-  $('#fx').appendChild(el);
-  const stop=()=>{el.textContent=txt;el.classList.remove('spin');el.classList.add('set');if(!miss&&!blk&&n&&q>.55)shake(.35+q*.75);setTimeout(()=>el.remove(),1150)};
-  if(miss||!n)return stop();
-  el.classList.add('spin');const f=()=>{el.textContent=pre+Math.max(1,Math.round(n*(.65+rnd()*.7)))};f();const t=setInterval(f,36);setTimeout(()=>{clearInterval(t);stop()},200)}
+/* ================= 카드에서 숫자가 뜸 · 박자 · 강약 (V1.18.104.35) =================
+   숫자: 낸 카드가 올라온 자리에서 위력 숫자가 돌다가(numSpin), 터지는 순간 맞은 자리에 멈춤(numLock) — 색은 그 카드 범위 안 높낮이, 크기는 강약
+   박자: 즉발(기본) · 후 발동(CUT의 late — 지나간 뒤 틈, 그 뒤 벤 자리와 숫자) · 극 후 발동(정적 뒤 한 번에, 정적 동안 숫자 없음) · 쫘라락(판정은 한 번, 작은 숫자가 이어 뜨고 합계는 마지막)
+   강약: 적 최대 체력 대비 피해 — 약 5% 미만 · 중 5~15% · 강 15% 이상 (impactEnemy) */
+const BEAT_RAK=new Set(['e_anat','h_crush','e_crush']),BEAT_GEUK=new Set(['hf_heavy']),BEAT_AFTER=[100,50,100,180];
+const BEAT_RAK_FOE=new Set([...BEAT_RAK].map(id=>CARDS[id]&&CARDS[id].name).filter(Boolean));
+const rakCount=n=>clamp(Math.round(n/28),3,10);
+let NUM_SP=null;
+function numSpinStop(){if(NUM_SP){clearInterval(NUM_SP.t);NUM_SP.el.remove();NUM_SP=null}}
+function numSpin(o){numSpinStop();if(REDUCED||S.screen!=='combat'||!o||o.foe||o.still||!(o.b>=o.a))return;
+  const P=L[S.orient],x=P.ex,y=P.efeet+P.eh*.21,el=document.createElement('div');el.className='fnum bnum bn-spin';el.style.left=x+'px';el.style.top=y+'px';
+  const f=()=>{el.textContent=ri(o.a,o.b)};f();$('#fx').appendChild(el);const me=NUM_SP={el,x,y,t:setInterval(f,45)};
+  setTimeout(()=>{if(NUM_SP===me)numSpinStop()},6000)}
+function numLock(who,txt,o={}){
+  const P=L[S.orient],port=S.orient==='port',sp=NUM_SP,x=P.ex+(rnd()-.5)*70,y=P.efeet-P.eh*.55+(rnd()-.5)*40,plain=!o.miss&&!o.blk;
+  const el=document.createElement('div');el.className='fnum bnum bn-set'+(o.miss?' miss':o.blk?' block':'')+(o.crit?' crit':'')+(plain?(o.q>=.8?' bn-hi':o.q<=.2?' bn-lo':''):'');
+  if(plain)el.style.fontSize=Math.round([58,44,62,88][o.tier||0]*(port?1.2:1))+'px';
+  el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';$('#fx').appendChild(el);setTimeout(()=>el.remove(),1150);
+  if(sp&&!REDUCED){const dx=x-sp.x,dy=y-sp.y;fxEl('bnlink',sp.x,sp.y,{'--w':Math.hypot(dx,dy).toFixed(0)+'px','--a':(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)+'deg'},200)}
+  numSpinStop()}
+/* 쫘라락 — 한 번의 피해를 작은 숫자로 쪼개 이어서 띄움. 방어도에 막힌 몫은 막힘 색으로 먼저, 합계는 이 뒤에 평소 숫자로 */
+async function rakPieces(who,loss,bl){numSpinStop();if(REDUCED||S.screen!=='combat'||!(loss>0))return;
+  const P=L[S.orient],me=who==='player',port=S.orient==='port',cx=me?(port?P.W/2:plX()-80):P.ex,R=me?150:P.eh*.42;let cy=me?(port?P.H-810:P.H-270):P.efeet-P.eh*.55;
+  /* 내 쪽 숫자는 덱 · 보관함 단추와 체력창에 가려지지 않게 그 위에 */
+  if(me){const tops=[$('#dockL'),$('#ppanel')].filter(d=>d&&!d.hidden&&d.offsetHeight).map(d=>d.getBoundingClientRect().top);if(tops.length){const top=(Math.min(...tops)-stage.getBoundingClientRect().top)/(S.scale||1);cy=Math.min(cy,top-50-R*.6)}}
+  const tot=loss+(bl||0),n=rakCount(tot),w=[];let s=0;for(let i=0;i<n;i++){w.push(.55+rnd()*.9);s+=w[i]}
+  const v=w.map(k=>Math.max(1,Math.round(tot*k/s)));v[n-1]+=tot-v.reduce((a,b)=>a+b,0);if(v[n-1]<1){v[0]=Math.max(1,v[0]+v[n-1]-1);v[n-1]=1}
+  let b=bl||0;
+  for(let i=0;i<n;i++){const t=(i+.5)/n,sd=(i%2?1:-1)*R*(.2+rnd()*.12),x=cx+R*(.5-t)+.69*sd,y=cy+R*(t-.5)+.72*sd,k=Math.min(b,v[i]);b-=k;
+    const el=document.createElement('div');el.className='fnum bnum bn-pc'+(k===v[i]?' block':me?' self':'');el.textContent=k===v[i]?v[i]:v[i]-k;el.style.left=x+'px';el.style.top=y+'px';$('#fx').appendChild(el);setTimeout(()=>el.remove(),620);
+    try{if(k===v[i])sfxMix('diceTick',.25,.8,'rk'+i);else sfxMix('diceTick',.35,Math.pow(2,i/12),'rk'+i)}catch(e){}shake(.16);await wait(SET.auto?28:46)}
+  await wait(SET.auto?40:90)}
 function hitEnemyAnim(big){const en=$('#enemy');en.classList.remove('hit');void en.offsetWidth;en.classList.add('hit');if(big)shake()}
 function flashHurt(big,opts){const v=$('#vignette');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),big?140:70);
   const pp=$('#ppanel');if(pp){pp.classList.remove('jolt');void pp.offsetWidth;pp.classList.add('jolt')}
@@ -115,12 +135,12 @@ const CUT={
   clumsy:{p:[[-150,90],[130,-60]],dur:150,w:.7,col:'#f1e6d0',wob:1},
   cut:{p:[[-190,140],[190,-140]],dur:110,w:.8,col:'#fff3d6'},
   pi:{p:[[30,-300],[-10,170]],dur:150,w:1.9,col:'#ffe2a8',stop:50,pre:120,fix:1},
-  split:{p:[[0,-270],[0,190]],dur:130,w:1.1,col:'#fff3d6',open:1,fix:1},
+  split:{p:[[0,-270],[0,190]],dur:130,w:1.1,col:'#fff3d6',open:1,fix:1,late:150},
   ryeo:{p:[[-170,-40],[-60,130],[110,110],[170,-50]],dur:230,w:1,col:'#ffe9c4'},
   flash:{p:[[-620,10],[620,-10]],dur:60,w:.6,col:'#ffffff',late:90,noflat:1},
   dae:{p:[[-560,210],[560,-210]],dur:150,w:2.6,col:'#ffd98f',stop:80,pre:200,shake:1,fix:1},
   kendo:{p:[[0,-280],[0,150]],dur:110,w:.9,col:'#fff3d6',fix:1,ret:1},
-  kendo2:{p:[[-160,-110],[160,110]],dur:90,w:.7,col:'#fff3d6'}
+  kendo2:{p:[[-160,-110],[160,110]],dur:90,w:.7,col:'#fff3d6',late:200}
 };
 const cutKind=id=>CUT_SWORD[id]||'cut';
 const CUT_OWN=new Set(['ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi']);
@@ -150,7 +170,7 @@ async function cardCut(hit){
   if(!K.end)kf.push(T0(ex[0],ex[1],ang(P[P.length-2],last),flat,0));
   el.animate(kf,{duration:K.dur+(K.end?0:70),easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
   const trail=()=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      const mk=(ox,cls)=>fxEl('cuttrail'+(hit?'':' miss')+(cls||''),cx+(a[0]+b[0])/2+ox,cy+(a[1]+b[1])/2,{'--a':ang(a,b)+'deg','--w':len*1.08+'px','--h':(5+4*K.w)+'px','--bc':K.paint?pick(['#e8a0c8','#8fd0e8','#f0d070']):K.col,'--dl':(i*K.dur/(P.length-1))+'ms'},520);
+      const mk=(ox,cls)=>fxEl('cuttrail'+(cls||''),cx+(a[0]+b[0])/2+ox,cy+(a[1]+b[1])/2,{'--a':ang(a,b)+'deg','--w':len*1.08+'px','--h':(5+4*K.w)+'px','--bc':K.paint?pick(['#e8a0c8','#8fd0e8','#f0d070']):K.col,'--dl':(i*K.dur/(P.length-1))+'ms'},520);
       if(K.open){mk(-6,' openL');mk(6,' openR')}else mk(0)}};
   if(K.late){await wait(K.dur);setTimeout(()=>el.remove(),120);await wait(K.late);trail()}
   else{trail();await wait(K.end?K.dur:K.dur*.5);setTimeout(()=>el.remove(),K.end?260:K.dur*.5+90)}
@@ -175,9 +195,9 @@ function hpLag(prev,now){if(REDUCED||!(prev>now))return;setTimeout(()=>{const b=
 function impactEnemy(loss,bl,CK,crit=false){
   const C=S.C,E=C&&C.E;if(!E)return 0;const o=L[S.orient],x=o.ex,y=o.efeet-o.eh*.55;
   if(loss<=0){if(bl){sparks(x,y,7,'#cfe6ff');sfx('block',1,CK&&CK.id)}return 0}
-  const fr=loss/Math.max(1,E.maxHp),tier=(fr>=.12||loss>=60)?3:(fr>=.05||loss>=25)?2:1;
+  const fr=loss/Math.max(1,E.maxHp),tier=fr>=.15?3:fr>=.05?2:1;/* 강약: 적 최대 체력 대비 */
   if(!CK)slashFx(x,y,tier);sparks(x,y,3+tier*2,CK?CK.K.col:null,tier);if(tier>=3)ringFx(x,y,tier);
-  sfx('hit',tier,CK&&CK.id,{crit,blocked:bl,loss});if(CK)$('#enemy').style.setProperty('--kx',CK.dirx);if(tier>=3)shake(.9);
+  sfx('hit',tier,CK&&CK.id,{crit,blocked:bl,loss});if(CK)$('#enemy').style.setProperty('--kx',CK.dirx);if(tier>=3)shake(.9);else if(tier===2)shake(.35);
   return tier;
 }
 /* ===== 결정적인 순간 연출 (V2.35.71.19) — 표식 종소리 · 내 궁극기 1인칭 돌진 · 보스 제압 ===== */
@@ -238,7 +258,7 @@ function bladeArc(x,y,len,th,ang,bend,dur,kind=''){const d=document.createElemen
   $('#fx').appendChild(d);requestAnimationFrame(()=>d.classList.add('go'));setTimeout(()=>d.classList.add('rest'),dur+60);setTimeout(()=>d.remove(),6000);return d}
 function lineSparks(x,y,ang,n,spread=0,kind=''){const a0=ang*Math.PI/180;for(let i=0;i<n;i++){const t=(rnd()-.5)*2,px=x+Math.cos(a0)*t*(spread||120),py=y+Math.sin(a0)*t*(spread||120),side=rnd()<.5?1:-1,dir=a0+side*(Math.PI/2)+(rnd()-.5)*.9,dist=40+rnd()*120;
   fxEl('fuspark '+kind,px,py,{'--x':(Math.cos(dir)*dist).toFixed(0)+'px','--y':(Math.sin(dir)*dist).toFixed(0)+'px','--r':(dir*180/Math.PI).toFixed(0)+'deg','--t':(260+rnd()*260|0)+'ms'},700)}}
-async function hitStop(tier,ex=0){if((tier<2&&!ex)||REDUCED)return;const en=$('#enemy');en.classList.add('hstop');await wait((tier>=3?60:tier>=2?30:0)+ex);en.classList.remove('hstop')}
+async function hitStop(tier,ex=0){if((tier<2&&!ex)||REDUCED)return;const en=$('#enemy');en.classList.add('hstop');await wait((tier>=3?70:tier>=2?30:0)+ex);en.classList.remove('hstop')}
 function toast(title,msg){
   const t=$('#toast');const el=document.createElement('div');el.className='tmsg';el.innerHTML=(title?`<b>${title}</b>`:'')+(msg||'');
   t.appendChild(el);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>el.remove(),2300);

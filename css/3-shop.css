@@ -108,17 +108,6 @@
 .uf-plate>small{display:block;font-size:12px;color:var(--bone-dim);margin-top:3px}
 .land .uf-plate{top:auto;bottom:100%;translate:-50% -34px}.land .uf-int{bottom:calc(100% + 96px)}
 .port .uf-plate b{font-size:20px}.port .uf-int .iv{font-size:19px}
-#dfocus{position:absolute;left:50%;top:40%;translate:-50% -50%;z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 26px 18px;border-radius:14px;background:#0b0d10ee;border:1px solid #b8925a99;box-shadow:0 24px 60px #000d,0 0 0 1px #00000080;animation:dfin .16s ease-out;min-width:300px}
-#dfocus.foe{border-color:#b0473bbb;top:56%}#dfocus.out{animation:dfout .12s ease-in forwards}
-@keyframes dfin{from{opacity:0;transform:scale(.86)}}@keyframes dfout{to{opacity:0;transform:scale(1.06)}}
-.df-lb{font-size:15px;color:var(--bone-dim);letter-spacing:.04em}
-.df-row{display:flex;align-items:center;gap:18px}.df-die{width:104px;height:104px}
-.df-info{display:flex;flex-direction:column;gap:6px;min-width:150px}
-.df-pow{display:flex;flex-direction:column;gap:2px;font-size:16px;color:var(--bone-dim)}.df-pow b{font-family:var(--f-display);font-weight:400;font-size:30px;color:var(--brass-hi);margin-left:4px}.df-pow small{font-size:12px}
-.df-res{display:flex;flex-direction:column;align-items:flex-start;min-height:72px}.df-res em{font-style:normal;font-size:13px;color:var(--bone-dim)}
-.df-res b{font-family:var(--f-display);font-weight:400;font-size:52px;line-height:1.05;animation:pop .5s ease-out both}
-.df-res.hit b{color:#ffd98f;text-shadow:0 0 18px #ffb44a88}.dfocus.foe .df-res.hit b{color:#f29a8a;text-shadow:0 0 18px #b0473b88}.df-res.blk b{color:var(--frost);font-size:36px}.df-res.miss b{color:#aab0b8;font-size:40px}
-.port #dfocus{top:30%;min-width:380px}.port #dfocus.foe{top:44%}.port .df-die{width:130px;height:130px}.port .df-pow{font-size:20px}.port .df-pow b{font-size:36px}.port .df-res b{font-size:62px}.port .df-lb{font-size:19px}
 .iv em.gim{font-weight:800;padding:0 6px;border-radius:8px}.iv em.gim.ok{color:#9ad6c4;background:#63a2912e}.iv em.gim.ng{color:#f0a493;background:#b0473b2e}
 .idice{font-size:13px;color:var(--bone-dim);text-shadow:0 1px 3px #000;max-width:420px;white-space:normal;text-align:center}
 .viewask{width:min(620px,100%);display:flex;flex-direction:column;gap:12px}.viewask .vq{font-size:17px;line-height:1.6;margin:4px 0;color:var(--bone)}

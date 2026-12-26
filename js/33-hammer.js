@@ -126,9 +126,9 @@ async function hfHeavy(hit){const res=spRes('hf_heavy');if(REDUCED)return res;aw
   if(hit){X.impact(h,800,560,5.5,0,1.1);spImpact(140);X.react([{transform:'none'},{transform:'scale(1.1,.78)',offset:.2},{transform:'scale(1.04,.92)',offset:.7},{transform:'none'}],1100)}else dodgeAnim();
   const sc=$('#scene');if(sc)sc.animate([{transform:'none'},{transform:'scale(1,.94) translateY(26px)',offset:.18},{transform:'none'}],{duration:520});
   X.crack(800,790,10,640,X.ground,260,5);X.dust(800,790,540,800);
-  /* 정적 뒤 파편 */
-  setTimeout(()=>{try{sfxPlay('block',.6)}catch(e){}X.shards(800,440,40,420,1);X.sparks(800,480,26,300);X.shake(10);h.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});d.off(600)},980);
-  X.done(3200);return res}
+  /* 정적 뒤 파편 — 맞았으면 숫자도 이때 뜸 (극 후 발동) */
+  const burst=()=>{try{sfxPlay('block',.6)}catch(e){}X.shards(800,440,40,420,1);X.sparks(800,480,26,300);X.shake(10);h.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});d.off(600)};
+  X.done(3200);if(hit){await wait(980);burst()}else setTimeout(burst,980);return res}
 Object.assign(SPX,{hm_spin:hmSpin,hm_lift:hmLift,hm_throw:hmThrow,hm_drop:hmDrop,hf_spin:hfSpin,hf_big:hfBig,hf_inert:hfInert,hf_heavy:hfHeavy});
 
 /* ================= 무기별 기본 연출 (V3.4.8.4) — 카드를 변형하지 않고 돌리는 방향만으로 검 · 창 · 둔기를 나눔 =================

@@ -219,7 +219,7 @@ function clerkClamp(v,E){if(!E||E.key!=='clerk')return v;const C=S.C,r=S.run,T=C
 async function enemyStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;
   if(C.palShield){C.palShield=false;await fw(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
-  if(REDUCED||SET.dfocus===false||S.screen!=='combat')combatSound.swing(null,true);
+  if(REDUCED||!C.volley||S.screen!=='combat')combatSound.swing(null,true);
   if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');await fw(150);setTimeout(()=>en.classList.remove('lunge'),200)}
   const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=fbSure('foe')?1:ri(1,100);
   if(gm&&o.gim==='read')ch=gm.ok()?0:100;
@@ -240,13 +240,15 @@ async function enemyStrike(die,o={}){
     if(M!==1){dmg=Math.round(dmg*M);txt=`[${tg.join(' · ')}] `+txt}
     {const k=typeof diffTake==='function'?diffTake():1;if(k!==1){dmg=Math.round(dmg*k);txt=`[난이도 받는 피해 ×${k}] `+txt}}}
   const critE=!o.mercy&&roll<=ch&&rnd()*100<Math.max(0,ch)/10;if(critE){dmg=Math.round(dmg*1.5);txt='[치명타 ×1.5] '+txt}
-  {const hit=roll<=ch,bb=Math.min(C.block,dmg);await diceFocus({foe:true,lb:o.mercy?`${E.name} · 안 아프게 빨리`:`${E.name} · 공격 주사위${gm?` · ${gm.n} ${gm.ok()?'성공':'실패'}`:''}`,a:o.mercy?0:die.a,b:o.mercy?0:die.b,r0:o.mercy?'—':r0,pow:o.mercy?'남은 체력':dmg,sa:o.mercy?0:eShownVal(E.intent,E,'atk',die.a),sb:o.mercy?0:eShownVal(E.intent,E,'atk',die.b),hit,ch,dmg:hit?dmg-bb:0,bl:hit?bb:0})}
+  const RKF=!o.mercy&&!REDUCED&&BEAT_RAK_FOE.has(E.intent);
+  {const hit=roll<=ch,bb=Math.min(C.block,dmg);await numSpin({foe:true,a:o.mercy?0:die.a,b:o.mercy?0:die.b,sa:o.mercy?0:eShownVal(E.intent,E,'atk',die.a),sb:o.mercy?0:eShownVal(E.intent,E,'atk',die.b),hit,dmg:hit?dmg-bb:0,bl:hit?bb:0,rakMs:RKF&&hit&&dmg>bb?rakCount(dmg)*46+90:0})}
   if(C.ultFx&&!C.ultFx.hitDone){C.ultFx.hitDone=true;try{await C.ultFx.impact()}catch(e){}}
   if(roll>ch){fbEv('miss');if(!o.mercy)spDodge(E);if(pt('gapSpot')&&!o.mercy&&!C.gapArm){C.gapArm=true;clog(`${PTRAIT.gapSpot.n}: 다음 공격 카드 명중률 +15%p`)}if(pt('dodgeE')&&!o.mercy&&C.dodgeFor!==C.turn+1){C.dodgeFor=C.turn+1;C.nextEnergy=(C.nextEnergy||0)+1;clog(`${PTRAIT.dodgeE.n}: 다음 턴 불씨 +1`)}fxAt('player','빗나감','miss');sfx('miss',1,null,{incoming:true});swayFx();clog(`${o.mercy?'안 아프게 빨리':`공격 주사위 ${v}`} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss e');await fw(240);if(C.parryN>0&&!C.over&&alive(E)){C.parryN--;clog('흘려 베기: 회피 성공 → 반격');C.fxCard='parry';await pStrike(A(45,60),{atk:pAtk(),label:'흘려 베기 반격'})}return false}
   if(!o.mercy&&dmg>0&&dmg<5&&eq('shell')){clog(`${txt} · 적중 → 막의 껍질이 튕겨냄 (5 미만)`,'e');fxAt('player','튕겨냄','block');sfx('block',1,null,{incoming:true});await fw(200);return 0}
   if(E.nord)markHit();if(typeof flowHit==='function')flowHit(E);/* 흐름: 공격 적중 시 +1 */
   if(critE)fxAt('player','치명타','info');
   if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 피해 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block',1,null,{incoming:true});guardFx();renderCombat();await fw(260);return 0}
+  if(RKF){const b0=Math.min(C.block,dmg);if(dmg>b0)await rakPieces('player',dmg-b0,b0)}
   const hadBlk=C.block>0,b=Math.min(C.block,dmg);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}
   if(loss>0&&r.hp>0){if(gs('hitEva'))C.evaNext=gs('hitEva');if(gs('hitHeal'))heal(r.maxHp*gs('hitHeal')/100)}
   clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''} · 피해 ${loss}`,'e');
