@@ -127,10 +127,16 @@ const SCENE_IMG={road:'img/bg/road.webp',plaza:'img/bg/plaza.webp',terrace:'img/
 const SCENE_ASH={asgard:1,road:1,plaza:1,terrace:1,inside:0};
 const SCI={};for(const k in SCENE_IMG){const im=new Image();im.onload=()=>{if(S.bg==='scene')drawBG(performance.now())};im.src=SCENE_IMG[k];SCI[k]=im}
 const sceneKey=()=>{if(S.C&&S.C.intro)return'asgard';const f=(S.run&&S.run.floor)||0;return f>=15?'inside':f===14?'terrace':f>=12?'plaza':'road'};
+/* 그림마다 바닥이 끝나는 높이(그림 높이에 대한 비율) — 멀리 선 적의 발이 이보다 위로 올라가지 않음 */
+const SCENE_FAR={road:.36,plaza:.44,terrace:.44,inside:.515,asgard:.51};
+/* 배경 그림이 놓이는 자리 — 그리기와 적이 서는 높이가 같은 값을 씀 (그림은 모두 16:9) */
+function sceneBox(){const im=SCI[sceneKey()],{W,H,efeet}=L[S.orient],port=S.orient==='port',iw=(im&&im.naturalWidth)||1600,ih=(im&&im.naturalHeight)||900;
+  const Hs=port?Math.round(efeet/.62):H,sc=Math.max(W/iw,Hs/ih),dw=iw*sc,dh=ih*sc;return{W,H,port,Hs,dw,dh}}
+/* 전투 배경 그림의 바닥: y62 = 적이 서는 줄(그림 높이의 62%), far = 바닥이 끝나는 줄 */
+function sceneFloor(){if(S.bg!=='scene')return null;const b=sceneBox(),f=SCENE_FAR[sceneKey()]||.5;return{y62:Math.round(b.Hs-b.dh*.38),far:Math.round(b.Hs-b.dh*(1-f))}}
 function drawScene(g,t){const im=SCI[sceneKey()];if(!im||!im.complete||!im.naturalWidth)return false;
-  const{W,H,efeet}=L[S.orient],port=S.orient==='port',iw=im.naturalWidth,ih=im.naturalHeight;
   /* 적 발끝이 그림 높이의 62% 바닥에 오도록 — 세로 모드는 위쪽만 채움 */
-  const Hs=port?Math.round(efeet/.62):H,sc=Math.max(W/iw,Hs/ih),dw=iw*sc,dh=ih*sc;
+  const{W,H,port,Hs,dw,dh}=sceneBox();
   g.fillStyle='#0b0a09';g.fillRect(0,0,W,H);g.drawImage(im,(W-dw)/2,Hs-dh,dw,dh);
   if(port){const fg=g.createLinearGradient(0,Hs-H*.12,0,Hs);fg.addColorStop(0,'rgba(11,10,9,0)');fg.addColorStop(1,'rgba(11,10,9,1)');g.fillStyle=fg;g.fillRect(0,Hs-H*.12,W,H*.12)}
   else{const fg=g.createLinearGradient(0,H*.62,0,H);fg.addColorStop(0,'rgba(8,7,6,0)');fg.addColorStop(1,'rgba(8,7,6,.78)');g.fillStyle=fg;g.fillRect(0,H*.62,W,H*.38)}

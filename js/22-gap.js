@@ -33,7 +33,9 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
   const near=port&&!!L.phone&&!C.foes.some(f=>f.knight&&alive(f)),FD=near?.22:.5,FS=near?.8:GAP_FAR_S;
   /* 대상이 바뀌면 큰 그림(#enemy)의 거리도 새 적의 것으로 바로 바꿈 — 거리가 없는 에인헤랴르는 제자리 (보스의 먼 거리를 물려받지 않게) */
   {const a=$('#eart');if(a&&a._gf!==C.E){a._gf=C.E;a.style.transition='none';if(!figs.some(g=>g.f===C.E)){a.style.translate='';a.style.scale='';const ep=$('#eplate');if(ep)ep.style.transform=''}else delete a.dataset.gap;void a.offsetWidth;a.style.transition=''}}
-  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*FD),am=f.apMax,ap=gapAp(f),cx=x+w/2;
+  /* 멀리 선 적도 바닥 위에 — 올라가는 높이는 배경 그림의 바닥이 끝나는 줄까지만 */
+  const fl=sceneFloor();
+  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=fl?clamp(feet-fl.far,0,Math.round(g.h*FD)):Math.round(g.h*FD),am=f.apMax,ap=gapAp(f),cx=x+w/2;
     const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t);
     const pre=S.gapPre!=null&&myT&&!f.apShow0,to=pre?gapAfter(f):ap,go=pre&&to<ap&&to<=0,warn=ap===1&&myT;
     if(pre||warn)for(let j=am-ap;j<am;j++){const t=(j+.5)/am,y=yAt(t),hw=half(t),hot=pre&&j<am-to,red=warn||go,k=(port?1.35:1)*(.7+.5*t),th=(hot||warn?4.4:2.8)*k,c=red?'#ff7a58':'#ffc987';
