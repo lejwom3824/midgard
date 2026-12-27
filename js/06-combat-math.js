@@ -90,12 +90,12 @@ function pTraits(o={}){
   const C=S.C,E=C.E,t=[];
   if(C.pWeak>0)t.push({n:`허약 ${Math.min(10,C.pWeak)}`,v:+(-.1*Math.min(10,C.pWeak)).toFixed(2)});
   if(E.vuln>0&&true)t.push({n:`취약 ${Math.min(10,E.vuln)}`,v:+(.1*Math.min(10,E.vuln)).toFixed(2),r:1});
-  if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:.5*E.crack,r:1});
+  if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:+(.2*E.crack).toFixed(2),r:1});
   if(E.pmk&&E.pmk.lv)t.push({n:`표식 ${E.pmk.lv}`,v:+(.1*E.pmk.lv).toFixed(2)});
   if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 위력 감소',v:-.2});
   if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'위력 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
   if(o.wb)t.push({n:`가중치 ${o.wb}`,v:+(.1*o.wb).toFixed(2)});
-  if(o.card&&!o.wArea&&pasOn('ilgyeok'))t.push({n:'일격필살',v:.3});
+  if(o.card&&!o.wArea&&pasOn('ilgyeok'))t.push({n:'일격필살',v:.2});
   return t;
 }
 function eTraits(){
