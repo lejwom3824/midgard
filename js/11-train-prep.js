@@ -165,7 +165,8 @@ function showClimbPrep(){
   sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate||(h.diff==='vhard'&&k==='pick'))return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
   sc.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{const k=b.dataset.diff;if(k===h.diff)return;try{localStorage.setItem(DIFF_KEY,k)}catch(e){}S.hero=rollHero(k);showClimbPrep()});
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
-  let gone=false;const go=()=>{if(gone)return;gone=true;lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.hero=null;showMap()})};
+  /* 첫 판(첫 전투를 아직 이기지 못함): 빛이 차오른 뒤 꼭대기에서 떨어지고, 첫 전투에 안내가 붙음 */
+  let gone=false;const go=()=>{if(gone)return;gone=true;lightRise(()=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());if(fbGet()!=='1'){fbSet('on');return CH0.fall(()=>fbRealRun(h))}S.run=newRun(h);S.hero=null;showMap()})};
   $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>carryPick(()=>go()))};
 }
 function openCard(id){

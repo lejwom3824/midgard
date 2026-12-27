@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 첫 전투 =================
-   0장(js/52-ch0.js) 안에서 라피에와 대련 → 시작 화면 → 첫 판(쉬움 · 특성 없음): 떨어짐 → 오프닝 → 1막 성직자
+   0장(js/52-ch0.js) 안에서 라피에와 대련 → 시작 화면 → 첫 판: 난이도 · 특성 화면 → 떨어짐 → 오프닝 → 1막 성직자
    라피에 대련: 공격 · 막기 · 숨 고르기 · 숨 몰아쉬기 · 거리 · 적 카드 보기 · 턴 종료. 승패 · 보상 · 저장 없음
    1막 성직자: 안내 없는 첫 실전. 노여움 · 낙인은 걸리는 순간 한 줄 (ONCE)
    조작을 잠그지 않음: 전투 상태를 보고 지금 할 만한 행동 하나를 띄우고, 그 행동을 하면 사라짐 */
@@ -15,13 +15,12 @@ function fbMigrate(){try{const g=k=>localStorage.getItem(k);
   const s=JSON.parse(g('midgard-n1-sit-v1')||'{}')||{};for(const[a,b]of[['1-3','store'],['1-4','multi'],['1-6','ult']])if(s[a])onceMark(b);
   for(const k of['midgard-n1-basic-v1','midgard-n1-sit-v1','midgard-n1-tutdone-v2','midgard-n1-tbask-v1','midgard-n1-guide-talent-v1'])localStorage.removeItem(k)}catch(e){}}
 
-/* 세계수 등반 — 처음이면 난이도 · 특성 화면 없이 바로 도입 장면으로 */
-function climbStart(){fbMigrate();if(CH0.first())return CH0.begin();/* 0장을 중간에 나갔으면 0장부터 */if(fbGet()==='1')endTitleScene();if(fbGet()==='1')return transition(showClimbPrep);slotStart(fbFirstRun)}
+/* 세계수 등반 — 첫 판도 난이도 · 특성 화면부터 */
+function climbStart(){fbMigrate();if(CH0.first())return CH0.begin();/* 0장을 중간에 나갔으면 0장부터 */endTitleScene();transition(showClimbPrep)}
+/* 대련 · 인트로처럼 저장하지 않는 연습 판의 주인공 */
 function fbHero(){const h=rollHero('easy');h.fate='pick';h.traits=[];h.deck=START_DECK.map(x=>x.slice());return h}
-let fbGone=false;
-function fbFirstRun(){if(fbGone)return;fbGone=true;closeModal();lightRise(()=>{fbGone=false;fbSet('on');CH0.fall(fbRealRun)})}
 /* 떨어진 뒤 — 오프닝부터 진짜 판 */
-function fbRealRun(){S.C=null;S.busy=false;hideCombatUI();S.carry=null;S.run=newRun(fbHero());S.run.flags.fb=1;S.hero=null;showMap()}
+function fbRealRun(h){S.C=null;S.busy=false;hideCombatUI();S.run=newRun(h);S.run.flags.fb=1;S.hero=null;showMap()}
 /* 튜토리얼 → 라피에와 대련 — 저장하지 않는 연습 판(demo) */
 function fbReplay(){closeModal();endTitleScene();transition(()=>sparStart(true))}
 /* from: true = 튜토리얼에서 대련만, 'ch0' = 0장 */
