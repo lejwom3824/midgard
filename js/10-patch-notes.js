@@ -3,6 +3,8 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.18.106.35','12/27','대화 선택지 · 설정 정리',{u:['대화 장면의 선택지(라피에): 가운데 상자를 없애고 대사 바로 밑에 놓음 — 인물이 가려지지 않음','설정: 화면 · 전투 · 소리 · 안내 탭으로 나눠 한 번에 한 묶음만 보임']}],
+  ['V1.18.105.35','12/27','화면 다듬기',{u:['사건: 장면 칸에 그림을 넣고 빈 곳을 줄임 — 모닥불 사건에는 모닥불 그림','등반 준비: 난이도와 운명을 한 줄에, 스탯은 따로 칸으로, 글자를 크게','상점: 카드와 글자를 크게, 구매 단추를 카드 너비로, 음식도 칸으로 나눔','전투 보상: 「고른다」를 눈에 띄게, 카드를 받지 않을 때는 「받지 않고 계속」','메인 화면: 이름표를 한 줄에 맞춤 — 휴대폰 세로는 그림을 크게, 단추를 손 가까이','모든 창을 같은 모양으로, 닫기는 늘 오른쪽 위','내 상태창(PC): 내 체력 칸 바로 위에 열림'],f:['지도에서 들려오는 말이 열어 둔 창 위에 겹쳐 보이던 것','휴대폰 세로에서 UI를 매우 크게 하면 ☰ 메뉴가 화면 밖으로 밀리던 것','휴대폰 세로에서 UI를 매우 크게 하면 전투 보상 카드가 양옆으로 잘리던 것','적이 여럿일 때 PC에서 적 이름이 소속 때문에 잘리던 것']}],
   ['V1.18.104.35','12/27','타격 박자 · 카드에서 뜨는 숫자',{u:['위력 숫자: 카드를 내면 카드가 올라온 자리에서 숫자가 돌다가, 터지는 순간 맞은 자리에 멈춤 — 그 카드 범위에서 높게 나오면 금빛, 낮게 나오면 흐리게','후 발동: 발도술 · 갈라내기는 베고 지나간 뒤 한 박자 늦게 터짐 — 일섬은 그대로','극 후 발동: 천근추는 떨어진 뒤 정적이 지나고 파편과 함께 숫자가 뜸','쫘라락: 으스러트리기 · 분쇄 · 뼈와 살의 해체학은 작은 숫자가 이어서 뜬 뒤 합계가 마지막에 뜸 — 방어도에 막힌 몫은 막힘 색으로 먼저, 적이 쓸 때도 같음','가장 센 타격 연출: 피해 60 이상 → 적 최대 체력의 15% 이상 — 5% 미만은 약하게, 5~15%는 중간으로','타격 뒤 대기: 0.15초 → 약 0.05초 · 중 0.1초 · 강 0.18초','빗나감: 휘두르는 궤적이 맞을 때와 같고, 터지는 순간에 갈림'],x:['위력 주사위 창과 설정 「위력 주사위」']}],
   ['V1.18.103.35','12/27','휴대폰 세로 전투 · 다크 모드',{u:['휴대폰 세로 전투: 적과 카드를 크게, 턴 종료 · AUTO는 맨 아래, 도망치기 · 덱 · 보관함은 위쪽 단추로 — 계산 로그는 ☰ 메뉴','휴대폰 세로 보스전: 보스 이름과 체력을 화면 위 긴 막대로, 에인헤랴르는 지금 체력만','적 상태창: 다음에 낼 카드를 크게, 나머지는 이름과 위력을 한 줄씩','설정: 다크 모드 — 배경과 창을 검게, 밝은 빛을 낮춤. 달이 뜨는 설정은 「시작 화면 달」로 이름을 바꿈']}],
   ['V1.18.102.35','12/27','보관함 첫 화면',{f:['인트로를 끝까지 본 뒤 보관함이 빈 장비 탭으로 열리던 것 — 이제 카드 탭으로 열림']}],
@@ -98,7 +100,7 @@ const PATCH=[
 ];
 function openPatch(back){
   const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(720px,100%)"><div class="maphead"><div><div class="psub">지금 버전 ${PATCH[0][0]} · V(장).(새 콘텐츠).(보강).(버그 수정) — 모든 자리는 누적 · 버전을 누르면 펼쳐짐</div><div class="ptitle">패치 내역</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+  m.innerHTML=`<div class="panel" style="width:min(720px,100%)"><div class="maphead"><div><div class="ptitle">패치 내역</div><div class="psub">지금 버전 ${PATCH[0][0]} · 버전을 누르면 펼쳐짐<br>번호는 장 · 새 콘텐츠 · 보강 · 버그 수정 순서로 쌓임</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="patchlist">${PATCH.map(([v,d,h,c],i)=>`<details${i===0?' open':''}><summary><b>${v}</b><i>${d}</i><em>${h}</em></summary>${Object.keys(PATCH_CAT).filter(k=>c[k]).map(k=>`<div class="pcat"><u>${PATCH_CAT[k]}</u><ul>${c[k].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</details>`).join('')}</div></div>`;
   $('#mClose').onclick=back||closeModal;
 }
@@ -110,26 +112,28 @@ const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BA
 function dimMode(){$('#wrap').classList.toggle('dk',!!SET.dim)}
 dimMode();
 function openSettings(){openEnvSettings()}
-/* 환경 설정 — 화면 · 소리 · 전투 · 안내 네 묶음 (PC 두 칸, 휴대폰 한 줄) */
+/* 환경 설정 — 화면 · 전투 · 소리 · 안내 탭. 한 번에 한 묶음만 보이고, 창 크기는 탭을 바꿔도 그대로 */
+const SET_TAB={view:'화면',fight:'전투',sound:'소리',help:'안내'};
 function openEnvSettings(){
-  const m=$('#modal');m.hidden=false;
-  const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
-  const grp=(n,...x)=>`<section class="sgrp"><h3>${n}</h3>${x.join('')}</section>`,old=m.querySelector('.senv'),top=old?old.scrollTop:0;
-  m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div><div class="sgrps">
-    ${grp('화면',`<div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>`,sw('sDim','다크 모드',!!SET.dim,'배경과 창을 검게, 밝은 빛을 낮춤'),sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'))}
-    ${grp('전투',sw('sShake','화면 흔들림',!!SET.shake),sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임'))}
-    ${grp('소리',sw('sSound','효과음',!!SET.sound),`<div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>`,`<div class="sopt listenRow"><span>효과음 미리 듣기<small>무기 · 전투 판정 · 카드 조작</small></span><button type="button" id="forgeOpen">소리 비교</button></div>`)}
-    ${grp('안내',sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림'),sw('sTips','전환 팁',!!SET.tips))}</div></div>`;
-  if(top)m.querySelector('.senv').scrollTop=top;
+  const m=$('#modal'),was=m.querySelector('.senv')&&document.activeElement&&document.activeElement.id;m.hidden=false;const tab=SET_TAB[S.setTab]?S.setTab:'view';
+  const row=(n,sub,x)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${x}</div>`,
+    sw=(id,n,on,sub)=>row(n,sub,`<button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button>`),vol=SET.vol==null?100:SET.vol;
+  const body={
+    view:row('UI 크기','',`<div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div>`)+sw('sDim','다크 모드',!!SET.dim)+sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'),
+    fight:sw('sShake','화면 흔들림',!!SET.shake)+sw('sFlash','번쩍임 연출',!!SET.flash,'빛에 민감하면 끄기'),
+    sound:sw('sSound','효과음',!!SET.sound)+row('음량','',`<div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${vol}</b></div>`)+row('효과음 들어 보기','','<button type="button" class="slink" id="forgeOpen">열기</button>'),
+    help:sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림')+sw('sTips','전환 팁',!!SET.tips,'화면이 넘어갈 때 한 줄 도움말')};
+  m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
+    <div class="stabs" role="tablist">${Object.keys(SET_TAB).map(k=>`<button role="tab" id="st-${k}" data-st="${k}" aria-selected="${k===tab}">${SET_TAB[k]}</button>`).join('')}</div>
+    <div class="sbody" role="tabpanel" aria-labelledby="st-${tab}">${body[tab]}</div></div>`;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f},flip=(id,k,after)=>on(id,()=>{SET[k]=!SET[k];saveSet();if(after)after();openEnvSettings()});
+  if(was&&document.getElementById(was))document.getElementById(was).focus({preventScroll:true});
+  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.setTab=b.dataset.st;openEnvSettings()});
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
-  const forgeOpen=$('#forgeOpen');forgeOpen.disabled=!SET.sound;forgeOpen.onclick=combatSound.panel;
-  {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
-  $('#sSound').onclick=()=>{SET.sound=!SET.sound;if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;saveSet();if(SET.sound)sfx('test');openEnvSettings()};
-  $('#sDim').onclick=()=>{SET.dim=!SET.dim;saveSet();dimMode();openEnvSettings()};
-  $('#sDark').onclick=()=>{SET.dark=!SET.dark;saveSet();skyMode();openEnvSettings()};
-  $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
-  $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};
-  $('#sTips').onclick=()=>{SET.tips=!SET.tips;saveSet();openEnvSettings()};
-  $('#sSit').onclick=()=>{SET.sitTut=SET.sitTut===false;saveSet();openEnvSettings()};
+  {const f=$('#forgeOpen');if(f){f.disabled=!SET.sound;f.onclick=combatSound.panel}}
+  {const v=$('#sVol');if(v){v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}}
+  flip('#sSound','sound',()=>{if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;if(SET.sound)sfx('test')});
+  flip('#sDim','dim',dimMode);flip('#sDark','dark',skyMode);flip('#sShake','shake');flip('#sFlash','flash');flip('#sTips','tips');
+  on('#sSit',()=>{SET.sitTut=SET.sitTut===false;saveSet();openEnvSettings()});
 }

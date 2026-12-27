@@ -11,8 +11,19 @@
 .vwho{position:absolute;left:210px;top:-8px;padding:6px 26px;background:#15181c;border:1px solid #c8a25a99;color:#e6c58c;font-size:25px;font-weight:700}.vtx{margin:16px 0 0;font-size:32px;line-height:1.55;word-break:keep-all}.nar .vtx{text-align:center;white-space:pre-line;color:#b9b4a8}
 .vnx{position:absolute;right:210px;bottom:34px;width:14px;height:14px;background:#e6c58c;rotate:45deg;opacity:0}.ok .vnx{opacity:1;animation:blink 1.4s infinite}
 .vtool{position:absolute;right:24px;top:20px;display:flex;gap:8px}.vtool .btn-ghost{background:#0a0a0ecc!important}.vtool .on{border-color:#e6c58c!important;color:#e6c58c}
-.vpop{position:absolute;inset:0;display:grid;place-items:center;background:#0008;cursor:default}.vpop .panel{align-items:center;text-align:center;font-size:20px;min-width:420px}.vpop p{margin:0}.vpop.ch{background:#0003;padding-bottom:190px}.vch{width:560px;min-height:68px;font-size:24px!important}
-.port .vpic{inset:0 0 auto;top:21%;aspect-ratio:16/9}.port .vbx{height:44%;padding:60px 50px 40px;background:none}.port .vbx::before{left:40px;right:40px}.port .vwho{left:50px;font-size:34px;top:0}.port .vtx{font-size:42px;margin-top:34px}.port .vnx{right:60px;bottom:120px}.port .vpop.ch{padding:0 0 0;place-items:end center;padding-bottom:200px}.port .vch{width:720px;min-height:100px;font-size:34px!important}.port .vpop .panel{font-size:30px}
+.vpop{position:absolute;inset:0;display:grid;place-items:center;background:#0008;cursor:default}.vpop .panel{align-items:center;text-align:center;font-size:20px;min-width:420px}.vpop p{margin:0}
+.port .vpic{inset:0 0 auto;top:21%;aspect-ratio:16/9}.port .vbx{height:44%;padding:60px 50px 40px;background:none}.port .vbx::before{left:40px;right:40px}.port .vwho{left:50px;font-size:34px;top:0}.port .vtx{font-size:42px;margin-top:34px}.port .vnx{right:60px;bottom:120px}.port .vpop .panel{font-size:30px}
+/* 선택지: 창 없이 대사 바로 밑에, 그림을 가리지 않게. 가로는 나란히 · 세로는 위아래 */
+.vbx{transition:height .25s ease}#vn:has(.vpop.ch) .vbx{height:330px}#vn:has(.vpop.ch) .vnx,#vn:has(.vpop.ch) .vtool{visibility:hidden}
+.vpop.ch{box-sizing:border-box;inset:auto 0 0;display:block;padding:0 210px 40px;background:none}
+.vchs{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:20px}
+.vch{display:flex;align-items:center;gap:18px;min-height:76px;padding:10px 26px;background:#1b1f25e6;border:0;border-left:3px solid #c8a25a;color:#ebe6da;font:700 27px/1.4 'Nanum Myeongjo',serif;text-align:left;word-break:keep-all;cursor:pointer;transition:background .15s,color .15s;animation:vchin .3s .12s both}
+.vch+.vch{animation-delay:.2s}@keyframes vchin{from{opacity:0;transform:translateY(12px)}}
+.vch i{flex:none;width:11px;height:11px;rotate:45deg;background:#c8a25a}
+.vch:hover,.vch:focus-visible,.vch:active{background:#e6c58c;color:#15120c;outline:none}.vch:hover i,.vch:focus-visible i,.vch:active i{background:#15120c}
+.port #vn:has(.vpop.ch) .vbx{height:44%}.port .vpop.ch{padding:0 40px 190px}
+.port .vchs{grid-auto-flow:row;gap:18px}.port .vch{min-height:118px;padding:14px 34px;gap:26px;font-size:38px;border-left-width:5px}.port .vch i{width:15px;height:15px}
+@media (prefers-reduced-motion:reduce){.vbx{transition:none}.vch{animation:none}}
 /* 외침: 검은 화면 가운데 */
 #vn.cry .vbx{inset:0;height:auto;padding:0;display:grid;place-items:center;background:none}#vn.cry .vbx[hidden]{display:none}#vn.cry .vbx::before{display:none}#vn.cry .vtx{margin:0;font-size:64px;text-align:center}.port #vn.cry .vtx{font-size:84px}#vn.cry .vnx{right:calc(50% - 7px);bottom:16%}
 /* 처음 켰을 때 첫 대사 앞의 제목 */

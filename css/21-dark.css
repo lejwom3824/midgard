@@ -3,8 +3,7 @@
 #wrap.dk{--t-panel:#050506;--t-panel2:#0a0b0d;--t-line:#23262b;--t-line2:#383c43;--t-gold:#c2a368;--t-text:#d6d1c5;background:#000}
 #wrap.dk:not(.sky) #box{background:#000}
 #wrap.dk canvas#bg,#wrap.dk #bgsplit{opacity:.38}
-#wrap.dk .panel,#wrap.dk .m2box{background:#050506fa!important}
-#wrap.dk #modal>.spanel{--in:#050506;background:#6d5836}
+#wrap.dk .panel,#wrap.dk #modal>.spanel,#wrap.dk .m2box{background:#050506fa!important}
 #wrap.dk :is(#ppanel,.pile,#dockL.fight .plate-btn.big,#piles .pilex .plate-btn,#dockR .plate-btn){background:#050506f5!important}
 #wrap.dk #topbar{background:#000000b8!important}
 #wrap.dk #topbar .tb-chip,#wrap.dk .chip{background:#050506e6!important}
@@ -13,4 +12,4 @@
 #wrap.dk .dmap{filter:brightness(.86)}
 #wrap.dk #uflash{background:#6e675a!important}
 #wrap.dk.sky #introFilm canvas{filter:brightness(.5)}
-#wrap.dk #modal>.spanel::before{background:#050506!important}
+

@@ -138,9 +138,8 @@ function showClimbPrep(){
     return`<button class="tchip${sel?' sel':''}${t.c<0?' neg':''}${FR?' fixed':''}" data-t="${k}" aria-pressed="${sel}" ${dis||FR?'disabled':''}><b>${t.n}</b><i>${t.c>0?'-':'+'}${Math.abs(t.c)}</i><span>${t.t}</span></button>`};
   const pos=Object.keys(PTRAIT).filter(k=>PTRAIT[k].c>0&&!PTRAIT[k].hide),neg=Object.keys(PTRAIT).filter(k=>PTRAIT[k].c<0&&!PTRAIT[k].hide);
   const sc=openScreen(`<div class="aprep cprep" id="cprep">
-    <div class="ap-top"><button class="btn-ghost back" id="pBack">처음으로</button><div><div class="ptitle">세계수 등반</div><div class="psub">1장 미드가르드 · 일반인으로 시작한다</div></div>
-      <div class="diffbar" role="group" aria-label="난이도">${Object.entries(CDIFF).map(([k,v])=>`<button class="dbtn${k===(h.diff||'easy')?' on':''}" data-diff="${k}" aria-pressed="${k===(h.diff||'easy')}"><b>${v.n}</b><i>재능 ${v.tal[0]===v.tal[1]?v.tal[0]:`${v.tal[0]}~${v.tal[1]}`}<br>받는 피해 ×${v.dt}</i></button>`).join('')}</div></div>
-    <div class="diffbar fatebar" role="group" aria-label="운명">${[['pick','직접 정하는 운명','재능을 소모해 특성을 직접 고름'],['random','운명 개척','특성이 완전 무작위로 정해짐']].map(([k,n,t])=>`<button class="dbtn${h.fate===k?' on':''}" data-fate="${k}" aria-pressed="${h.fate===k}" ${h.diff==='vhard'&&k==='pick'?'disabled':''}><b>${n}</b><i>${h.diff==='vhard'&&k==='pick'?'매우 어려움에서는 고를 수 없음':t}</i></button>`).join('')}</div>
+    <div class="ap-top"><button class="btn-ghost back" id="pBack">처음으로</button><div><div class="ptitle">세계수 등반</div><div class="psub">1장 미드가르드 · 일반인으로 시작한다</div></div></div>
+    <div class="cp-opts"><div class="diffbar" role="group" aria-label="난이도">${Object.entries(CDIFF).map(([k,v])=>`<button class="dbtn${k===(h.diff||'easy')?' on':''}" data-diff="${k}" aria-pressed="${k===(h.diff||'easy')}"><b>${v.n}</b><i>재능 ${v.tal[0]===v.tal[1]?v.tal[0]:`${v.tal[0]}~${v.tal[1]}`}<br>받는 피해 ×${v.dt}</i></button>`).join('')}</div><div class="diffbar fatebar" role="group" aria-label="운명">${[['pick','직접 정하는 운명','재능을 소모해 특성을 직접 고름'],['random','운명 개척','특성이 완전 무작위로 정해짐']].map(([k,n,t])=>`<button class="dbtn${h.fate===k?' on':''}" data-fate="${k}" aria-pressed="${h.fate===k}" ${h.diff==='vhard'&&k==='pick'?'disabled':''}><b>${n}</b><i>${h.diff==='vhard'&&k==='pick'?'매우 어려움에서는 고를 수 없음':t}</i></button>`).join('')}</div></div>
     <div class="cp-cols">
       <div class="cp-stat">
         <div class="ap-h">1레벨 기준 스탯</div>
@@ -195,7 +194,7 @@ function gameOver(){
     deathBind();},REDUCED?100:700);
 }
 function showVictory(gold,lines,loot){
-  S.screen='victory';renderTop();
+  S.screen='victory';viewFor('map');renderTop();
   const r=S.run,sc=openScreen('',{dim:true});lines=lines||[];
   sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 쓰러뜨렸다</div>
     <div class="lines" style="min-width:min(420px,100%)">${gold?`<div><span>실링</span><b>+${gold.toLocaleString()} · 보유 ${money(r.gold)}</b></div>`:''}${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}<div><span>제압</span><b>${r.kills}</b></div><div><span>남은 체력</span><b>${r.hp} / ${r.maxHp}</b></div><div><span>덱</span><b>${r.deck.length}장</b></div></div>

@@ -168,13 +168,13 @@ function enterNode(i){
   r.at=at;if(at.kind==='shop')genShop();
   save();transition(resumeAt);
 }
-function showA1End(){const r=S.run;if(r){r.at={kind:'a1end'};save()}S.screen='a1end';try{hideCombatUI()}catch(e){}renderTop();
+function showA1End(){const r=S.run;if(r){r.at={kind:'a1end'};save()}S.screen='a1end';viewFor('map');try{hideCombatUI()}catch(e){}renderTop();
   const sc=openScreen('',{full:true});sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px;margin:auto"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 넘어섰다</div>
         <div class="choices" style="width:100%">${r&&r.map&&r.mode==='human'?'<button class="choice" id="a1Stage"><b>막 골라 이어하기</b><span>1장의 원하는 막으로 돌아가 다시 오른다 · 덱·체력·카드는 지금 그대로</span></button>':''}<button class="choice" id="a1Title"><b>타이틀로</b><span>저장 기록은 이 자리에 남는다</span></button></div></div>`;
   if($('#a1Stage'))$('#a1Stage').onclick=showStagePick;
   $('#a1Title').onclick=()=>{S.run=null;showTitle()}}
 /* V2.33.65.16: 막 골라 이어하기 — 1장을 끝낸 뒤 원하는 막으로 돌아가 다시 오름 (덱·체력·카드·실링은 그대로, 그 막부터 길을 새로 고름) */
-function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
+function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';viewFor('map');
   const sc=openScreen('',{full:true}),lab=n=>n===BOSS_ROW?'보스 · 순수유물주의자':ELITE_ROWS.includes(n)?'정예':n===1?'처음 막':'',
     past=n=>{const p=M.path[n-1];return p&&NODE[p.t]?`지난번 ${NODE[p.t].n}`:''};
   sc.innerHTML=`<div class="panel" style="width:min(900px,100%);margin:auto"><div class="maphead"><div><div class="psub">1장 · 미드가르드 · 덱·체력·카드는 지금 그대로</div><div class="ptitle">막 골라 이어하기</div></div><button class="btn-ghost" id="spBack">돌아가기</button></div>

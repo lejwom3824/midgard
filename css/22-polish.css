@@ -1,0 +1,186 @@
+/* ================= 화면 다듬기 (V1.18.104.35) =================
+   창 하나의 모양 · 제목과 설명의 크기 차이 · 주 단추 하나 원칙. 전투 화면의 배치는 건드리지 않음
+   다크 모드(21-dark.css)보다 먼저 읽힘 */
+/* ---------- 공통: 창 · 제목 · 글자 ---------- */
+.psub,.ap-h{letter-spacing:.01em}
+.trn .trhd .psub{opacity:1}
+/* 설정 · 게임 외 창도 다른 창과 같은 둥근 판 */
+#modal>.spanel{clip-path:none;background:#101215f5;border:1px solid var(--t-line);border-radius:12px;box-shadow:0 18px 48px #000b}
+#modal>.spanel::before,#modal>.spanel::after{display:none}
+.spanel .shead h2{color:var(--t-gold);letter-spacing:.02em}
+.ibtn{border-radius:8px;border-color:var(--t-line2);background:var(--t-panel2)}
+.ibtn:hover{border-color:var(--t-gold2)}
+/* 창 머리: 제목은 왼쪽, 닫기는 늘 오른쪽 위 */
+.land .maphead:has(>.btn-ghost){flex-wrap:nowrap;align-items:center}
+.land .maphead:has(>.btn-ghost)>:first-child{flex:1 1 auto;min-width:0}
+.land .maphead>.btn-ghost{flex:none;align-self:flex-start}
+.maphead .ptitle+.psub{margin-top:6px;line-height:1.5;word-break:keep-all}
+/* 창 뒤 흐림은 화면 가장자리에서 그림을 거울처럼 겹쳐 보이게 해서, 흐림 대신 더 어둡게 */
+#modal{backdrop-filter:none;background:#07090be0}
+.port .choice b{font-size:31px}.port .choice span{font-size:23px;line-height:1.45}
+.port .choice{padding:20px 24px}
+.port #modal>.panel{min-width:min(calc(620px/var(--uiz,1)),94%)}
+.port .spanel .shead h2{font-size:42px}
+:is(button,[role=button]):focus-visible{outline:2px solid var(--t-gold);outline-offset:2px}
+.ev1:focus-visible,.ttl:focus-visible,.lb-obj:focus-visible{outline:none}
+/* ---------- 휴대폰 위 띠: 칸 높이를 하나로 ---------- */
+.phone.port #topbar .tb-chip,.phone.port #topbar #menuBtn{height:var(--tap)!important;min-height:var(--tap)!important;border-radius:10px!important;box-sizing:border-box}
+/* UI를 키워도 ☰ 메뉴가 화면 밖으로 밀리지 않게 (전투 밖 위 띠) */
+#stage.phone.port[data-ui] #topbar:not(:has(.tb-mid)){zoom:1}
+
+/* ---------- 메인 화면 ---------- */
+.lb-tag{fill:#101215f0;stroke:var(--t-line2)}
+.lb-obj[data-k=map] .lb-tag{stroke:var(--t-gold2)}
+.lb-name{background:#101215e6;border-color:var(--t-line2);border-radius:10px}
+.lb-name b{color:var(--t-gold)}
+#stage.port .lobby{display:flex;flex-direction:column;padding:150px 0 calc(28px + var(--sb));box-sizing:border-box}
+#stage.port .lb-pic{position:relative;inset:auto;top:auto;margin:auto 0;width:100%;flex:0 1 auto;aspect-ratio:1250/860;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#stage.port .lb-list{position:static;padding:0 40px;gap:14px;margin-bottom:44px;flex:none}
+#stage.port .lb-list .choice{flex-direction:row;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:104px;padding:0 32px}
+#stage.port .lb-list .choice b{margin:0}
+#stage.port .lb-list .choice[data-k=map]{border-color:var(--t-gold2)}
+#stage.port .lb-top{order:2;position:static;padding:0 40px;gap:12px}
+#stage.port .lb-top button{flex:1 1 0;padding-left:4px;padding-right:4px;font-size:25px;white-space:nowrap}
+
+/* ---------- 등반 준비: 난이도와 운명을 한 줄로, 글자를 크게 ---------- */
+.cprep{gap:16px}
+.cp-opts{display:grid;grid-template-columns:5fr 2.6fr;gap:28px;flex:none}
+.cprep .diffbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0;width:auto}
+.cprep .dbtn{padding:10px 14px;background:var(--t-panel2);border-color:var(--t-line2);gap:4px;min-width:0}
+.cprep .dbtn i{font-size:14px;line-height:1.4;color:var(--t-dim)}
+.cprep .dbtn.on{background:#221c11;border-color:var(--t-gold);box-shadow:none}
+.cprep .dbtn:disabled{opacity:.45}
+.cprep .ap-h{font-size:17px;margin-bottom:10px;color:var(--t-gold)}
+.cprep .cp-stat{background:var(--t-panel);border:1px solid var(--t-line);border-radius:12px;padding:18px 20px;box-sizing:border-box;overflow-y:auto;scrollbar-width:thin;gap:14px}
+.cprep .cp-stat>*{flex:none}
+.cprep .cp-stat .ap-h{margin:0}
+.cprep .stattable{width:100%;grid-template-columns:1fr auto;font-size:17px;gap:7px 20px}
+.cprep .stattable span:nth-child(even){text-align:right;font-weight:700}
+.cprep #pRoll{width:100%;min-height:44px}
+.cprep .talent{width:100%;box-sizing:border-box;padding-top:12px;border-top:1px solid var(--t-line)}
+.cprep .hint{line-height:1.5}
+.cprep .tchip{background:var(--t-panel2);border-color:var(--t-line);padding:10px 14px;gap:3px 10px;border-radius:8px}
+.cprep .tchip:hover:not(:disabled):not(.sel){border-color:var(--t-gold2)}
+.cprep .tchip b{font-size:17px}.cprep .tchip span{font-size:14.5px;color:var(--t-dim)}.cprep .tchip i{font-size:17px}
+.cprep .tchip.sel{background:#221c11;border-color:var(--t-gold);box-shadow:0 0 0 1px var(--t-gold)}
+.cprep .tchip.neg.sel{background:#241413;border-color:#c06a5c;box-shadow:0 0 0 1px #c06a5c}
+.cprep .cchip{background:var(--t-panel2);border-color:var(--t-line2)}
+.cprep .ap-bottom .btn-main{min-width:200px}
+.port .cp-opts{grid-template-columns:minmax(0,1fr);gap:14px}
+.port .cprep .diffbar:not(.fatebar){grid-auto-flow:row;grid-template-columns:repeat(6,1fr)}
+.port .cprep .diffbar:not(.fatebar) .dbtn{grid-column:span 2}.port .cprep .diffbar:not(.fatebar) .dbtn:nth-child(n+4){grid-column:span 3}
+.port .cprep .dbtn b{font-size:28px}.port .cprep .dbtn i{font-size:21px}
+.port .cprep .cp-stat{padding:24px 26px;gap:18px;overflow:visible}
+.port .cprep .stattable{font-size:25px}.port .cprep .ap-h{font-size:27px}.port .cprep .hint{font-size:22px}
+.port .cprep .tchip{padding:14px 18px}.port .cprep .tchip b,.port .cprep .tchip i{font-size:26px}.port .cprep .tchip span{font-size:22px}
+.port .cprep .cchip{font-size:23px;align-items:center}.port .cprep .tlist{gap:10px}
+.port .cprep #pRoll{min-height:var(--tap);font-size:25px}
+.port .cprep .ap-bottom .btn-main{min-height:92px;font-size:32px}
+.low .cprep{gap:8px}
+.low .cp-opts{gap:14px}
+.low .aprep .dbtn{padding:4px 10px}.low .aprep .dbtn b{font-size:19px}
+.low .aprep .dbtn{white-space:normal;word-break:keep-all}.low .aprep .dbtn i{line-height:1.25}
+.low .cprep .cp-stat{padding:12px 14px;gap:10px}
+
+/* ---------- 상점 ---------- */
+.land:not(.low) .shoppanel{padding:24px 30px;gap:16px}
+.land:not(.low) .shoppanel .maphead .ptitle{font-size:34px}.land:not(.low) .shoppanel .maphead .psub{font-size:15px}
+.shoppanel .maphead{align-items:center}
+.land:not(.low) .shoppanel .purse{font-size:19px}
+.land:not(.low) .shoplay{grid-template-columns:minmax(0,1fr) 190px;gap:34px}
+.land:not(.low) .shoppanel .scard{font-size:11.75px}
+.land:not(.low) .shopmain{gap:10px}
+.land:not(.low) .shoppanel .ap-h{font-size:17px;margin:4px 0 0}
+.land:not(.low) .shoppanel .shoprow{justify-content:space-between}
+.shoppanel .cardpick{align-items:stretch;text-align:center}
+.land:not(.low) .shoppanel .cardpick{gap:6px}
+.land:not(.low) .shoppanel .shoprow .eqtag{font-size:14px}
+.land:not(.low) .shoppanel .cardpick .plate-btn{min-height:38px;font-size:16px}
+.port:not(.phone) .shoppanel .shoprow{justify-content:space-between;gap:8px}.port:not(.phone) .shoppanel .scard{font-size:10.4px}
+/* UI 크기를 키우면 카드 줄은 넘기고 새로고침 · 떠난다는 아래로 */
+.land[data-ui]:not(.low) .shoplay{grid-template-columns:minmax(0,1fr);gap:16px;flex:none}
+.land[data-ui]:not(.low) .shoppanel .shoprow{flex-wrap:wrap;justify-content:center;gap:14px}
+.land[data-ui]:not(.low) .shopside{display:grid;grid-template-columns:1fr 1fr;position:static}
+.land[data-ui=x]:not(.low) .shoppanel .scard{font-size:11px}
+.shopside .svc{align-items:center;justify-content:center;text-align:center}
+.shopside{background:none!important;border:0!important;padding:0!important}
+.shopside .ap-h{display:none}
+.land:not(.low) .shopside{gap:10px}
+.land:not(.low) .svc{min-height:56px;font-size:15px;justify-content:center;align-items:center;text-align:center}.land:not(.low) .svc b{font-size:19px}
+.land:not(.low) .svc.main{order:1}
+.shopwpn{margin:0;padding:12px 16px}
+.shopfood{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shopfood .sw-i{display:flex;flex-direction:column;gap:4px;padding:12px 16px;background:var(--t-panel2);border:1px solid var(--t-line);border-radius:var(--t-r)}
+.shopfood .sw-i p{margin:0 0 6px;color:var(--t-dim);line-height:1.45;word-break:keep-all}
+.shopfood .sw-i .plate-btn{margin-top:auto;width:100%}
+.port .shoppanel .maphead .ptitle{font-size:42px}.port .shoppanel .maphead .psub{font-size:22px}
+.port .shoppanel .ap-h{font-size:26px;margin:8px 0 0}
+.port .shopfood{gap:10px}.port .shopfood .sw-i{padding:14px 12px}
+.port .shopfood b{font-size:25px}.port .shopwpn b{font-size:25px}
+.port .shopfood p,.port .shopwpn p{font-size:21px}
+.port .shopfood .plate-btn{font-size:22px;padding:4px;white-space:nowrap}
+.port .shopside{grid-template-columns:1fr 1fr!important}
+
+/* ---------- 전투 보상: 고르기가 먼저, 계속은 그다음 ---------- */
+.panel:has(>.lines)>.cardrow .cardpick{align-items:stretch;text-align:center}
+.panel:has(>.lines)>.cardrow .plate-btn{border-color:var(--t-gold2);color:var(--t-gold);font-weight:700}
+.panel:has(>.lines)>.cardrow .plate-btn:hover{background:#221c11}
+.land:not(.low) .panel:has(>.lines)>.cardrow .plate-btn{min-height:44px;font-size:17px}
+.port .panel:has(>.lines)>.cardrow .plate-btn{min-width:0!important}
+.phone.port[data-ui=l] .panel:has(>.lines)>.cardrow .scard{font-size:13px}.phone.port[data-ui=x] .panel:has(>.lines)>.cardrow .scard{font-size:11.4px}
+#goR{min-width:180px}.port #goR{min-width:320px;min-height:var(--tap)}.low #goR{min-width:0}
+
+/* ---------- 지도 아래 갈림길: 높이를 맞춤 ---------- */
+.dmopts{align-items:stretch}
+.phone .dmap.port .dmlegb{border-radius:10px;min-width:0!important}
+.cuthear{z-index:7!important}
+
+/* ---------- 사건: 형식(글 왼쪽 · 장면 오른쪽 · 알약 선택지)은 그대로, 장면 칸을 그림으로 채우고 빈 곳을 줄임 ---------- */
+.ev1{border-radius:12px;border-color:var(--t-line);background:#0e1114}
+.land:not(.low) .ev1{height:auto;min-height:min(460px,100%);max-height:min(660px,100%)}
+.land .ev1-body{position:relative}.land .ev1-more{position:absolute;left:0;right:0;bottom:10px}
+.ev1-head{min-height:32px;align-items:center}#stage.port .ev1-head{min-height:48px}
+.ev1-title{font-family:var(--f-display);font-weight:400;font-size:40px;color:var(--t-gold);margin-top:0;line-height:1.2}
+.ev1-head span{letter-spacing:.02em;font-size:15px;font-weight:500;color:var(--t-dim)}.ev1-head em{display:none}
+.land:not(.low) .ev1-flow{font-size:21px}
+.ev1-scene,.ev1-scene.sc-ember{background:#0b0d10}
+.ev1-scene::before{content:"";position:absolute;inset:0;background:url(../img/bg/road.webp) 92% 40%/cover}
+.ev1-scene.sc-ember::before{background-image:url(../img/bg/asgard.webp);background-position:84% 40%}
+.ev1-scene.sc-white::before{background-image:url(../img/bg/terrace.webp);background-position:8% 40%}
+.ev1-scene.sc-white .ev1-art{display:none}
+.ev1-scene::after{background:linear-gradient(#0b0d1033,#0b0d10d9 70%,#0b0d10);opacity:1}
+.ev1.wait .ev1-scene::after{opacity:.55}
+.ev1-scene.camp::before{display:none}
+.ev1-scene.camp svg{position:absolute;inset:0;width:100%;height:100%}
+.ev1-scene.camp::after{background:linear-gradient(#0000 60%,#0b0d10)}
+.land .ev1-ch{align-self:end;padding-bottom:34px;width:88%}
+#stage.port .ev1{grid-template-rows:minmax(300px,34%) minmax(0,1fr) auto}
+#stage.port .ev1-scene::after{opacity:1;background:linear-gradient(#0e111400 45%,#0e1114)}
+#stage.port .ev1-scene{border-bottom:0}
+#stage.port .ev1-title{font-size:54px}#stage.port .ev1-flow{font-size:33px}#stage.port .ev1-head span{font-size:24px}
+#stage.port .ev1-ch{padding-bottom:128px}#stage.phone.port .ev1-ch{padding-bottom:40px}#stage.phone.port[data-ui] .ev1-ch{padding-bottom:64px}
+@media (prefers-reduced-motion:reduce){.ev1-scene::after{transition:none}}
+
+/* ---------- 전투 중 창 ---------- */
+/* 내 상태창은 누른 자리(왼쪽 아래) 바로 위에 */
+.land:not(.low) #modal.side:not(.fleft):has(>.mepanel){justify-content:flex-start;align-items:flex-end}
+.land:not(.low) #modal.side>.mepanel{margin:0 0 220px calc((24px + var(--ix))/var(--uiz,1))}
+/* 적이 여럿이면 이름이 잘리지 않게 소속은 상태창에서만 */
+.multi #eplate .ename small:not(:last-child){display:none}
+
+/* ---------- 설정: 탭 하나에 한 묶음 ---------- */
+#modal>.spanel.senv{width:min(620px,94%)}
+.stabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--t-line)}
+.stabs button{min-height:48px;padding:0;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--t-dim);font-size:17px;cursor:pointer}
+.stabs button:hover{color:#f1e6cc}
+.stabs button[aria-selected="true"]{color:var(--t-gold);border-bottom-color:var(--t-gold);font-weight:700}
+.senv .sbody{min-height:228px;padding-top:6px}
+.senv .sbody .sopt{min-height:74px;padding:8px 4px;box-sizing:border-box}
+.senv .sbody .sopt:last-child{border-bottom:0}
+.senv .svol{width:240px}
+.slink{min-height:40px;padding:0 20px;border:1px solid #59616b;border-radius:8px;background:none;color:#e7e0d2;font-size:15px;cursor:pointer}
+.slink:hover:not(:disabled){border-color:var(--t-gold);color:var(--t-gold)}.slink:disabled{opacity:.45;cursor:default}
+.port .stabs button{min-height:84px;font-size:26px}
+.port .senv .sbody{min-height:342px}.port .senv .sbody .sopt{min-height:112px}
+.port .slink{min-height:72px;padding:0 32px;font-size:22px}
+.low .senv .sbody{min-height:0}.low .senv .sbody .sopt{min-height:52px;padding:4px}

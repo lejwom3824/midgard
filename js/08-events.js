@@ -78,7 +78,7 @@ function eventDeath(text){
     ${deathBtns()}</div>`;
   deathBind();
 }
-function eventPanel(title,sub,text,choices){
+function eventPanel(title,sub,text,choices){viewFor('map');
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel" style="width:min(760px,100%)"><div><div class="psub">${sub}</div><div class="ptitle">${title}</div></div>
     <div class="ptext">${text}</div><div class="choices">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><b>${c.b}</b><span>${c.s}</span></button>`).join('')}</div></div>`;

@@ -93,8 +93,11 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
       :`<button class="ev1-c ev1-end" data-end="1" style="animation-delay:${wait.toFixed(2)}s"><i class="ev1-n">›</i><b>계속</b></button>`;
     sc.innerHTML=`<div class="ev1${anim?' wait':''}" id="ev1" tabindex="0"><div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em>${anim&&total>1?`<button class="ev1-ff" id="ev1ff" type="button">빨리감기</button>`:''}</div><div class="ev1-title">${ev.title}</div>
       <div class="ev1-text"><div class="ev1-flow">${at.pick?`<p class="ev1-l l-pick">${at.pick}</p>`:''}${lines}</div>${anim&&total>1?'<i class="ev1-more" aria-hidden="true">▼</i>':''}</div></div>
-      <div class="ev1-scene sc-${ev.scene}"><i class="ev1-art" aria-hidden="true"></i></div><div class="ev1-ch">${ch}</div></div>`;
-    const box=$('#ev1'),tx=box.querySelector('.ev1-text'),all=()=>{at.read=at.node;save();draw(false)};
+      <div class="ev1-scene sc-${ev.scene}${at.ev==='campfire'?' camp':''}">${at.ev==='campfire'?restScene(at.fem=at.fem??rnd()<.5):'<i class="ev1-art" aria-hidden="true"></i>'}</div><div class="ev1-ch">${ch}</div></div>`;
+    const box=$('#ev1'),tx=box.querySelector('.ev1-text');
+    /* 줄이 나올 때마다 창 높이가 바뀌지 않게, 글이 다 나왔을 때의 높이를 먼저 잡음 */
+    if(anim&&S.orient==='land'&&!L.low){const hs=[...tx.querySelectorAll('.ev1-l[hidden]')];hs.forEach(e=>e.hidden=false);const h=getComputedStyle(box).height;hs.forEach(e=>e.hidden=true);box.style.height=h}
+    const all=()=>{at.read=at.node;save();draw(false)};
     /* 줄은 누를 때마다 하나씩 · 빨리감기는 전에 저절로 내려가던 속도 */
     let shownN=1,ff=0;const done=()=>{clearInterval(ff);ff=0;if(!box.isConnected)return;at.read=at.node;save();draw(false)},
       next=()=>{if(!box.isConnected){clearInterval(ff);return}const ls=tx.querySelectorAll('.ev1-flow .ev1-l:not(.l-pick)');if(shownN>=ls.length)return done();const e=ls[shownN++];e.hidden=false;e.classList.add('new');tx.scrollTo({top:tx.scrollHeight,behavior:'smooth'});if(shownN>=ls.length)tmr=setTimeout(done,ff?STEP*1000:250)};
