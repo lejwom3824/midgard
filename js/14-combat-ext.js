@@ -54,7 +54,7 @@ function a2EnemyTurnEnd(E){const C=S.C;if(E.crack&&C.turn>(E.crackT||0))E.crack=
 function foeDown(E){const C=S.C;if(E.dead)return false;if(E.dummy&&S.run&&S.run.train){E.hp=E.maxHp;E.block=0;fxAt('enemy','복구','heal');renderCombat();return false}E.dead=true;try{sfx('foeDown')}catch(e){}$('#enemy').classList.add('dead');
   if(E.boss&&C.foes&&C.foes.some(f=>f.knight)){C.foes=C.foes.filter(f=>!f.knight);clog('에인헤랴르가 물러난다','e')}
   const left=liveFoes();if(!left.length){winCombat({});return true}
-  clog(`${E.name} 쓰러짐`,'h');toast('처치',`${E.name}`);
+  clog(`${E.name} 쓰러짐`,'h');toast((S.run?.act||1)===1?'제압':'처치',`${E.name}`);
   setTimeout(()=>{if(S.C===C&&!C.over){$('#enemy').classList.remove('dead');C.E=alive(C.E)?C.E:liveFoes()[0];renderCombat()}},REDUCED?60:420);return true}
 function a2CombatEnd(C){if(!C||C.endDone)return;C.endDone=true}
 

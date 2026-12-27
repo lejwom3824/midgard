@@ -31,6 +31,14 @@ const combatSound = (() => {
   // Gain and variation are local to sound; no game RNG or combat state is consumed.
   function render(a,out,kind,weapon,power=1,opts={}){
     const bank=load(a), incoming=kind==='hurt'||opts.incoming, wind=kind==='swing';
+    if(kind==='chip'||kind==='chipGuard'){
+      const guarded=kind==='chipGuard',s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+      s.buffer=bank[guarded?'block':incoming?'hurt':weapon+'Hit'];
+      s.playbackRate.value=[.94,1.03,.97,1.06][opts.piece%4];
+      s.connect(g).connect(out);g.gain.value=0;
+      g.gain.linearRampToValueAtTime(.28*power,t+.003);g.gain.setValueAtTime(.28*power,t+.021);g.gain.exponentialRampToValueAtTime(.001,t+.071);
+      s.start(t);s.stop(t+.075);return;
+    }
     const clock=clocks.get(out)||{wind:-1,last:-1,idx:0};
     clocks.set(out,clock);
     const now=opts.at??(a.currentTime+.005);
@@ -62,7 +70,7 @@ const combatSound = (() => {
       }else sound(weapon+'Wind',weapon==='spear'?1.06:.82,incoming ? .96:1);
       return;
     }
-    if(kind==='miss'){sound('dodge',1.05,incoming ? .95:1.04);return}
+    if(kind==='miss'){if(t-clock.wind>.36)sound('evade',.52,incoming ? .91 : 1);return}
     if(kind==='block'){sound('block',1.05,incoming ? .91:1);return}
     const weight=incoming?(power>1?1.04:.94):.87+.075*Math.min(3,power);
     if(broken){sound('break',Math.min(1,weight),incoming ? .985:1);return}
@@ -93,6 +101,7 @@ const combatSound = (() => {
     if(kind==='swing'&&windOwner&&windOwner===S.C)return;
     if(['miss','hit','block','hurt'].includes(kind))windOwner=null;
     const a=sfxCtx();if(!a||!sfxVol())return;
+    if(['hit','block','hurt'].includes(kind))score.duck((opts.crit||opts.blocked&&opts.loss) ? .44 : .7,.14);
     render(a,sfxOut(a),kind,opts.incoming||kind==='hurt'?enemyWeapon():weaponFor(id),power,opts);
   }
   function demo(a,out,key,at,weapon='sword'){

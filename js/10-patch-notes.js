@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.19.111.35','12/27','배경음 개편',{b:['사히테전 2페이즈 곡: 오케스트라 + 4겹 — 에인헤랴르가 한 명 퇴각할 때마다 한 겹씩 빠짐, 넷이 다 퇴각하면 오케스트라만 남아 끝남','타격 · 막기 · 피격 · 종소리 때 배경음이 잠깐 줄어듦','0장 천막 안 배경음: 배식부터 라피에와 작별까지 → 배식부터 대련 전까지','빗나감 소리 교체, 전투가 끝난 뒤에는 카드 뽑는 소리가 나지 않음','1장에서 적을 쓰러뜨리면 알림이 처치 → 제압'],u:['환경설정: 음량 → 효과음 음량, 배경음악 스위치 · 음악 음량(기본 65) 추가 — 배경음은 효과음 설정을 따르지 않음','0장 대화 화면에 음악 켬 · 끔 버튼']}],
   ['V1.19.110.35','12/27','첫 판 난이도 선택',{x:['첫 판을 난이도 · 특성 화면 없이 쉬움 · 특성 없음으로 시작하던 것 삭제 — 첫 판부터 난이도와 특성을 고름']}],
   ['V1.19.109.35','12/27','배경음',{n:['사히테전 배경음: 1페이즈 곡 → 2페이즈 연출이 시작되면 멎음 → 연출이 끝나면 2페이즈 곡','0장 천막 안 배경음: 배식부터 라피에와 작별까지, 집으로 넘어가면 멎음','배경음은 환경설정의 음량 · 효과음을 따름']}],
   ['V1.18.109.35','12/27','합성 카드 밸런스',{b:['깨짐: 단계당 받는 피해 +50% → +20%','일격필살: 공격 +30% → +20%','신검합일: 불씨 5 → 3','관성의 법칙: 적중 수 × 25 → × 60','필중의 집념: 위력 170~230 → 230~310']}],
@@ -126,7 +127,7 @@ function openEnvSettings(){
   const body={
     view:row('UI 크기','',`<div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div>`)+sw('sDim','다크 모드',!!SET.dim)+sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'),
     fight:sw('sShake','화면 흔들림',!!SET.shake)+sw('sFlash','번쩍임 연출',!!SET.flash,'빛에 민감하면 끄기'),
-    sound:sw('sSound','효과음',!!SET.sound)+row('음량','',`<div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${vol}</b></div>`)+row('효과음 들어 보기','','<button type="button" class="slink" id="forgeOpen">열기</button>'),
+    sound:sw('sSound','효과음',!!SET.sound)+row('효과음 음량','',`<div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${vol}</b></div>`) +sw('sMusic','배경음악',SET.music!==false)+row('음악 음량','',`<div class="svol"><input type="range" id="musicVol" min="0" max="100" step="5" value="${SET.musicVol??65}" aria-label="음악 음량"${SET.music===false?' disabled':''}><b id="musicN">${SET.musicVol??65}</b></div>`)+row('효과음 들어 보기','','<button type="button" class="slink" id="forgeOpen">열기</button>'),
     help:sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림')+sw('sTips','전환 팁',!!SET.tips,'화면이 넘어갈 때 한 줄 도움말')};
   m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
     <div class="stabs" role="tablist">${Object.keys(SET_TAB).map(k=>`<button role="tab" id="st-${k}" data-st="${k}" aria-selected="${k===tab}">${SET_TAB[k]}</button>`).join('')}</div>
@@ -138,6 +139,9 @@ function openEnvSettings(){
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   {const f=$('#forgeOpen');if(f){f.disabled=!SET.sound;f.onclick=combatSound.panel}}
   {const v=$('#sVol');if(v){v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}}
+  on('#sMusic',()=>{SET.music=SET.music===false;saveSet();score.unlock();score.sync();openEnvSettings()});
+  const music=$('#musicVol');
+  if(music){music.oninput=()=>{SET.musicVol=+music.value;$('#musicN').textContent=music.value;score.unlock();score.sync()};music.onchange=saveSet}
   flip('#sSound','sound',()=>{if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;if(SET.sound)sfx('test')});
   flip('#sDim','dim',dimMode);flip('#sDark','dark',skyMode);flip('#sShake','shake');flip('#sFlash','flash');flip('#sTips','tips');
   on('#sSit',()=>{SET.sitTut=SET.sitTut===false;saveSet();openEnvSettings()});

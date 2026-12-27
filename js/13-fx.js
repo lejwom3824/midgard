@@ -42,7 +42,7 @@ async function rakPieces(who,loss,bl){numSpinStop();if(REDUCED||S.screen!=='comb
   let b=bl||0;
   for(let i=0;i<n;i++){const t=(i+.5)/n,sd=(i%2?1:-1)*R*(.2+rnd()*.12),x=cx+R*(.5-t)+.69*sd,y=cy+R*(t-.5)+.72*sd,k=Math.min(b,v[i]);b-=k;
     const el=document.createElement('div');el.className='fnum bnum bn-pc'+(k===v[i]?' block':me?' self':'');el.textContent=k===v[i]?v[i]:v[i]-k;el.style.left=x+'px';el.style.top=y+'px';$('#fx').appendChild(el);setTimeout(()=>el.remove(),620);
-    try{if(k===v[i])sfxMix('diceTick',.25,.8,'rk'+i);else sfxMix('diceTick',.35,Math.pow(2,i/12),'rk'+i)}catch(e){}shake(.16);await wait(SET.auto?28:46)}
+    try{combatSound.play(k===v[i]?'chipGuard':'chip',.8+.2*i/n,null,{piece:i,incoming:me})}catch(e){}shake(.16);await wait(SET.auto?28:46)}
   await wait(SET.auto?40:90)}
 function hitEnemyAnim(big){const en=$('#enemy');en.classList.remove('hit');void en.offsetWidth;en.classList.add('hit');if(big)shake()}
 function flashHurt(big,opts){const v=$('#vignette');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),big?140:70);
@@ -78,7 +78,7 @@ const SFX_MIX={
   /* 카드 */
   card:[L1('click')],test:[L1('click')],pose:[L1('click',1.5,0,.5)],
   /* 무기 효과음은 combatSound에서 재생. 떨림과 잔해는 타격 원음에 포함. */
-  aim:[L1('draw',.6,0,.18)],reach:[L1('step2',.85,0,.7)],
+  fixed:[L1('snapB',.79,.12,.44),L1('step2',.68,.14,.24)],aim:[L1('draw',.6,0,.18)],reach:[L1('step2',.85,0,.7)],
   foeDown:[L1('puff')],dead:[L1('fall',.81,0,1.35)],
   /* 버프 · 디버프 · 경고 (소유자 지시) — 디버프: 낮춰 늘린 뒤 짧게 끊음 · 버프: 빠르게 줄인 뒤 압축 · 경고: 한 번만 짧게 */
   bad:[L1('fall',.6,.45,1.8,0,{o:.2})],buff:[L1('fall',1.8,.22,2,0,{o:.2,comp:1})],warn:[L1('warn',1,.3,.8)],
@@ -117,7 +117,7 @@ function sfxWpn(id){const C=S.C,key=id||(C&&C.fxCard),d=CARDS[key]||{},w=(typeof
 function sfx(kind,amt=1,id,opts){
   if(SFX_GAP[kind]){const t=performance.now()/1000;if(t-(SFX_GAP['_'+kind]||-9)<SFX_GAP[kind])return;SFX_GAP['_'+kind]=t}
   /* 카드 뽑기 — 한꺼번에 여러 장을 뽑아도 한 장씩 차례로 들리게 (소유자가 만든 소리) */
-  if(kind==='draw'){if(SFX_DRAWQ>=6)return;const d=SFX_DRAWQ++*70;setTimeout(()=>{SFX_DRAWQ=Math.max(0,SFX_DRAWQ-1);sfxPlay('draw',.8,1,'draw'+d)},d);return}
+  if(kind==='draw'){if(SFX_DRAWQ>=6)return;const owner=S.C,d=SFX_DRAWQ++*70;setTimeout(()=>{SFX_DRAWQ=Math.max(0,SFX_DRAWQ-1);if(owner!==S.C||owner?.over)return;sfxPlay('draw',.8,1,'draw'+d)},d);return}
   /* 타격 — 지금 낸 카드의 무기에 맞춰, 공방 카드면 그 공방 소리를 덧붙임 */
   if(kind==='hit'){const key=typeof id==='string'?id:(S.C&&S.C.fxCard),ws=CARDS[key]&&CARDS[key].ws2;
     combatSound.play(kind,amt,id,opts);if(ws&&!opts?.blocked&&SFX_MIX['ws_'+ws])sfxMix('ws_'+ws);return}
