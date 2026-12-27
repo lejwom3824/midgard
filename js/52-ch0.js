@@ -4,7 +4,7 @@
    그 뒤로는 시작 화면 메뉴 튜토리얼에서 다시 플레이. 1장의 대화 장면(오프닝 · 첫 성직자 제압 뒤 · 라피에 · 회상 · 회의 · 해금 요청)도 같은 대화 화면 — 맨 아래 SC 의 1장 묶음
    인물과 배경은 js/47-film-motion.js 의 CAST · BG */
 const CH0=(()=>{
-const KEY='midgard-n1-ch0-v1',HERO='주인공',RA='라피에',PR='성직자',SA='사히테';let MEM=null,R={at:-1,again:false};
+const KEY='midgard-n1-ch0-v1',HERO='주인공',RA='라피에',PR='성직자',SA='사히테';let MEM=null,R={at:-1,again:false},TENT=0;/* TENT: 1 곧 천막(인트로 중) · 2 천막 안 — 배경음(js/61-bgm.js)이 본다 */
 const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch(e){return MEM==='1'}},mark=()=>{MEM='1';try{localStorage.setItem(KEY,'1')}catch(e){}};
 /* 아직 아무것도 안 해 본 사람에게만 */
 const first=()=>{try{fbMigrate();return!seen()&&fbGet()!=='1'&&!slotCount()&&!keepCards().length}catch(e){return false}};
@@ -62,9 +62,9 @@ function talkScene(key,done){const D=SC[key],L=document.createElement('div');$('
 const NODES=[['feed','배식',800,196],['laugh','웃는 단원들',508,352],['meal','종소리와 밥',612,640],['spar','라피에와 대련',988,640]];
 const black=(fn,ms=420)=>{let v=$('#blk');if(!v){v=document.createElement('div');v.id='blk';document.body.appendChild(v);void v.offsetWidth}v.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>v.classList.remove('on'),60)},ms)};
 const screen=h=>{openScreen(h,{full:true}).classList.add('ch0')};
-function begin(again){endTitleScene();closeModal();S.run=null;S.C=null;S.busy=false;hideCombatUI();renderTop();viewFor('title');S.screen='ch0';R={at:-1,again:!!again};screen('');
+function begin(again){endTitleScene();closeModal();S.run=null;S.C=null;S.busy=false;hideCombatUI();renderTop();viewFor('title');S.screen='ch0';R={at:-1,again:!!again};TENT=1;screen('');
   /* 인트로(js/54-intro.js) → '배식시간이다!' */
-  const feed=()=>talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()})),go=()=>INTRO.run(feed);again?go():titleCard(go)}
+  const feed=()=>{TENT=2;talkScene('feed',()=>talkScene('laugh',()=>{R.at=1;tentMap()}))},go=()=>INTRO.run(feed);again?go():titleCard(go)}
 /* 처음 켰을 때: 첫 대사 앞에 게임 제목을 2초 남짓. 누르면 바로 넘어감 */
 function titleCard(done){const d=document.createElement('div');let over=false;d.id='tcard';d.innerHTML='<h1>Embalmed End.<small>박제된 마침표</small></h1>';stage.appendChild(d);
   const end=()=>{if(over)return;over=true;d.classList.add('off');done();setTimeout(()=>d.remove(),420)};d.onclick=end;setTimeout(end,2800)}
@@ -72,7 +72,7 @@ function enter(i){R.at=i;if(i<3)return talkScene(NODES[i][0],tentMap);
   black(()=>{$('#screen').innerHTML='';sparStart('ch0')})}
 /* 대련이 끝난 뒤 (js/20-first-battle.js) → 작별 → 집 → 시작 화면 */
 function after(){black(()=>{S.run=null;S.C=null;S.busy=false;hideCombatUI();renderTop();S.screen='ch0';screen('');
-  talkScene('bye',()=>black(()=>talkScene('home',()=>{const n=!seen();mark();black(()=>showTitle({menu:true,first:n&&!R.again}),700)})))})}
+  talkScene('bye',()=>{TENT=0;black(()=>talkScene('home',()=>{const n=!seen();mark();black(()=>showTitle({menu:true,first:n&&!R.again}),700)}))})})}
 /* 화면을 돌렸을 때: 지도만 다시 그림 (대화 화면은 그대로) */
 const render=()=>{if(!$('#vn')&&R.at>=0)tentMap()};
 /* 첫 판의 등반: 빛이 차오른 뒤 꼭대기에서 떨어짐 → then */
@@ -110,5 +110,5 @@ function tentMap(){S.screen='ch0';$('#vn')?.remove();const C=[800,450],next=R.at
   NODES.forEach((n,i)=>{const av=i===next,vis=i<=R.at,r=i?36:42,w=n[1].length*19+26;
     s+=`<g class="mnode ${av?'avail':vis?'visited':'ahead'}${i===R.at?' cur':''}" ${av?`data-n="${i}" tabindex="0" role="button" aria-label="${n[1]}"`:''}>${av?`<circle class="pulse" cx="${n[2]}" cy="${n[3]}" r="${r}"/>`:''}<circle class="ring" cx="${n[2]}" cy="${n[3]}" r="${r}"/><g class="ic" transform="translate(${n[2]-22} ${n[3]-22}) scale(.92)">${IC[n[0]]}</g></g><g class="dmzone${av?' on':''}"><rect x="${n[2]-w/2}" y="${n[3]+r+9}" width="${w}" height="30"/><text x="${n[2]}" y="${n[3]+r+25}">${n[1]}</text></g>`});
   screen(`<div class="tmap"><svg viewBox="${S.orient==='port'?'310 20 980 860':'0 0 1600 900'}" preserveAspectRatio="xMidYMid ${S.orient==='port'?'meet':'slice'}"><defs><radialGradient id="fl"><stop stop-color="#5a4a40"/><stop offset=".6" stop-color="#352b2a"/><stop offset="1" stop-color="#1b1619"/></radialGradient><linearGradient id="lt" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ffcf8f" stop-opacity=".75"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></linearGradient><linearGradient id="lt2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd9a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></linearGradient></defs>${s}</svg></div>`);const go=()=>enter(next),n=$('#screen [data-n]');n.onclick=e=>{e.stopPropagation();go()};n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};}
-return{first,begin,after,render,fall,opening,talk}})();
+return{first,begin,after,render,fall,opening,talk,tent:()=>TENT===2,tentSoon:()=>TENT===1,tentOff:()=>{TENT=0}}})();
 if(S.screen==='ch0'){if(CH0.first())CH0.begin();else showTitle({menu:!!S.titleMenu})}
