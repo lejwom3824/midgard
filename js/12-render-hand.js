@@ -24,10 +24,10 @@ const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C
 /* 위력 — 힘과 내 버프·디버프, 기준 적의 조건을 모두 적용한 값. 카드를 적에게 댔을 때의 예상 피해와 같은 계산 (formula) */
 function cardPower(c,x,lv=true){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false};
   const cut=lv?0:pLvShow(),f=v=>formula(Math.round(pAdj(v-cut,oo,b)*sc),o.flat,o.atk,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)/* 드러남 +25% */*trMul()}).fin;return[f(a),f(b)]}
-/* 낼 때 위력이 정해지는 카드는 지금 상황의 값 (방패 밀기: 방어도의 50% · 연속절단: 다른 카드 3장 이상이면 250) */
+/* 낼 때 위력이 정해지는 카드는 지금 상황의 값 (방패 밀기: 방어도의 50% · 연속절단: 다른 카드 3장 이상이면 160) */
 function liveDice(id,inst){const C=S.C,d=CARDS[id].d||[];if(!liveCard(inst))return d;
   if(id==='shpush'){const v=Math.round((C.block||0)*.5);return[{...A(v,v)}]}
-  if(id==='f_yeon'){const v=C.hand.filter(x=>x!==inst).length>=3?250:150;return[{...A(v,v)}]}
+  if(id==='f_yeon'){const v=C.hand.filter(x=>x!==inst).length>=3?160:120;return[{...A(v,v)}]}
   return d}
 /* 카드 수치 — base: (카드 위력 + 레벨 보정) × 힘, 뒷면 글과 같은 값 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드의 첫 값에만 */
 function cardNums(id,inst){const live=liveCard(inst),g=[];
