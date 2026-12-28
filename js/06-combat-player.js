@@ -1,6 +1,6 @@
 "use strict";
 /* ================= player turn ================= */
-async function startPlayerTurn(){if(S.C)S.C.sawAtk=null;
+async function startPlayerTurn(){
   const C=S.C,r=S.run;if(C.over)return;
   C.tossTurn=0;
   if(pt('noHurt')&&C.turn>=1){if(!C.hurtR&&(C.noHurtN||0)<10){C.noHurtN=(C.noHurtN||0)+1;clog(`${PTRAIT.noHurt.n}: 공격 위력 +${C.noHurtN*2}`)}}C.hurtR=false;
@@ -387,14 +387,13 @@ function checkEnemy(){
   if(knOutWin())return true;
   if(E.out){/* 대상이던 에인헤랴르가 퇴각 — 이 카드의 남은 타격은 쓰러졌을 때처럼 나가지 않고, 대상은 남은 적으로 넘어감 */setTimeout(()=>{if(S.C===C&&!C.over&&!alive(C.E)){C.E=liveFoes()[0]||C.E;renderCombat()}},REDUCED?60:420);return true}
   if(E.boss&&E.phase===1&&E.hp<=E.maxHp*BP2){/* 체력 90% 이하면 2페이즈 · 한 번에 크게 깎아도 승리 조건 바로 위에서 멈춤 */E.hp=Math.max(E.hp,Math.floor(E.maxHp*BWIN)+1);if(!E.pendPhase){E.pendPhase=E.phase+1;clog('체력 90% 이하 — 즉시 턴 종료, 페이즈 2','e')}renderCombat();return false}
-  if(E.boss&&E.phase===2&&E.hp<=E.maxHp*BWIN)return bossYield(E,'순수유물주의자 체력 80% 이하 — 승리');
+  if(E.boss&&E.phase===2&&E.hp<=E.maxHp*BWIN)return bossYield(E,`순수유물주의자 체력 ${BWIN*100}% 이하 — 승리`);
   if(E.key==='clerk'&&E.phase!==2&&E.hp<=0){E.hp=1;if(!E.pendPhase){E.pendPhase=2;clog('체력 0 — 즉시 턴 종료, 페이즈 2','e')}renderCombat();return false}
   if(E.hp<=0){E.hp=0;return foeDown(E)}
   return false;
 }
 async function endTurn(){
   const C=S.C,r=S.run;if(!C||C.phase!=='player'||S.busy||C.over||C.select)return;
-  C.sawAtk=handCanAtk();/* 행동 예측: 턴을 끝낸 순간의 패 */
   C.phase='enemy';S.busy=true;C.ultDark=null;ultCheck();
   const E=C.E;
   clog('턴 종료','h');fbEv('end');
@@ -421,7 +420,7 @@ async function endTurn(){
   await wait(380);
   for(const f of liveFoes()){if(C.over||r.hp<=0)break;if(f.noAct)continue;await withFoe(f,()=>enemyTurn())}
   await volleyEnd();
-  C.fleeX=0;C.sawAtk=null;
+  C.fleeX=0;
   S.busy=false;
   if(!C.over&&r.hp>0)startPlayerTurn();
 }

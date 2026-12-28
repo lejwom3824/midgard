@@ -130,23 +130,26 @@ function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.leng
 /* 명령 — 살아 있는 모든 에인헤랴르가 명령 이행 카드를 실행, 피해를 받은 턴의 에인헤랴르는 원호 방어(명령 이행-방패 세우기)만 */
 async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
   /* 명령: 총공세 — 그때 있던 모든 에인헤랴르가 처단을 준비, 다음 공격 명령에 처단을 씀 (피해를 받은 턴이면 방패를 세우고 처단은 그다음 공격 명령까지 남음) */
-  if(a.rally){ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true;k.purgeAt=0});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
+  if(a.rally){B.armSmash=false;ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true;k.purgeAt=0});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
   if(!ks.length){clog(`${name}: 명령을 받을 에인헤랴르가 없다`,'e');return}
-  const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk');
-  for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk?'명령 이행-처단':a.cmd;if(act==='명령 이행-처단')k.purgeArm=false;/* 맞아서 방패를 세워도 처단 준비는 남음 */
-    await withFoe(k,()=>execAct(act));if(C.over||r.hp<=0)return}}
-/* 행동 예측이 읽는 것 — 지금 패에 남은 불씨로 낼 수 있는 공격 카드가 있는지. 턴 종료는 패를 버리기 전에 이 값을 C.sawAtk에 적어 둠 */
-function handCanAtk(){const C=S.C;return!!C&&C.hand.some(x=>{if(!CARDS[x.id]||CARDS[x.id].type!=='atk')return false;const o=costOf(x);return o&&!o.none&&(o.e==null||o.e<=C.energy)})}
-/* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 행동 예측(상대 패를 읽음) */
+  const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk'),smash=a.cmd==='명령 이행-방패 뭉개기';let hitN=0;if(smash&&ks.some(k=>k.purgeArm))B.armSmash=true;/* 방패 뭉개기에는 처단을 쓰지 않고 남겨 둠 */
+  for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk&&!smash?'명령 이행-처단':a.cmd;if(act==='명령 이행-처단')k.purgeArm=false;/* 맞아서 방패를 세워도 처단 준비는 남음 */
+    k.hitN=0;await withFoe(k,()=>execAct(act));if(k.hitN>0)hitN++;if(C.over||r.hp<=0)return}
+  /* 처단 이행: 에인헤랴르의 공격이 적중하면 +1, 턴당 1회, 최대 3 */
+  if(hitN&&C.psT!==C.turn){C.psT=C.turn;C.ps=Math.min(3,(C.ps||0)+1);clog(`처단 이행 ${C.ps} / 3`,'e');renderCombat()}}
+/* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 에인헤랴르가 입은 피해와 상대 방어도로 고름 */
 function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i],E)<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&!ACT[h[i]].rally);if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
   if((E.phase||1)<2){
     if((i=f('망치 돌리기'))>=0)return i;if(fracOn()&&(i=f('박 살'))>=0)return i;if((i=f('뼈와 살의 해체학'))>=0)return i;
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
-  if(ks.some(k=>k.purgeArm))for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기'])if((i=f(n))>=0)return i;/* 처단을 준비했으면 공격 명령부터 */
-  const canAtk=C.sawAtk!=null?C.sawAtk:handCanAtk();/* 턴 종료 뒤에는 턴을 끝낸 순간의 패, 그 밖에는(내 행동 중 · 남은 거리 0으로 바로 낼 때) 지금 패 */
-  if(canAtk){const pref=ks.some(k=>!k.block)?['명령-방패 세우기','명령-빈틈 노리기']:['명령-빈틈 노리기','명령-방패 세우기'];for(const n of pref)if((i=f(n))>=0)return i}
-  for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기','명령-방패 세우기'])if((i=f(n))>=0)return i;
+  /* 패는 명령 6장 고정 */
+  if(ks.some(k=>k.kdT===C.turn&&k.kd>=k.maxHp*.3)&&(i=f('명령-방패 세우기'))>=0)return i;/* 이번 턴에 체력의 30% 이상 피해를 입은 에인헤랴르 */
+  const armed=ks.some(k=>k.purgeArm);
+  if((armed?C.block>=600&&!E.armSmash:C.block>=1200)&&(i=f('명령-방패 뭉개기'))>=0)return i;/* 처단을 준비했으면 600 이상에서 한 번 먼저, 그 밖에는 1200 이상 */
+  if(!E.p2r||E.p2r.t!==C.turn)E.p2r={t:C.turn,v:Math.random()};/* 기본 공격은 턴마다 한 번 굴린 값으로 — 보이는 명령과 내는 명령이 같게 */
+  const pool=C.block<=1200?['명령-내려찍기','명령-베기','명령-빈틈 노리기']:['명령-내려찍기','명령-베기'];
+  if((i=f(pool[Math.floor(E.p2r.v*pool.length)]))>=0)return i;
   return idx[0]}
 
 /* ================= enemy turn ================= */
@@ -165,8 +168,8 @@ async function enemyTurn(){
   if(C.over)return;
   buffBreak('enemy');E.weak=0;E.vuln=0;E.strF=0;
   if(E.boss&&E.phase>=2&&!C.over)knightUpkeep();
-  /* 명령: 총공세 — 턴 종료 시에만, 패에 있으면 무조건 사용 */
-  if(E.boss&&E.phase>=2&&!C.over&&E.hand&&E.hand.includes('명령: 총공세')){const nm='명령: 총공세';E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm);E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
+  /* 명령: 총공세 — 처단 이행이 3이면 턴 종료 시 사용, 처단 이행은 0으로 */
+  if(E.boss&&E.phase>=2&&!C.over&&(C.ps||0)>=3){const nm='명령: 총공세';C.ps=0;if(E.hand&&E.hand.includes(nm)){E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm)}E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
   a2EnemyTurnEnd(E);
   if(E.hand){const isG=n=>!!(ACT[n]&&ACT[n].gen);E.fdisc.push(...E.hand.filter(n=>!isG(n)));E.hand=E.hand.filter(isG)}/* 생긴 카드는 쓸 때까지 패에 남음 */
   renderCombat();
@@ -193,7 +196,7 @@ async function execAct(name){
   a2PreAct(E,name);if(a.pre)a.pre(E);let hit=false;
   if(a.k==='atk'){
     if(a.mercy){if(await enemyStrike(null,{mercy:true}))hit=true;if(r.hp>0&&!C.over){say(BOSS_LINES.survived)}}
-    else for(const x of a.d){const h1=await enemyStrike(x,{gim:a.gim,purge:a.purge,expo:a.expo,shatter:a.shatter,exec:a.exec,fracX:a.fracX,accAdd:a.acc||0,sure:a.sure,spare:a.spare});E.lvSkip=true;if(h1!==false){hit=true;E.hitN=(E.hitN||0)+1}if(r.hp<=0||C.over){E.actX=1;E.lvSkip=false;return}}
+    else for(const x of a.d){const h1=await enemyStrike(x,{gim:a.gim,purge:a.purge,expo:a.expo,shatter:a.shatter,noHp:a.noHp,gap:a.gap,exec:a.exec,fracX:a.fracX,accAdd:a.acc||0,sure:a.sure,spare:a.spare});E.lvSkip=true;if(h1!==false){hit=true;E.hitN=(E.hitN||0)+1}if(r.hp<=0||C.over){E.actX=1;E.lvSkip=false;return}}
     if(a.exec){C.mk.lv=0;C.mk.lock=-9;clog('처형 집행: 표식을 전부 소모','e')}
     if(a.frac&&hit){C.fracS=C.turn;C.fracEnd=C.turn+2;fxAt('player','골절','info');clog('골절: 2턴 동안 턴 시작 불씨 -1','e')}
     if(a.forceMark&&hit)forceMark();
@@ -242,17 +245,19 @@ async function enemyStrike(die,o={}){
     {const k=typeof diffTake==='function'?diffTake():1;if(k!==1){dmg=Math.round(dmg*k);txt=`[난이도 받는 피해 ×${k}] `+txt}}}
   const critE=!o.mercy&&roll<=ch&&rnd()*100<Math.max(0,ch)/10;if(critE){dmg=Math.round(dmg*1.5);txt='[치명타 ×1.5] '+txt}
   const RKF=!o.mercy&&!REDUCED&&BEAT_RAK_FOE.has(E.intent);
-  {const hit=roll<=ch,bb=Math.min(C.block,dmg);await numSpin({foe:true,a:o.mercy?0:die.a,b:o.mercy?0:die.b,sa:o.mercy?0:eShownVal(E.intent,E,'atk',die.a),sb:o.mercy?0:eShownVal(E.intent,E,'atk',die.b),hit,dmg:hit?dmg-bb:0,bl:hit?bb:0,rakMs:RKF&&hit&&dmg>bb?rakCount(dmg)*46+90:0})}
+  const gapT=o.gap&&C.block>0?Math.round(dmg*.3):0;/* 빈틈 노리기: 방어도가 있어도 위력의 30%는 체력으로 */
+  {const hit=roll<=ch,bb=o.noHp?Math.min(C.block,dmg*2):Math.min(C.block,dmg-gapT);await numSpin({foe:true,a:o.mercy?0:die.a,b:o.mercy?0:die.b,sa:o.mercy?0:eShownVal(E.intent,E,'atk',die.a),sb:o.mercy?0:eShownVal(E.intent,E,'atk',die.b),hit,dmg:hit&&!o.noHp?dmg-bb:0,bl:hit?bb:0,rakMs:RKF&&hit&&dmg>bb?rakCount(dmg)*46+90:0})}
   if(C.ultFx&&!C.ultFx.hitDone){C.ultFx.hitDone=true;try{await C.ultFx.impact()}catch(e){}}
   if(roll>ch){fbEv('miss');if(!o.mercy)spDodge(E);if(pt('gapSpot')&&!o.mercy&&!C.gapArm){C.gapArm=true;clog(`${PTRAIT.gapSpot.n}: 다음 공격 카드 명중률 +15%p`)}if(pt('dodgeE')&&!o.mercy&&C.dodgeFor!==C.turn+1){C.dodgeFor=C.turn+1;C.nextEnergy=(C.nextEnergy||0)+1;clog(`${PTRAIT.dodgeE.n}: 다음 턴 불씨 +1`)}fxAt('player','빗나감','miss');sfx('miss',1,null,{incoming:true});swayFx();clog(`${o.mercy?'안 아프게 빨리':`공격 주사위 ${v}`} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss e');await fw(240);if(C.parryN>0&&!C.over&&alive(E)){C.parryN--;clog('흘려 베기: 회피 성공 → 반격');C.fxCard='parry';await pStrike(A(45,60),{atk:pAtk(),label:'흘려 베기 반격'})}return false}
   if(!o.mercy&&dmg>0&&dmg<5&&eq('shell')){clog(`${txt} · 적중 → 막의 껍질이 튕겨냄 (5 미만)`,'e');fxAt('player','튕겨냄','block');sfx('block',1,null,{incoming:true});await fw(200);return 0}
   if(E.nord)markHit();if(typeof flowHit==='function')flowHit(E);/* 흐름: 공격 적중 시 +1 */
   if(critE)fxAt('player','치명타','info');
   if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 피해 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block',1,null,{incoming:true});guardFx();renderCombat();await fw(260);return 0}
+  if(o.noHp){clog(`${txt} · 적중 → 깎을 방어도가 없음 (체력 피해 없음)`,'e');fxAt('player','막음 0','block');await fw(200);return 0}
   if(RKF){const b0=Math.min(C.block,dmg);if(dmg>b0)await rakPieces('player',dmg-b0,b0)}
-  const hadBlk=C.block>0,b=Math.min(C.block,dmg);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}
+  const hadBlk=C.block>0,b=Math.min(C.block,dmg-gapT);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}
   if(loss>0&&r.hp>0){if(gs('hitEva'))C.evaNext=gs('hitEva');if(gs('hitHeal'))heal(r.maxHp*gs('hitHeal')/100)}
-  clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''} · 피해 ${loss}`,'e');
+  clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''}${gapT?` · 빈틈 ${gapT}은 방어도를 지나감`:''} · 피해 ${loss}`,'e');
   if(loss>0){const big=loss>=Math.max(20,r.maxHp*.12);fxAt('player',`-${loss}`,'self'+(big?' t2':''));flashHurt(big,{crit:critE,blocked:b,loss})}else{fxAt('player',`막음 ${b}`,'block');if(b>0)sfx('block',1,null,{incoming:true});guardFx()}
   if(loss>0&&has(E,'굶주림')){const h=Math.min(3,E.maxHp-E.hp);if(h>0){E.hp+=h;fxAt('enemy',`+${h}`,'heal')}}
   renderCombat();
