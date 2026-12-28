@@ -135,6 +135,8 @@ async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
   const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk');
   for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk?'명령 이행-처단':a.cmd;if(act==='명령 이행-처단')k.purgeArm=false;/* 맞아서 방패를 세워도 처단 준비는 남음 */
     await withFoe(k,()=>execAct(act));if(C.over||r.hp<=0)return}}
+/* 행동 예측이 읽는 것 — 지금 패에 남은 불씨로 낼 수 있는 공격 카드가 있는지. 턴 종료는 패를 버리기 전에 이 값을 C.sawAtk에 적어 둠 */
+function handCanAtk(){const C=S.C;return!!C&&C.hand.some(x=>{if(!CARDS[x.id]||CARDS[x.id].type!=='atk')return false;const o=costOf(x);return o&&!o.none&&(o.e==null||o.e<=C.energy)})}
 /* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 행동 예측(상대 패를 읽음) */
 function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i],E)<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&!ACT[h[i]].rally);if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
   if((E.phase||1)<2){
@@ -142,8 +144,7 @@ function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
   if(ks.some(k=>k.purgeArm))for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기'])if((i=f(n))>=0)return i;/* 처단을 준비했으면 공격 명령부터 */
-  const pE=C.phase==='player'?C.energy:C.maxE,aff=x=>{const o=costOf(x);return o&&!o.none&&(o.e==null||o.e<=pE)};
-  const canAtk=C.hand.some(x=>CARDS[x.id]&&CARDS[x.id].type==='atk'&&aff(x));
+  const canAtk=C.phase==='player'?handCanAtk():!!C.sawAtk;/* 내 행동 중에는 지금 패, 적 행동 중에는 턴을 끝낸 순간의 패 */
   if(canAtk){const pref=ks.some(k=>!k.block)?['명령-방패 세우기','명령-빈틈 노리기']:['명령-빈틈 노리기','명령-방패 세우기'];for(const n of pref)if((i=f(n))>=0)return i}
   for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기','명령-방패 세우기'])if((i=f(n))>=0)return i;
   return idx[0]}

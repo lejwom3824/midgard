@@ -394,6 +394,7 @@ function checkEnemy(){
 }
 async function endTurn(){
   const C=S.C,r=S.run;if(!C||C.phase!=='player'||S.busy||C.over||C.select)return;
+  C.sawAtk=handCanAtk();/* 행동 예측: 턴을 끝낸 순간의 패 */
   C.phase='enemy';S.busy=true;C.ultDark=null;ultCheck();
   const E=C.E;
   clog('턴 종료','h');fbEv('end');
