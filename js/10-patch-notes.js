@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.20.113.36','12/28','단추 자리',{u:['버릴 카드 고르기: 취소 · 버리기를 패 위 안내 띠로 옮김, 턴 종료 · 도망치기는 꺼진 채 제자리','상점: 떠난다를 새로고침과 떼어 창 오른쪽 아래로','설정: × → 닫기, 메뉴에서 열면 메뉴로','메뉴 · 훈련장 메뉴 · 대련 메뉴: 첫 줄 돌아가기 · 계속하기 → 오른쪽 위 닫기']}],
   ['V1.20.112.36','12/28','전투 배경음',{n:['전투 배경음 6곡: 일반 전투 · 대련 / 노르드교 / 노른교 / 일반 정예 / 이단심문관 / 이행자','곡 고르는 순서: 보스 → 전용 정예 → 일반 정예 → 소속 교단 → 일반 전투'],b:['전투 도중 곡이 바뀌면 재생 위치를 유지한 채 1.5초에 걸쳐 넘어감','전투 종료: 1초에 걸쳐 멎음','다른 창으로 가면 멈추고 돌아오면 이어서 재생'],u:['음악 음량 기본값 65 → 40']}],
   ['V1.19.112.36','12/28','에인헤랴르 즉시 퇴각',{b:['에인헤랴르 퇴각: 턴 종료 시 체력 50% 이하 → 체력이 50% 이하가 되는 즉시','퇴각한 에인헤랴르: 검게 변하고 대상으로 지정할 수 없음, 대신 맞지 않음, 턴 종료 때 자리를 비움','에인헤랴르 4명 퇴각 승리: 턴 종료 때 확인 → 4명째가 퇴각하는 즉시'],f:['퇴각한 에인헤랴르가 대상으로 남아 사히테와 겹쳐 서던 것']}],
   ['V1.19.111.35','12/27','배경음 개편',{b:['사히테전 2페이즈 곡: 오케스트라 + 4겹 — 에인헤랴르가 한 명 퇴각할 때마다 한 겹씩 빠짐, 넷이 다 퇴각하면 오케스트라만 남아 끝남','타격 · 막기 · 피격 · 종소리 때 배경음이 잠깐 줄어듦','0장 천막 안 배경음: 배식부터 라피에와 작별까지 → 배식부터 대련 전까지','빗나감 소리 교체, 전투가 끝난 뒤에는 카드 뽑는 소리가 나지 않음','1장에서 적을 쓰러뜨리면 알림이 처치 → 제압'],u:['환경설정: 음량 → 효과음 음량, 배경음악 스위치 · 음악 음량(기본 65) 추가 — 배경음은 효과음 설정을 따르지 않음','0장 대화 화면에 음악 켬 · 끔 버튼']}],
@@ -169,7 +170,7 @@ function openEnvSettings(){
     fight:sw('sShake','화면 흔들림',!!SET.shake)+sw('sFlash','번쩍임 연출',!!SET.flash,'빛에 민감하면 끄기'),
     sound:sw('sSound','효과음',!!SET.sound)+row('효과음 음량','',`<div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${vol}</b></div>`) +sw('sMusic','배경음악',SET.music!==false)+row('음악 음량','',`<div class="svol"><input type="range" id="musicVol" min="0" max="100" step="5" value="${SET.musicVol??40}" aria-label="음악 음량"${SET.music===false?' disabled':''}><b id="musicN">${SET.musicVol??40}</b></div>`)+row('효과음 들어 보기','','<button type="button" class="slink" id="forgeOpen">열기</button>'),
     help:sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림')+sw('sTips','전환 팁',!!SET.tips,'화면이 넘어갈 때 한 줄 도움말')};
-  m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
+  m.innerHTML=`<div class="spanel senv"><div class="shead"><h2>설정</h2><button class="btn-ghost" id="mClose">${S.setBack?'메뉴로':'닫기'}</button></div>
     <div class="stabs" role="tablist">${Object.keys(SET_TAB).map(k=>`<button role="tab" id="st-${k}" data-st="${k}" aria-selected="${k===tab}">${SET_TAB[k]}</button>`).join('')}</div>
     <div class="sbody" role="tabpanel" aria-labelledby="st-${tab}">${body[tab]}</div></div>`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f},flip=(id,k,after)=>on(id,()=>{SET[k]=!SET[k];saveSet();if(after)after();openEnvSettings()});

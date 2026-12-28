@@ -123,8 +123,8 @@ function leaveToTitle(){S.setBack=null;closeModal();
 function openGameMenu(){if(!inGame())return;
   if(S.busy||(S.screen==='combat'&&S.C?.over)){toast('메뉴','행동이 끝난 뒤에 열 수 있다');return}
   if(S.run&&S.run.train){const m=$('#modal');m.hidden=false;S.setBack=null;
-    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">메뉴</div></div></div>
-      <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>훈련으로 돌아간다</span></button>
+    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">메뉴</div></div><button class="btn-ghost" id="gmCont">닫기</button></div>
+      <div class="choices">
       <button class="choice" id="gmAgain"><b>다시 시작</b><span>같은 덱과 상대로 처음부터</span></button>
       <button class="choice" id="gmPick"><b>카드 고르기</b><span>훈련장으로</span></button>
       ${S.C&&S.C.E&&S.C.E.key==='trbot'?'<button class="choice" id="gmBot"><b>봇 상태</b><span>방어 · 공격 · 행동 포인트 · 회피를 바꾼다</span></button>':''}
@@ -135,17 +135,16 @@ function openGameMenu(){if(!inGame())return;
     $('#gmCont').onclick=closeModal;if($('#gmBot'))$('#gmBot').onclick=()=>{closeModal();trBotPanel()};$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
     $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmQuit').onclick=()=>{stop();trLeave()};return}
   if(S.run&&S.run.demo){const m=$('#modal');m.hidden=false;S.setBack=null;
-    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">라피에와 대련</div><div class="ptitle">메뉴</div></div></div>
-      <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>전투로 돌아간다</span></button>
+    m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">라피에와 대련</div><div class="ptitle">메뉴</div></div><button class="btn-ghost" id="gmCont">닫기</button></div>
+      <div class="choices">
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁</span></button>
       <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
     $('#gmCont').onclick=closeModal;$('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};
     $('#gmQuit').onclick=()=>{closeModal();fbLeave()};return}
   const m=$('#modal');m.hidden=false;S.setBack=null;
   const fight=S.screen==='combat';
-  m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">세계수 등반</div><div class="ptitle">메뉴</div></div></div>
+  m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">세계수 등반</div><div class="ptitle">메뉴</div></div><button class="btn-ghost" id="gmCont">닫기</button></div>
     <div class="choices">
-      <button class="choice" id="gmCont"><b>돌아가기</b><span>게임으로 돌아간다</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림 · 전환 팁 · 처음 안내</span></button>
       <button class="choice" id="gmSv"><b>저장하기</b><span>지금 시점을 시간별 기록으로 저장</span></button>
       <button class="choice" id="gmSave"><b>저장하고 나가기</b><span>${fight?'지금 전투는 시작한 시점부터 다시 한다':'지금 막에서 이어 할 수 있다'} · 시작 화면으로</span></button>

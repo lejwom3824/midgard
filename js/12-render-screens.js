@@ -258,18 +258,16 @@ async function autoLoop(){const C0=S.C;if(!C0||AUTO_RUN===C0)return;AUTO_RUN=C0;
   }}finally{if(AUTO_RUN===C0)AUTO_RUN=null}}
 function autoToggle(){SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
-  const ts=S.screen==='combat'&&C.select&&(C.select.type==='toss'||C.select.type==='discard')?C.select:null;
-  /* 버릴 카드를 고르는 동안: 턴 종료 자리가 버리기, 도망치기 자리가 취소 */
-  if(ts){const q=tossNeed(),n=(ts.pick||[]).length;label=`버리기 ${n}/${q.n}`;dis=n<q.min;onEnd=finishPick}
+  /* 버릴 카드를 고르는 동안: 취소 · 버리기는 패 위 안내 띠에, 턴 종료 · 도망치기는 꺼진 채 제자리 */
   /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 · 계산 로그 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
   $('#piles').innerHTML=`<div class="pcol"><div class="pilegrp"><button class="pile" id="pDraw">뽑을 카드<b>${C.draw.length}</b></button><button class="pile" id="pDisc">버린 카드<b>${C.disc.length}</b></button></div>
-    <div class="pilex">${ts?(ts.src!=null?'<button class="plate-btn" id="tossCancel">취소</button>':''):S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
+    <div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
     <button id="endTurn" ${dis?'disabled':''}>${label}</button>`;
   $('#pDraw').onclick=()=>openList('뽑을 카드 더미',[...C.draw].sort(deckSort),'순서는 섞여 있습니다');
   $('#pDisc').onclick=()=>openList('버린 카드 더미',[...C.disc]);
   if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
-  $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;if($('#tossCancel'))$('#tossCancel').onclick=cancelToss;$('#endTurn').classList.toggle('tossb',!!ts);
+  $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;
   if(SET.auto&&AUTO_RUN!==C)setTimeout(autoLoop,60);
 }
 function openLog(){

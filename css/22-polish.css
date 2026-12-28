@@ -105,6 +105,8 @@
 .shopside .svc{align-items:center;justify-content:center;text-align:center}
 .shopside{background:none!important;border:0!important;padding:0!important}
 .shopside .ap-h{display:none}
+/* 떠난다는 돈을 쓰는 새로고침과 떨어뜨려 창 오른쪽 아래에 */
+.shoppanel .shopside{display:flex!important;flex-direction:column;align-self:stretch}.shoppanel .shopside #sLeave{margin-top:auto;order:9}.phone.port .shoppanel .shopside #sLeave{margin-top:96px}
 .land:not(.low) .shopside{gap:10px}
 .land:not(.low) .svc{min-height:56px;font-size:15px;justify-content:center;align-items:center;text-align:center}.land:not(.low) .svc b{font-size:19px}
 .land:not(.low) .svc.main{order:1}

@@ -325,10 +325,11 @@
 #stage.port .ev1-ff{font-size:21px;padding:8px 20px}
 
 /* 버릴 카드 고르기 (12월 23일) */
-#stage #prompt.tossp{z-index:3;pointer-events:none;background:#0d1013cc;border:0;border-radius:6px;padding:6px 16px;font-size:18px;color:#e4c48e;white-space:nowrap}#stage.port #prompt.tossp{font-size:26px}
+#stage #prompt.tossp{z-index:6;background:#0d1013f2;border:1px solid #6b5a3a;border-radius:8px;padding:8px 10px 8px 18px;font-size:18px;color:#e4c48e;white-space:nowrap;gap:10px}#stage.port #prompt.tossp{font-size:26px;flex-wrap:wrap;justify-content:center;white-space:normal;width:86%;padding:12px;gap:12px}#stage.port #prompt.tossp>span{flex:1 0 100%;text-align:center}
+#prompt.tossp .plate-btn{min-width:92px;min-height:38px;font-size:17px}#prompt.tossp .tossgo{min-width:128px;background:#e9cf96;color:#1a1408;border-color:#e9cf96;font-weight:700}#prompt.tossp .tossgo:disabled{background:#2a2f36;color:#7c828a;border-color:#3a4048}#stage.port #prompt.tossp .plate-btn{min-width:200px;min-height:84px;font-size:30px}
 #stage:has(#prompt.tossp:not([hidden])) #hand{z-index:4}
 #hand.tossing .card:not(.picked){filter:brightness(.6)}#hand .card.tosrc{filter:brightness(.4) saturate(.5)}
-#endTurn.tossb{font-size:25px!important}#stage.port #endTurn.tossb{font-size:36px!important}
+
 /* 명령: 총공세 — 처단을 준비한 에인헤랴르 앞에 세워 둔 카드 */
 .kncard{position:absolute;left:50%;top:27%;z-index:4;translate:-50% 0;cursor:pointer;pointer-events:auto;line-height:0;font-size:min(calc(var(--pw,200px)*.054),12px)}
 #stage.land .kncard{top:16%;font-size:min(calc(var(--pw,200px)*.054),7.6px)}

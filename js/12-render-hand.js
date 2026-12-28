@@ -311,7 +311,9 @@ function showSelectPrompt(){
   const C=S.C,p=$('#prompt');
   p.classList.remove('tossp');p.style.top='';
   if(C&&C.select&&(C.select.type==='toss'||C.select.type==='discard')){const s=C.select,q=tossNeed();p.hidden=false;p.classList.add('tossp');
-    p.textContent=s.type==='discard'?`패가 ${MAX_HAND}장을 넘었습니다 · ${q.n}장을 골라 버립니다`:`${s.label} · 버릴 카드를 ${q.n>1?`${q.n}장까지 `:''}고릅니다`;
+    {const n=(s.pick||[]).length,can=s.src!=null;
+     p.innerHTML=`<span>${s.type==='discard'?`패가 ${MAX_HAND}장을 넘었습니다 · ${q.n}장을 골라 버립니다`:`${s.label} · 버릴 카드를 ${q.n>1?`${q.n}장까지 `:''}고릅니다`}</span>${can?'<button class="plate-btn" id="tossCancel">취소</button>':''}<button class="plate-btn tossgo" id="tossGo"${n<q.min?' disabled':''}>버리기 ${n}/${q.n}</button>`;
+     $('#tossGo').onclick=e=>{e.stopPropagation();finishPick()};if(can)$('#tossCancel').onclick=e=>{e.stopPropagation();cancelToss()}}
     /* 카드를 가리지 않게 패 바로 위(세로는 내 체력 칸 위)에 */
     const st=stage.getBoundingClientRect(),y=S.orient==='port'?($('#ppanel').getBoundingClientRect().top-st.top)/S.scale:L.low?L.land.H-LOW_PEEK-10:L.land.H-23.6*L.land.cfs*1.12-44;
     p.style.top=(y-14)/UIZ-p.offsetHeight+'px'}

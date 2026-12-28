@@ -17,13 +17,13 @@
 #stage.phone.port #dockL.fight{display:none}
 #stage.phone.port #dockR.fight{left:328px;right:auto;top:auto;bottom:24px}
 #stage.phone.port #dockR.fight .plate-btn{width:140px;height:150px;font-size:29px;font-weight:700;padding:0 8px;white-space:normal;line-height:1.35;border-radius:var(--t-r)!important}
-#stage.phone.port:has(#tossCancel) #dockR.fight{display:none}
+
 #stage.phone.port #piles{gap:0}
 #stage.phone.port .pile{width:138px;font-size:29px}#stage.phone.port .pile b{font-size:46px}
-#stage.phone.port #piles .pilex:not(:has(#tossCancel)),#stage.phone.port #piles .pilex .plate-btn:not(#tossCancel){display:none}
-#stage.phone.port #piles #tossCancel{width:140px;min-height:150px;font-size:30px}
+#stage.phone.port #piles .pilex{display:none}
+
 #stage.phone.port #endTurn{width:auto!important;flex:1 1 0;min-width:0;height:150px!important;margin-left:172px;font-size:46px!important;letter-spacing:.08em!important;white-space:nowrap}
-#stage.phone.port:has(#tossCancel) #endTurn{margin-left:14px}
+
 #stage.phone.port[data-ui] .pile{width:112px}#stage.phone.port[data-ui] #dockR.fight{left:266px}#stage.phone.port[data-ui] #dockR.fight .plate-btn{width:112px}#stage.phone.port[data-ui] #endTurn{margin-left:140px;font-size:34px!important}
 /* 내 상태 */
 #stage.phone.port .pp-name small{font-size:29px}#stage.phone.port #ppanel .shield b{font-size:29px}
