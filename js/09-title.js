@@ -1,6 +1,8 @@
 "use strict";
 /* ================= title / end screens ================= */
-const SET=(()=>{try{return Object.assign({shake:true,tips:true,sound:true,music:true,musicVol:65},JSON.parse(localStorage.getItem('midgard-n1-settings')||'{}'))}catch(e){return{shake:true,tips:true,sound:true}}})();
+const SET=(()=>{try{return Object.assign({shake:true,tips:true,sound:true,music:true,musicVol:40},JSON.parse(localStorage.getItem('midgard-n1-settings')||'{}'))}catch(e){return{shake:true,tips:true,sound:true}}})();
+/* 음악 음량 기본값 65 → 40: 예전 기본값 그대로 저장돼 있던 것만 한 번 옮김 */
+if(SET.musicDef!==40){if(SET.musicVol===65)SET.musicVol=40;SET.musicDef=40}
 function saveSet(){try{localStorage.setItem('midgard-n1-settings',JSON.stringify(SET))}catch(e){}}
 /* UI 크기 — 작게(기본) · 크게 · 매우 크게. 패널 · 버튼 · 패 카드가 함께 커짐 */
 const UI_SIZE={s:{n:'작게',z:1,cl:1,cp:1,m:1},l:{n:'크게',z:1.2,cl:1.15,cp:1.1,m:1.2},x:{n:'매우 크게',z:1.4,cl:1.3,cp:1.2,m:1.3}},UI_NEXT={s:'l',l:'x',x:'s'};
