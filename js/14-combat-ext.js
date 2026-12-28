@@ -1,14 +1,14 @@
 "use strict";
 /* ================= V19 · 여러 적 전투 ================= */
 const foes=()=>{const C=S.C;if(!C)return[];return C.foes||(C.E?[C.E]:[])};
-const alive=f=>f&&f.hp>0&&!f.fled&&!f.dead;
+const alive=f=>f&&f.hp>0&&!f.fled&&!f.dead&&!f.out;/* out = 퇴각한 에인헤랴르 — 턴이 끝날 때까지 검게 서 있고 대상이 되지 않음 */
 const liveFoes=()=>foes().filter(alive);
 /* V2.39.86.27 적이 행동할 때 눈에 띄게 — 행동하는 적을 붉게 비추고 위에 띠를 띄움, 내 패는 어둡게 */
 function foeActOn(f){const C=S.C;stage.classList.add('foeact');let b=$('#actban');if(!b){b=document.createElement('div');b.id='actban';stage.appendChild(b)}
   b.innerHTML=`<b>${f.name}</b><small>${C.apBurst?'남은 거리 0 · 남은 불씨로 행동':'행동'}</small>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function foeActOff(){stage.classList.remove('foeact');const b=$('#actban');if(b)b.classList.remove('on')}
 async function withFoe(f,fn){const C=S.C,prev=C.E;C.E=f;renderCombat();foeActOn(f);
-  try{return await fn()}finally{foeActOff();if(S.C===C&&!C.over){C.E=alive(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
+  try{return await fn()}finally{foeActOff();if(S.C===C&&!C.over){C.E=alive(prev)&&foes().includes(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
 function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCombat()}
 /* 가중치 (V2.39.89.29): 고른 대상 외에 가장 가까운 인원부터 그 수만큼 함께 공격, 모자라면 남는 가중치 1당 +10%
    개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)

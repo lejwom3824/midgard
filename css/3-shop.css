@@ -100,6 +100,8 @@
 .ufoe .uf-art{position:absolute;inset:0;filter:brightness(.78)}.ufoe .uf-art svg,.ufoe .uf-art img{width:100%;height:100%;display:block;object-fit:contain;object-position:50% 100%}
 .ufoe:hover .uf-art,.ufoe:focus-visible .uf-art{filter:brightness(1) drop-shadow(0 0 10px #e4c48e88)}
 .ufoe.dead{opacity:.22;pointer-events:none}
+/* 퇴각한 에인헤랴르 — 검게, 누를 수 없음 */
+.ufoe.dead.out{opacity:1}.ufoe.out .uf-art,#enemy.kout #eart{filter:brightness(0)}.ufoe.out .uf-plate{opacity:.5}.ufoe.out .fhp i{width:0!important}
 .uf-int{position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;white-space:nowrap}.uf-int .iv{font-size:17px;padding:3px 10px}.uf-int .iv svg{width:17px;height:17px}
 .uf-plate{position:absolute;left:50%;top:100%;translate:-50% 6px;width:max(180px,100%);text-align:center}
 .uf-plate b{display:block;font-family:var(--f-display);font-weight:400;font-size:18px;text-shadow:0 2px 6px #000}.uf-plate b small{font-family:var(--f-ui);font-size:12px;color:var(--bone-dim);margin-left:5px}

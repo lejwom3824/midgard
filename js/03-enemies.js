@@ -86,7 +86,7 @@ const ENEMY={
       ['행동 예측','페이즈 2: 상대방의 패를 읽음 — 상대가 낼 수 있는 공격 카드를 들고 있으면 방어도 없는 에인헤랴르가 있을 때 명령-방패 세우기 · 아니면 명령-빈틈 노리기, 그 밖에는 공격 명령'],
       ['새겨진 본능-보호','페이즈 2: 살아 있는 무작위 에인헤랴르가 보스가 받을 피해의 50%를 대신 맞음, 에인헤랴르가 전부 쓰러지면 보스가 피해를 전부 입음'],['총공세','페이즈 2: 턴 종료 시 패에 명령: 총공세가 있으면 반드시 사용. 그때 있던 모든 에인헤랴르가 처단을 준비하고, 다음 공격 명령에 처단을 사용함. 피해를 받은 턴의 에인헤랴르는 방패를 세우고, 처단은 다음 공격 명령까지 남음. 처단은 방어도가 있으면 위력 -90%'],['승리 조건','페이즈 2: 에인헤랴르 4명 퇴각 또는 자신의 체력 80% 이하']]},
   einherjar:{name:'에인헤랴르',sub:'명령-보호',tier:'elite',lv:[20,30],hp1:200,st:{hp:[150,250],atk:[40,65],def:[40,65]},acc:100,eva:0,art:'inquisitor',knight:1,deck:{},
-    passives:[['새겨진 본능-보호','순수유물주의자가 받을 피해의 50%를 대신 받음'],['명령','남은 거리와 카드가 없음, 순수유물주의자가 명령한 카드만 에인헤랴르 본연의 스탯으로 사용'],['원호 방어','피해를 받은 턴에는 어떤 명령을 받아도 명령 이행-방패 세우기만 함'],['퇴각','턴 종료 시 체력이 50% 이하면 퇴각함']]},
+    passives:[['새겨진 본능-보호','순수유물주의자가 받을 피해의 50%를 대신 받음'],['명령','남은 거리와 카드가 없음, 순수유물주의자가 명령한 카드만 에인헤랴르 본연의 스탯으로 사용'],['원호 방어','피해를 받은 턴에는 어떤 명령을 받아도 명령 이행-방패 세우기만 함'],['퇴각','체력이 50% 이하가 되면 즉시 퇴각함, 퇴각한 에인헤랴르는 대상으로 지정할 수 없음']]},
 };
 
 const BOSS_LINES={};/* 보스 대사 없음 — 글은 문서 보류 탭 */
@@ -97,7 +97,7 @@ const knAlive=E=>liveFoes().filter(f=>f.knight);
 const KN_MAX=4,KN_TAKE=.5,KN_DMG=.03;/* 에인헤랴르 피해 보정은 Claude 임시 값 */
 function addKnight(extra){const C=S.C;if(!C||C.over)return null;if(!C.foes)C.foes=[C.E];if(knAlive().length>=KN_MAX)return null;
   const k=makeEnemy('einherjar');k.traits=[];k.knight=1;k.extra=!!extra;k.noAct=1;k.hurtT=-1;k.c=0;k.cMax=0;k.ap=0;k.apMax=0;k.hand=[];k.used=[];
-  let _hp=k.maxHp;Object.defineProperty(k,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){if(v<_hp&&S.C)k.hurtT=S.C.turn;_hp=v;if(v>0&&v<=k.maxHp*.5&&S.C&&typeof cutKnightHurt==='function')cutKnightHurt()}});
+  let _hp=k.maxHp;Object.defineProperty(k,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){if(v<_hp&&S.C)k.hurtT=S.C.turn;_hp=v;if(v>0&&v<=k.maxHp*.5&&S.C){knRetreat(k);if(typeof cutKnightHurt==='function')cutKnightHurt()}}});
   C.foes.push(k);clog(`에인헤랴르 소환${extra?' (늘어난 에인헤랴르)':''} · 체력 ${k.maxHp}`,'e');return k}
 function summonKnights(){for(let i=0;i<2;i++)addKnight(false);fxAt('enemy','에인헤랴르 소환','info');renderCombat()}
 function knightTake(d){const C=S.C,ks=knAlive();if(!ks.length||d<=0)return d;const k=pick(ks),take=Math.ceil(d*KN_TAKE),bl=Math.min(k.block||0,take),part=Math.min(k.hp,take-bl),rest=d-bl-part;
@@ -106,10 +106,16 @@ function knightTake(d){const C=S.C,ks=knAlive();if(!ks.length||d<=0)return d;con
 /* 페이즈 2 승리 조건: 에인헤랴르 4명 퇴각(쓰러진 수 포함) 또는 순수유물주의자 체력 80% 이하 */
 const BP2_AP=5,BP2=.9,BWIN=.8,KN_OUT=4;
 function bossYield(E,why){if(E.dead)return true;clog(why,'h');return foeDown(E)}
-/* 턴 종료: 퇴각(체력 50% 이하 전부) → 승리 조건 확인 → 수복(2명까지) → 에인헤랴르 +1명 (최대 4명) */
+/* 퇴각: 체력이 50% 이하가 되는 즉시 — 검게 변하고 대상이 되지 않음, 퇴각 수에 바로 셈, 대신 맞지도 명령을 받지도 않음. 자리는 턴 종료 때 비움 */
+function knRetreat(k){const C=S.C;if(!C||C.over||k.out||!C.foes||!C.foes.includes(k))return;k.out=1;k.block=0;C.knOut=(C.knOut||0)+1;
+  clog(`${k.name} 퇴각 (체력 50% 이하)`,'e');toast('에인헤랴르 퇴각',`${Math.min(KN_OUT,C.knOut)} / ${KN_OUT}`)}
+/* 퇴각 수가 차면 그 자리에서 승리 */
+function knOutWin(){const C=S.C;if(!C||C.over||!C.foes)return false;const B=C.foes.find(f=>f.boss);
+  if(B&&alive(B)&&B.phase===2&&(C.knOut||0)>=KN_OUT)return bossYield(B,`에인헤랴르 ${KN_OUT}명 퇴각 — 승리`);return false}
+/* 턴 종료: 퇴각한 에인헤랴르의 자리를 비움(쓰러진 수는 이때 셈) → 승리 조건 확인 → 수복(2명까지) → 에인헤랴르 +1명 (최대 4명) */
 function knightUpkeep(){const C=S.C;if(!C||C.over)return;let out=0;
   if(!C.foes)return;
-  C.foes=C.foes.filter(f=>{if(!f.knight)return true;if(!alive(f)){out++;return false}if(f.hp<=f.maxHp*.5){clog(`${f.name} 퇴각 (체력 50% 이하)`,'e');out++;return false}return true});
+  C.foes=C.foes.filter(f=>{if(!f.knight)return true;if(f.out)return false;if(!alive(f)){out++;return false}return true});
   if(!alive(C.E)||!C.foes.includes(C.E))C.E=C.foes.find(f=>f.boss)||liveFoes()[0];
   const B=C.foes.find(f=>f.boss);
   if(out){C.knOut=(C.knOut||0)+out;toast('에인헤랴르 퇴각',`${Math.min(KN_OUT,C.knOut)} / ${KN_OUT}`)}

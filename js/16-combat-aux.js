@@ -13,8 +13,8 @@ function eAdj(v){const C=S.C,E=C.E;return Math.round((v+eLvAdd(E)+(E.strF||0)-(E
 /* 여러 적 — 대상은 가운데 큰 그림(#enemy)이 그 자리로 가고, 나머지는 옆자리에 따로 섬 (V26) */
 function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||'')}
 /* 적 순서 — 쓰러진 적은 빠지고 뒤의 적이 한 칸씩 당겨짐 */
-const figFoes=()=>{const C=S.C;if(!C)return[];return foes().filter(f=>alive(f)||(C&&f===C.E))};
-function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.orient];if(o.ex0==null){o.ex0=o.ex;o.ew0=o.ew;o.eh0=o.eh}
+const figFoes=()=>{const C=S.C;if(!C)return[];return foes().filter(f=>alive(f)||f.out||(C&&f===C.E))};
+function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;{const en=$('#enemy');if(en)en.classList.toggle('kout',!!(C&&!C.over&&C.E&&C.E.out))}const o=L[S.orient];if(o.ex0==null){o.ex0=o.ex;o.ew0=o.ew;o.eh0=o.eh}
   const all=figFoes(),multi=!!(C&&!C.over&&S.screen==='combat'&&all.length>1);
   if(!multi){stage.classList.remove('multi');if(!bx.hidden||o.ex!==o.ex0){const px=bx._px;bx.hidden=true;bx.innerHTML='';o.ex=o.ex0;o.ew=o.ew0;o.eh=o.eh0;positionScene();const en=$('#enemy');if(C&&!C.over&&px&&px.has(C.E)&&en&&!REDUCED&&en.animate)en.animate({translate:[`${px.get(C.E)-o.ex}px 0`,'0 0']},{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}bx._px=null;return}
   const n=all.length,land=S.orient==='land',k=n>=6?(land?.5:.38):n>=4?(land?.62:.48):land?(n>=3?.8:.9):(n>=3?.62:.76),ew2=Math.round(o.ew0*k),gap=Math.min(land?(n>=3?400:460):(n>=3?290:340),Math.round((o.W-60-ew2)/Math.max(1,n-1)));
@@ -23,9 +23,9 @@ function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.
   const bi=all.findIndex(f=>f.boss);if(bi>=0){const side=Math.ceil((n-1)/2),g2=Math.min(gap*2,Math.round((o.W/2-70-ew2/2)/Math.max(1,side)));let j=0;xs=all.map((f,i)=>{if(i===bi)return o.ex0;j++;const st=Math.ceil(j/2);return o.ex0+(j%2?1:-1)*(st*Math.min(g2,land?400:290)+40)})}if(L.low&&land){/* 휴대폰 가로: 오른쪽 버튼과 왼쪽 가장자리에 가리지 않게 가운데로 모음 */const m=o.W/2-(parseFloat(stage.style.getPropertyValue('--sr'))||0)-LOW_R-ew2/2+20,far=Math.max(...xs.map(x=>Math.abs(x-o.ex0)));if(far>m)xs=xs.map(x=>o.ex0+(x-o.ex0)*m/far)}const px=bx._px||new Map();o.ex=xs[Math.max(0,all.indexOf(C.E))];positionScene();
   bx.hidden=false;stage.classList.add('multi');{const xs2=[...xs].sort((a,b)=>a-b);let g=1e9;for(let i=1;i<xs2.length;i++)g=Math.min(g,xs2[i]-xs2[i-1]);stage.style.setProperty('--pw',Math.max(140,Math.min(o.ew,g-16))+'px')}
   bx.innerHTML=all.map((f,i)=>{if(f===C.E)return'';const pct=clamp(f.hp/f.maxHp*100,0,100),dead=!alive(f);
-    return`<div class="ufoe${dead?' dead':''}" data-foe="${i}"${f.boss?' data-boss="1"':''} role="button" tabindex="${dead?-1:0}" aria-label="${f.name} 상태창" style="left:${xs[i]-o.ew/2}px;top:${o.efeet-o.eh}px;width:${o.ew}px;height:${o.eh}px">
+    return`<div class="ufoe${dead?' dead':''}${f.out?' out':''}" data-foe="${i}"${f.boss?' data-boss="1"':''} role="button" tabindex="${dead?-1:0}" aria-label="${f.name} 상태창" style="left:${xs[i]-o.ew/2}px;top:${o.efeet-o.eh}px;width:${o.ew}px;height:${o.eh}px">
       <div class="uf-art">${foeArt(f)}</div>
-      <div class="uf-plate"><b>${f.name}<small>Lv ${f.lv}</small></b><span class="fhp"><i style="width:${pct}%"></i>${dead?'':costIn(f)}<em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`${f.block?`<small>방어도 ${f.block}</small>`:''}<div class="chips uchips">${foeChipsOf(f).join('')}</div>`}</div></div>`}).join('');
+      <div class="uf-plate"><b>${f.name}<small>Lv ${f.lv}</small></b><span class="fhp"><i style="width:${pct}%"></i>${dead?'':costIn(f)}<em>${dead?(f.out?'퇴각':f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`${f.block?`<small>방어도 ${f.block}</small>`:''}<div class="chips uchips">${foeChipsOf(f).join('')}</div>`}</div></div>`}).join('');
   /* 자리가 바뀐 적은 원래 자리에서 미끄러져 옴 */
   const slide=(el,dx)=>{if(!REDUCED&&dx&&Math.abs(dx)>2&&el.animate)el.animate({translate:[`${dx}px 0`,'0 0']},{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})};
   const nx=new Map();all.forEach((f,i)=>{nx.set(f,xs[i]);if(f===C.E)return;const el=bx.querySelector(`.ufoe[data-foe="${i}"]`);if(el&&px.has(f))slide(el,px.get(f)-xs[i])});

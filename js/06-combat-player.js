@@ -384,6 +384,8 @@ function heal(n){
 }
 function checkEnemy(){
   const C=S.C,E=C.E;if(C.over)return true;
+  if(knOutWin())return true;
+  if(E.out){/* 대상이던 에인헤랴르가 퇴각 — 이 카드의 남은 타격은 쓰러졌을 때처럼 나가지 않고, 대상은 남은 적으로 넘어감 */setTimeout(()=>{if(S.C===C&&!C.over&&!alive(C.E)){C.E=liveFoes()[0]||C.E;renderCombat()}},REDUCED?60:420);return true}
   if(E.boss&&E.phase===1&&E.hp<=E.maxHp*BP2){/* 체력 90% 이하면 2페이즈 · 한 번에 크게 깎아도 승리 조건 바로 위에서 멈춤 */E.hp=Math.max(E.hp,Math.floor(E.maxHp*BWIN)+1);if(!E.pendPhase){E.pendPhase=E.phase+1;clog('체력 90% 이하 — 즉시 턴 종료, 페이즈 2','e')}renderCombat();return false}
   if(E.boss&&E.phase===2&&E.hp<=E.maxHp*BWIN)return bossYield(E,'순수유물주의자 체력 80% 이하 — 승리');
   if(E.key==='clerk'&&E.phase!==2&&E.hp<=0){E.hp=1;if(!E.pendPhase){E.pendPhase=2;clog('체력 0 — 즉시 턴 종료, 페이즈 2','e')}renderCombat();return false}
