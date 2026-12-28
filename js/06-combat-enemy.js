@@ -144,7 +144,7 @@ function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
   if(ks.some(k=>k.purgeArm))for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기'])if((i=f(n))>=0)return i;/* 처단을 준비했으면 공격 명령부터 */
-  const canAtk=C.phase==='player'?handCanAtk():!!C.sawAtk;/* 내 행동 중에는 지금 패, 적 행동 중에는 턴을 끝낸 순간의 패 */
+  const canAtk=C.sawAtk!=null?C.sawAtk:handCanAtk();/* 턴 종료 뒤에는 턴을 끝낸 순간의 패, 그 밖에는(내 행동 중 · 남은 거리 0으로 바로 낼 때) 지금 패 */
   if(canAtk){const pref=ks.some(k=>!k.block)?['명령-방패 세우기','명령-빈틈 노리기']:['명령-빈틈 노리기','명령-방패 세우기'];for(const n of pref)if((i=f(n))>=0)return i}
   for(const n of['명령-내려찍기','명령-베기','명령-빈틈 노리기','명령-방패 세우기'])if((i=f(n))>=0)return i;
   return idx[0]}

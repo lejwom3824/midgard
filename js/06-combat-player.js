@@ -1,6 +1,6 @@
 "use strict";
 /* ================= player turn ================= */
-async function startPlayerTurn(){
+async function startPlayerTurn(){if(S.C)S.C.sawAtk=null;
   const C=S.C,r=S.run;if(C.over)return;
   C.tossTurn=0;
   if(pt('noHurt')&&C.turn>=1){if(!C.hurtR&&(C.noHurtN||0)<10){C.noHurtN=(C.noHurtN||0)+1;clog(`${PTRAIT.noHurt.n}: 공격 위력 +${C.noHurtN*2}`)}}C.hurtR=false;
@@ -421,7 +421,7 @@ async function endTurn(){
   await wait(380);
   for(const f of liveFoes()){if(C.over||r.hp<=0)break;if(f.noAct)continue;await withFoe(f,()=>enemyTurn())}
   await volleyEnd();
-  C.fleeX=0;
+  C.fleeX=0;C.sawAtk=null;
   S.busy=false;
   if(!C.over&&r.hp>0)startPlayerTurn();
 }
