@@ -12,7 +12,10 @@ const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
 /* V2.41.93.29 창 거리 보정: 창을 쥐면 명중 거리 보정이 +10 × 거리 (멀수록 높음), 회피는 그대로
    필살의 집념: 그 대상에 쌓인 명중률 · 일점집중: 이번 턴 명중률 */
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
-const pAccD=E=>spearOn()?Math.floor(10*distOf(E)+1e-9):distB(E);
+/* 거리가 없는 적 = 이동하지 않는 적 — 내가 볼 때 가까움(0), 창을 쥐면 멂(1). 적이 나를 칠 때 쓰는 distOf · distB는 그대로 */
+const noDist=E=>!!E&&(!!E.noAct||!E.apMax||E.key==='connector');
+const pDist=E=>noDist(E)?(spearOn()?1:0):distOf(E);
+const pAccD=E=>{const d=pDist(E);return Math.floor(10*(spearOn()?d:1-d)+1e-9)};
 /* 필중(DT 0에서 낸 공격 HIT 100)은 삭제 (12/13) — 거리 보정만 남음 */
 const sureOk=E=>false;
 const sureP=E=>sureOk(E)&&(distOf(E)===0||(spearOn()&&E.apMax>1&&distOf(E)===1));
