@@ -1,14 +1,15 @@
 "use strict";
 /* ================= 대화 장면 그림 — 단순한 장소 + 동그라미 얼굴 =================
    얼굴: 동그라미 안에 글자 하나. 이름이 ??? 로 시작하면 ? · 교황(레겔)은 교 · 그 밖에는 이름 첫 글자
-   장소 이름이 여기 없으면 js/47-film-motion.js 의 물건 · 연출 그림(종 · 검 · 천 · 문 · 꿈)을 쓰고 그 위에 얼굴만 얹음 */
+   꿈의 하늘만 js/47-film-motion.js 의 그림 (시작 화면 하늘과 이어짐)
+   휴대폰 세로: 가운데 정사각형만 크게 잘라 쓰고, 얼굴을 가운데로 모아 크게 그림 (fit) */
 const TALK_ART=(()=>{
-const COL={'교':'#c79a45','사':'#a87f3c','빌':'#4f7360','성':'#8f845f','주':'#3f6186','라':'#8f2b30','배':'#7d5c40','노':'#5f4f7c','이':'#7a2831','?':'#4b515c'};
-const ch=n=>/^\?/.test(n)?'?':/교황|레겔/.test(n)?'교':n[0]||'?',col=n=>COL[ch(n)]||'#4b515c';
+const Q={1:'#46688c',2:'#74528a',3:'#4d7a55'},COL={'교':'#c79a45','사':'#a87f3c','빌':'#4f7360','성':'#8f845f','주':'#3f6186','라':'#8f2b30','배':'#7d5c40','노':'#5f4f7c','이':'#7a2831','?':'#4b515c'};
+const ch=n=>/^\?/.test(n)?'?':/교황|레겔/.test(n)?'교':n[0]||'?',col=n=>/^\?+\d/.test(n)?Q[n.replace(/\D/g,'')]||COL['?']:COL[ch(n)]||'#4b515c';
 const P=(c,d,o=1)=>`<path fill="${c}" d="${d}" opacity="${o}"/>`,R=(c,x,y,w,h,o=1,r=0)=>`<rect fill="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" opacity="${o}"/>`,C=(c,x,y,r,o=1)=>`<circle fill="${c}" cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`,E=(c,x,y,a,b,o=1)=>`<ellipse fill="${c}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" opacity="${o}"/>`;
 const sm=(t,a,b)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
 /* 얼굴 — 말하는 사람은 밝게, 나머지는 어둡게 */
-const face=m=>{const r=m.k||130,x=m.x,y=m.y||370;return`<g class="${m.hop?'hop':''}">${E('#000',x,y+r+16,r*.8,r*.12,.35)}${C('#0c0e12',x,y,r+7)}${C(col(m.name),x,y,r)}${C('#12151b',x,y,r-9)}${C(col(m.name),x,y,r-9,.3)}<text x="${x}" y="${y+r*.34}" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-weight="800" font-size="${Math.round(r*.98)}" fill="#f3ead6">${ch(m.name)}</text>${m.lit?`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#f0d79c" stroke-width="4" opacity=".85"/>`:C('#0c0e12',x,y,r+8,.58)}</g>`};
+const face=m=>{const r=m.k||130,x=m.x,y=m.y||370,c=m.c||col(m.name);return`<g class="${m.hop?'hop':''}">${E('#000',x,y+r+16,r*.8,r*.12,.35)}${C('#0c0e12',x,y,r+7)}${C(c,x,y,r)}${C('#12151b',x,y,r-9)}${C(c,x,y,r-9,.42)}<text x="${x}" y="${y+r*.34}" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-weight="800" font-size="${Math.round(r*.98)}" fill="#f3ead6">${ch(m.name)}</text>${m.lit?`<circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="#f0d79c" stroke-width="4" opacity=".85"/>`:C('#0c0e12',x,y,r+8,.58)}</g>`};
 const bowl=(x,y,k=1)=>E('#0b0a0d',x,y+30*k,64*k,10*k,.5)+P('#5a4030',`M${x-62*k} ${y}Q${x-50*k} ${y+42*k} ${x-20*k} ${y+42*k}H${x+20*k}Q${x+50*k} ${y+42*k} ${x+62*k} ${y}Z`)+E('#7b5a42',x,y,62*k,13*k)+E('#a5713f',x,y,50*k,9*k);
 const tent=(lamp=800,open=0)=>{let b=R('#1c1518',0,0,1600,900);for(let i=0;i<8;i++)b+=P(i%2?'#2c1d21':'#241a1e',`M800 -160L${i*230-120} 640H${i*230+110}Z`);if(open)b+=P('#b8643a','M800 150L880 640H720Z')+P('#e8a868','M800 260L850 640H750Z');
   b+=P('#5d1f26','M0 190Q800 270 1600 190V204Q800 284 0 204Z')+[180,460,1140,1420].map(x=>P('#74252c',`M${x-34} 226H${x+34}V330L${x} 306L${x-34} 330Z`)).join('');return b+C('#f0a860',lamp,150,210,.12)+C('#f0a860',lamp,150,90,.2)+R('#0c0a0c',lamp-2,0,4,120)+R('#f3c47c',lamp-15,118,30,44,1,6)+R('#141013',0,630,1600,270)};
@@ -16,8 +17,28 @@ const table=(y,c='#4a382f',e='#2a1f1b')=>P(c,`M120 ${y}H1480L1600 ${y+70}H0Z`)+R
 /* 회의실 — q: 뒤쪽 문이 열린 정도 */
 const hall=(q=0)=>{let b=R('#12141b',0,0,1600,900);for(const x of[60,330,1150,1420])b+=R('#1c2029',x,0,120,640)+R('#262b36',x,0,14,640);
   b+=P('#0a0b0f','M620 640V210Q800 70 980 210V640Z');if(q)b+=P('#f2d9a0','M632 640V216Q800 84 968 216V640Z',.95*q);const w=168*(1-.82*q);
-  b+=P('#2b2f3a',`M632 640V216Q${632+w*.5} 150 ${632+w} 150V640Z`)+P('#2b2f3a',`M968 640V216Q${968-w*.5} 150 ${968-w} 150V640Z`)+C('#c79a45',632+w-14,430,8)+C('#c79a45',968-w+14,430,8);if(q)b+=P('#f2d9a0','M640 640H960L1240 900H360Z',.16*q);return b+R('#171922',0,560,1600,340)};
+  b+=P('#2b2f3a',`M632 640V216Q${632+w*.5} 150 ${632+w} 150V640Z`)+P('#2b2f3a',`M968 640V216Q${968-w*.5} 150 ${968-w} 150V640Z`)+[0,1].map(i=>{const e=i?968-w:632+w,s=i?1:-1,a=e+s*(w>60?34:8);return P('#383d4a',`M${e+s*w*.24} 250H${e+s*w*.84}V600H${e+s*w*.24}Z`)+R('#c79a45',a-5,360,10,130,1,5)}).join('')+(q?'':R('#0a0b0f',798,150,4,490));if(q)b+=P('#f2d9a0','M640 640H960L1240 900H360Z',.16*q);return b+R('#171922',0,560,1600,340)};
+/* 집 안: 널빤지 벽 · 창 · 침대 */
+const room=()=>{let b=R('#1a171e',0,0,1600,900);for(let i=0;i<9;i++)b+=R('#232029',i*190,0,180,620);return b+R('#0c0a0e',1010,130,250,250)+R('#b8562f',1024,144,222,222)+R('#2c1b1c',1112,144,46,222)+R('#0c0a0e',1129,144,12,222)+R('#0c0a0e',1024,248,222,12)+R('#100e13',0,620,1600,280)+R('#3a2c28',330,470,28,290)+R('#3a2c28',330,690,900,70)+P('#5f5c66','M380 560H1180L1250 700H330Z')+R('#a09a98',396,520,210,70,1,18)};
+const door=()=>R('#8a3a26',0,0,1600,900)+C('#e08a4a',800,330,360,.35)+R('#2c1b1c',756,60,88,520)+P('#2c1b1c','M0 600H1600V900H0Z')+P('#4b3c34','M680 600H920L1140 900H460Z')+R('#17141b',0,0,400,900)+R('#17141b',1200,0,400,900)+R('#17141b',0,0,1600,56)+R('#2c2329',400,56,16,844)+R('#2c2329',1184,56,16,844)+R('#2c2329',400,56,800,14);
+const leaf=k=>{const x=1184-768*k;return R('#2a2027',x,70,1184-x,830)+[1,2,3,4].map(i=>R('#1a1419',x+(1184-x)*i/5,70,4,830)).join('')+(k>.9?C('#c79a45',1130,480,14):'')};
+/* 검과 붉은 천 — q: 감긴 정도 */
+const cloth=()=>R('#2f2e38',0,0,1600,900)+P('#3b3a46','M0 200L1600 60V420L0 620Z')+P('#a5623c','M1050 0H1250L850 900H600Z',.12),
+  sword=()=>P('#cfc6b4','M420 432L500 404H930V460H500Z')+P('#8f8a80','M420 432L500 432H930V460H500Z')+R('#3a3038',924,356,30,152,1,6)+R('#6d3b2a',954,414,176,36,1,8)+C('#c79a45',1146,432,24),
+  band=(a,b)=>{let s='';const n=9,w=(1110-450)/n;for(let i=0;i<n;i++){if((i+1)/n<=a||i/n>=b)continue;const x=450+i*w;s+=P(i%2?'#8c2029':'#74191f',`M${x} 384L${x+w+16} 376L${x+w} 486L${x-16} 492Z`)}return s},
+  bits=k=>{let s='';for(let i=0;i<20;i++){const a=i*2.4,d=(90+(i*71)%300)*(.2+.8*k),x=780+Math.cos(a)*d*1.7,y=432+Math.sin(a)*d*.8+50*k,w=26+i%4*12,h=14+i%3*9;s+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(i*47+(1-k)*150).toFixed(1)})" fill="${i%2?'#8c2029':'#64171f'}" d="M${-w} ${-h}L${w*.3} ${-h*.7}L${w} ${-h*.2}L${w*.5} ${h}L${-w*.4} ${h*.6}Z"/>`}return s};
 const BG={
+  bell:t=>{const a=20*Math.sin(t*3.1)*Math.exp(-t*.14);return R('#15141b',0,0,1600,900)+P('#2c1d21','M0 900L800 300L1600 900Z',.6)+R('#3a2c28',420,90,760,30,1,6)+R('#3a2c28',440,90,26,810)+R('#3a2c28',1134,90,26,810)+[0,1].map(i=>`<path d="M${i?1010:590} 250q${i?60:-60} 110 0 220M${i?1060:540} 210q${i?90:-90} 150 0 300" fill="none" stroke="#c79a45" stroke-width="7" stroke-linecap="round" opacity="${Math.max(0,.6*Math.exp(-t*.5)*(.6+.4*Math.sin(t*9))).toFixed(2)}"/>`).join('')+`<g transform="rotate(${a.toFixed(2)} 800 110)">${R('#5a4030',792,110,16,80)}${C('#8a6a34',800,476,30)}${P('#b08a45','M700 430Q716 190 800 180Q884 190 900 430L936 466H664Z')}${P('#d6b066','M722 430Q738 210 796 192Q756 250 760 430Z',.7)}</g>`},
+  out:()=>R('#7a2f22',0,0,1600,900)+C('#c4532a',800,320,440,.35)+R('#241318',750,0,100,600)+P('#1c1318','M0 600Q800 540 1600 600V900H0Z')+P('#3a2429','M90 760L330 360L570 760Z')+P('#5d1f26','M90 760L330 360L330 760Z')+P('#f0a860','M296 760L330 560L364 760Z')+P('#3a2c28','M340 760L900 620L1040 620L760 900H360Z',.6),
+  shut:t=>door()+leaf(sm(t,.25,1.05))+(t>1?R('#000',0,0,1600,900,.2):''),
+  knock:t=>{const h=[.5,.76,1.02].reduce((a,s)=>a+(t>s&&t<s+.16?Math.sin((t-s)*60)*9:0),0),on=t>.5&&t<1.5;return door()+`<g transform="translate(${h.toFixed(1)} 0)">${leaf(1)}</g>`+R('#000',0,0,1600,900,.2)+(on?[0,1,2].map(i=>`<path d="M${860+i*46} ${330-i*20}q${40+i*8} ${60+i*20} 0 ${120+i*40}" fill="none" stroke="#e6c58c" stroke-width="7" stroke-linecap="round" opacity="${.7-i*.2}"/>`).join(''):'')},
+  dust:t=>{let b=room();for(let i=0;i<22;i++)b+=P('#8b8580',`M${(i*271)%1500} ${i%3?600+(i*37)%180:560+(i*23)%60}l${50+i%4*20} -6l${36+i%3*16} 8l-${60+i%3*18} 6Z`,.35);b+='<path d="M0 220Q90 150 200 0M0 130Q60 90 130 0M0 0L170 190M0 0L60 230M0 0L240 60" fill="none" stroke="#a09a98" stroke-width="3" opacity=".45"/>';
+    for(let i=0;i<44;i++){const k=(t*(.02+i%5*.006)+i*.171)%1;b+=C('#d8c9b0',(i*197)%1600+Math.sin(t*.5+i)*26,840-k*800,2.4+i%3*1.3,(.6*Math.sin(k*Math.PI)).toFixed(2))}return b},
+  wrap:t=>cloth()+sword()+band(0,sm(t,.4,2.3)),
+  tear:t=>{const k=sm(t,1.35,2.1),j=[.35,.95,1.4].reduce((a,s)=>a+(t>s&&t<s+.22?Math.sin((t-s)*70)*8:0),0),cut=t<.35?0:t<.95?.24:t<1.4?.56:1;return cloth()+`<g transform="translate(${j.toFixed(1)} 0)">${sword()}${band(cut,1)}</g>`+(k?bits(k):'')},
+  blade:()=>cloth()+sword()+bits(1),
+  bed:()=>room()+`<g transform="translate(470 420) scale(.5)">${sword()}${band(0,1)}</g>`,
+  sleep:()=>room()+P('#33323b','M590 560H1180L1250 700H560Z')+`<g transform="translate(560 445) scale(.5)">${sword()}${band(0,1)}</g>`+R('#000',0,0,1600,900,.32)+face({name:'주인공',x:500,y:510,k:66}),
   dark:()=>R('#070709',0,0,1600,900),
   feed:()=>tent(420)+R('#2a1f1b',0,650,1600,250)+R('#4a382f',0,632,1600,26)+E('#0b0a0d',800,640,220,24,.6)+P('#1d1c22','M620 520Q610 660 700 680H900Q990 660 980 520Z')+E('#4c4a52',800,520,180,30)+E('#a5713f',800,520,160,22)+[200,340,480,1140,1280,1420].map(x=>bowl(x,612,.8)).join(''),
   laugh:()=>tent(800)+table(610)+bowl(430,612)+bowl(800,604)+bowl(1170,612),
@@ -26,7 +47,7 @@ const BG={
   eat:()=>tent(420,1)+table(620)+bowl(500,622,1.3)+bowl(1100,622,1.3),
   spar:()=>tent(300)+E('#241b1c',800,730,640,110)+`<ellipse cx="800" cy="730" rx="560" ry="88" fill="none" stroke="#6b5d47" stroke-width="4" opacity=".5"/>`,
   road:()=>R('#5a1d1a',0,0,1600,900)+C('#c4532a',800,300,420,.35)+R('#241318',726,0,148,560)+R('#c4532a',780,0,10,470,.7)+R('#c4532a',824,0,6,360,.6)+[0,1,2,3].map(i=>P('#1c1318',`M${i*170-60} 640V${400+i*46}L${i*170+30} ${330+i*50}L${i*170+120} ${400+i*46}V640Z`)+P('#1c1318',`M${1660-i*170} 640V${400+i*46}L${1570-i*170} ${330+i*50}L${1480-i*170} ${400+i*46}V640Z`)).join('')+R('#1a1417',0,600,1600,300)+P('#3a2c28','M720 600H880L1240 900H360Z'),
-  door:()=>R('#8a3a26',0,0,1600,900)+C('#e08a4a',800,330,360,.35)+R('#2c1b1c',756,60,88,520)+P('#2c1b1c','M0 600H1600V900H0Z')+P('#4b3c34','M680 600H920L1140 900H460Z')+R('#17141b',0,0,400,900)+R('#17141b',1200,0,400,900)+R('#17141b',0,0,1600,56)+R('#2c2329',400,56,16,844)+R('#2c2329',1184,56,16,844)+R('#2c2329',400,56,800,14),
+  door,
   hall:()=>hall()+table(620,'#2b2e39','#14161d'),
   open:t=>hall(sm(t,.35,1.35))+table(620,'#2b2e39','#14161d'),
   opened:()=>hall(1)+table(620,'#2b2e39','#14161d'),
@@ -35,5 +56,8 @@ const BG={
   past:()=>R('#191121',0,0,1600,900)+P('#241a2e','M560 0H1040L1500 900H100Z'),
   flesh:()=>R('#2a1216',0,0,1600,900)+[80,380,680,980,1280,1520].map(x=>R('#170c10',x,0,26,620)).join('')+[[210,300,110],[330,430,130],[120,470,120],[1440,440,120]].map(a=>C('#4b171c',...a)+C('#6a2026',a[0]-14,a[1]-14,a[2]*.72,.7)).join('')+table(620,'#413038','#120d11')+`<g transform="translate(860 560) rotate(-18)">${R('#8d8a88',-20,-60,190,96,1,6)+R('#d0c5b7',-20,24,190,12)+R('#5a4030',-120,-34,104,30,1,8)}</g>`,
   brand:t=>R('#0c0a0d',0,0,1600,900)+C('#b3261f',800,400,330,+(.12+.05*Math.sin(t*3)).toFixed(3))+`<g fill="none" stroke="#e8553c" stroke-width="12" stroke-linejoin="round"><path d="M800 210L980 520H620Z"/><path d="M706 440Q800 362 894 440Q800 512 706 440Z"/></g>`+C('#e8553c',800,438,26)};
-const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${b}</svg>`;
-return{still(k,t,men=[]){const f=men.map(face).join('');return BG[k]?svg(BG[k](t)+f):MidgardBoard.still(k,t,[]).replace(/<\/svg>$/,f+'</svg>')}}})();
+/* 휴대폰 세로: 얼굴을 가운데로 모으고, 넷 이상이면 두 줄로 */
+const fit=men=>{const n=men.length;if(n<4)return men.map(m=>({...m,x:800+(m.x-800)*(n===3?.72:.7),k:n===3?118:(m.k||130)*1.12}));
+  const L=[...men].sort((a,b)=>a.x-b.x),P5=n===4?[[500,480],[640,240],[960,240],[1100,480]]:[[480,490],[560,250],[800,190],[1040,250],[1120,490]];return men.map(m=>{const p=P5[L.indexOf(m)]||[m.x,m.y];return{...m,x:p[0],y:p[1],k:112}})};
+const svg=(b,port)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${port?'350 0 900 900':'0 0 1600 900'}" preserveAspectRatio="xMidYMid slice">${b}</svg>`;
+return{still(k,t,men=[]){const port=S.orient==='port',f=(port?fit(men):men).map(face).join('');return BG[k]?svg(BG[k](t)+f,port):MidgardBoard.still(k,t,[]).replace('0 0 1600 900',port?'350 0 900 900':'0 0 1600 900').replace(/<\/svg>$/,f+'</svg>')}}})();
