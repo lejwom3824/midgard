@@ -135,6 +135,6 @@ function applyEnemyStatus(k,n){
     E.weak=Math.min(10,E.weak+n);clog(`허약 ${n} 부여`)}
   if(k==='vuln'){if(has(E,'상처투성이')){fxAt('enemy','상처투성이 — 취약 무시','info');return}E.vuln+=n;clog(`취약 ${n} 부여`)}
 }
-/* 계산 로그 */
-function clog(t,cls){const C=S.C;if(!C||!C.log)return;C.log.push([cls||'',t]);if(C.log.length>400)C.log.shift()}
+/* 전투에서 일어난 일을 알리는 자리 — 플레이 기록(49)이 여기에 붙어 받음 */
+function clog(){}
 

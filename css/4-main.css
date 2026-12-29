@@ -575,17 +575,12 @@ svg .pt{transform-box:view-box}
 .port .idice{font-size:16px}
 .card.zoom{transition:transform .22s cubic-bezier(.2,.8,.2,1);z-index:60!important}
 .card.zoom .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fr2)}
-/* 더미 · 계산 로그 */
+/* 더미 */
 .pcol{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .pilegrp{display:flex;gap:12px}
 .pilex{display:flex;gap:6px}
 .pilex .plate-btn{flex:1;padding:5px 8px;font-size:13px;white-space:nowrap}
 .port .pilex .plate-btn{font-size:16px;padding:7px 10px}
-.logl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;user-select:text;-webkit-user-select:text}
-.logl div{border-bottom:1px solid #ffffff0d;padding:1px 0;overflow-wrap:anywhere}
-.logl .h{color:var(--brass-hi);font-family:var(--f-ui);font-weight:700;padding-top:8px}
-.logl .e{color:#f0c3b8}.logl .miss{color:#8d939a}
-.port .logl{font-size:16px}
 #prompt b{color:var(--brass-hi)}
 /* 세계수 등반 — 주인공 */
 .cprep{background:linear-gradient(#0b0d0fd9,#12100ccc 45%,#0b0909f2)}

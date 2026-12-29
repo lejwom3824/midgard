@@ -53,13 +53,13 @@ function fightBtns(){const old=$('#fbtns');if(!portFight()||!S.C||S.C.over||!S.r
 {const _rt=renderTop;renderTop=function(){const o=_rt.apply(this,arguments);fightBtns();return o};
  const _rc=renderCombat;renderCombat=function(){const o=_rc.apply(this,arguments);fightBtns();return o};
  const _hc=hideCombatUI;hideCombatUI=function(){const o=_hc.apply(this,arguments);const b=$('#fbtns');if(b)b.remove();return o}}
-/* ☰ 메뉴에는 가끔 보는 것만: 계산 로그 · 특성 · 장비 */
+/* ☰ 메뉴에는 가끔 보는 것만: 특성 · 장비 */
 {const _gm=openGameMenu;openGameMenu=function(){const o=_gm.apply(this,arguments),box=$('#modal .choices');if(!portFight()||$('#modal').hidden||!box||!$('#gmCont'))return o;
   const C=S.C,r=S.run,d=document.createElement('div');d.className='gmf';
   const B=(id,n,sub)=>`<button class="choice" id="${id}"><b>${n}</b><span>${sub}</span></button>`;
-  d.innerHTML=(C.log?B('gmCalc','계산 로그','주사위와 피해 계산'):'')+($('#trBtn')?B('gmTr',`특성 ${r.traits.length}`,'지금 특성을 본다'):'')+((r.equip||[]).length||C.tempEq?B('gmEq','장비','가진 장비를 본다'):'');
+  d.innerHTML=($('#trBtn')?B('gmTr',`특성 ${r.traits.length}`,'지금 특성을 본다'):'')+((r.equip||[]).length||C.tempEq?B('gmEq','장비','가진 장비를 본다'):'');
   if(!d.children.length)return o;box.before(d);const go=(id,f)=>{const b=$('#'+id);if(b)b.onclick=()=>{closeModal();f()}};
-  go('gmCalc',openLog);go('gmTr',()=>$('#trBtn').click());go('gmEq',openEquip);return o}}
+  go('gmTr',()=>$('#trBtn').click());go('gmEq',openEquip);return o}}
 /* 보관함 안내는 버튼이 보일 때만 */
 ONCE.store[1]=()=>['#prepBtn','#cbPrep'].map(k=>$(k)).find(b=>b&&b.offsetWidth)||null;
 applyUI();

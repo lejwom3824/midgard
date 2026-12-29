@@ -303,7 +303,7 @@ function cancelToss(){const C=S.C,s=C&&C.select;if(!s||s.src==null)return false;
 const finishPick=()=>S.C.select.type==='discard'?finishDiscard():finishToss();
 /* 패 초과 버림도 고른 뒤 확인을 눌러야 버려짐 */
 const overHand=()=>{const C=S.C,fz=fusionOpen()?handStacks().filter(x=>x.fuse).length*2:0;return Math.max(0,C.hand.length-fz-MAX_HAND)};
-function finishDiscard(){const C=S.C,s=C&&C.select;if(!s||s.type!=='discard'||(s.pick||[]).length<overHand())return;for(const c of C.hand.filter(x=>s.pick.includes(x.uid))){C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);if(C.log)clog(`패 초과: 「${CARDS[c.id].name}」 버림`)}C.select=null;$('#prompt').hidden=true;renderCombat()}
+function finishDiscard(){const C=S.C,s=C&&C.select;if(!s||s.type!=='discard'||(s.pick||[]).length<overHand())return;for(const c of C.hand.filter(x=>s.pick.includes(x.uid))){C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);clog(`패 초과: 「${CARDS[c.id].name}」 버림`)}C.select=null;$('#prompt').hidden=true;renderCombat()}
 /* 고르기: 한 번 누르면 고르고, 1장만 버릴 때는 다른 카드를 누르면 바뀌고 두 번 누르면 바로 버림. 같은 뭉치는 누를 때마다 1장씩 더 고름 */
 function togglePick(c,max){const s=S.C.select,pk=s.pick=s.pick||[],same=S.C.hand.filter(x=>x.uid!==s.src&&stackKey(x)===stackKey(c));if(!same.length)return;
   const on=same.filter(x=>pk.includes(x.uid)),free=same.find(x=>!pk.includes(x.uid)),t=Date.now(),k=stackKey(c);

@@ -240,7 +240,7 @@ function renderPlayer(){
   pilesHTML(C,C.phase==='enemy'?'적의 차례':'턴 종료',C.phase!=='player'||C.over||!!C.select,endTurn);
   dockFit();
 }
-/* 오른쪽 아래: 뽑을 카드 · 버린 카드 · 소멸 · 계산 로그 · 턴 종료 */
+/* 오른쪽 아래: 뽑을 카드 · 버린 카드 · 소멸 · 턴 종료 */
 /* 자동 전투 (V31.16.5) — 켜 두면 패의 오른쪽 카드부터, 지금 쓸 수 있는 카드를 전부 쓰고 턴을 끝냄 (설정에 남음) */
 let AUTO_RUN=null;/* 자동 전투가 도는 전투(C) — 전투 도중 나가서 앞의 것이 멈춰 있어도 새 전투에서는 다시 돎 */
 async function autoLoop(){const C0=S.C;if(!C0||AUTO_RUN===C0)return;AUTO_RUN=C0;const skip=new Set();let lt=-1;
@@ -259,22 +259,15 @@ async function autoLoop(){const C0=S.C;if(!C0||AUTO_RUN===C0)return;AUTO_RUN=C0;
 function autoToggle(){SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
   /* 버릴 카드를 고르는 동안: 취소 · 버리기는 패 위 안내 띠에, 턴 종료 · 도망치기는 꺼진 채 제자리 */
-  /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 · 계산 로그 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
+  /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
   $('#piles').innerHTML=`<div class="pcol"><div class="pilegrp"><button class="pile" id="pDraw">뽑을 카드<b>${C.draw.length}</b></button><button class="pile" id="pDisc">버린 카드<b>${C.disc.length}</b></button></div>
-    <div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
+    <div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
     <button id="endTurn" ${dis?'disabled':''}>${label}</button>`;
   $('#pDraw').onclick=()=>openList('뽑을 카드 더미',[...C.draw].sort(deckSort),'순서는 섞여 있습니다');
   $('#pDisc').onclick=()=>openList('버린 카드 더미',[...C.disc]);
-  if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
   $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;
   if(SET.auto&&AUTO_RUN!==C)setTimeout(autoLoop,60);
-}
-function openLog(){
-  const C=S.C;if(!C||!C.log)return;const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">계산 로그</div><div class="psub">주사위 · 최종 위력 공식 · 적중률 · 판정 · 방어도 흡수 · 최종 피해</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="logl" id="logl">${C.log.map(([c,t])=>`<div class="${c}">${t}</div>`).join('')}</div></div>`;
-  $('#mClose').onclick=closeModal;const l=$('#logl');l.scrollTop=l.scrollHeight;
 }
 /* 아픈건 싫어서: 어떤 방식이든 체력이 줄면 0 */
 function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.hp<C.hpSeen){C.hurtR=true;if(C.noHurtN){C.noHurtN=0;clog(`${PTRAIT.noHurt.n}: 체력이 줄어 0`)}}C.hpSeen=r.hp}
