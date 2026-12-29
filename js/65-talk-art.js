@@ -1,10 +1,9 @@
 "use strict";
 /* ================= 대화 장면 그림 — 단순한 장소 + 동그라미 얼굴 =================
    얼굴: 동그라미 안에 글자 하나. 이름이 ??? 로 시작하면 ? · 교황(레겔)은 교 · 그 밖에는 이름 첫 글자
-   장소 이름이 여기 없으면 js/47-film-motion.js 의 물건 · 연출 그림(종 · 검 · 천 · 문 · 꿈)을 쓰고 그 위에 얼굴만 얹음
-   사건 화면의 대사 이름 앞에도 같은 얼굴 (faceChip) */
+   장소 이름이 여기 없으면 js/47-film-motion.js 의 물건 · 연출 그림(종 · 검 · 천 · 문 · 꿈)을 쓰고 그 위에 얼굴만 얹음 */
 const TALK_ART=(()=>{
-const COL={'교':'#c79a45','사':'#a87f3c','빌':'#4f7360','성':'#8f845f','주':'#3f6186','라':'#8f2b30','배':'#7d5c40','노':'#5f4f7c','이':'#7a2831','창':'#8a4a2a','핀':'#4d7f7a','할':'#79736a','?':'#4b515c'};
+const COL={'교':'#c79a45','사':'#a87f3c','빌':'#4f7360','성':'#8f845f','주':'#3f6186','라':'#8f2b30','배':'#7d5c40','노':'#5f4f7c','이':'#7a2831','?':'#4b515c'};
 const ch=n=>/^\?/.test(n)?'?':/교황|레겔/.test(n)?'교':n[0]||'?',col=n=>COL[ch(n)]||'#4b515c';
 const P=(c,d,o=1)=>`<path fill="${c}" d="${d}" opacity="${o}"/>`,R=(c,x,y,w,h,o=1,r=0)=>`<rect fill="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" opacity="${o}"/>`,C=(c,x,y,r,o=1)=>`<circle fill="${c}" cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`,E=(c,x,y,a,b,o=1)=>`<ellipse fill="${c}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" opacity="${o}"/>`;
 const sm=(t,a,b)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
@@ -37,5 +36,4 @@ const BG={
   flesh:()=>R('#2a1216',0,0,1600,900)+[80,380,680,980,1280,1520].map(x=>R('#170c10',x,0,26,620)).join('')+[[210,300,110],[330,430,130],[120,470,120],[1440,440,120]].map(a=>C('#4b171c',...a)+C('#6a2026',a[0]-14,a[1]-14,a[2]*.72,.7)).join('')+table(620,'#413038','#120d11')+`<g transform="translate(860 560) rotate(-18)">${R('#8d8a88',-20,-60,190,96,1,6)+R('#d0c5b7',-20,24,190,12)+R('#5a4030',-120,-34,104,30,1,8)}</g>`,
   brand:t=>R('#0c0a0d',0,0,1600,900)+C('#b3261f',800,400,330,+(.12+.05*Math.sin(t*3)).toFixed(3))+`<g fill="none" stroke="#e8553c" stroke-width="12" stroke-linejoin="round"><path d="M800 210L980 520H620Z"/><path d="M706 440Q800 362 894 440Q800 512 706 440Z"/></g>`+C('#e8553c',800,438,26)};
 const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${b}</svg>`;
-return{still(k,t,men=[]){const f=men.map(face).join('');return BG[k]?svg(BG[k](t)+f):MidgardBoard.still(k,t,[]).replace(/<\/svg>$/,f+'</svg>')},ch,col}})();
-const faceChip=n=>`<i class="fchip" aria-hidden="true" style="--fc:${TALK_ART.col(n)}">${TALK_ART.ch(n)}</i>`;
+return{still(k,t,men=[]){const f=men.map(face).join('');return BG[k]?svg(BG[k](t)+f):MidgardBoard.still(k,t,[]).replace(/<\/svg>$/,f+'</svg>')}}})();

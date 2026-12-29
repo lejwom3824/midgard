@@ -1,3 +1,0 @@
-/* 사건 대사 이름 앞의 동그라미 얼굴 (js/65-talk-art.js) */
-.fchip{display:inline-grid;place-items:center;width:2.3em;height:2.3em;margin-right:.6em;border-radius:50%;border:2px solid var(--fc);background:color-mix(in srgb,var(--fc) 34%,#12151b);color:#f3ead6;font:800 1em/1 'Nanum Myeongjo',serif;letter-spacing:0;vertical-align:middle}
-.ev1-who:has(.fchip){margin-bottom:4px}

@@ -78,7 +78,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
   const sc=openScreen('',{dim:true}),total=N.L.length,STEP=.42;let tmr=0;
   const fill=t=>String(t).replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');
   const draw=anim=>{clearTimeout(tmr);if(!anim)useFx();const from=anim?0:total;let prev=null;
-    const lines=N.L.map((l,i)=>{const w=l[0]==='s'?(l[2]||''):'',name=w&&w!==prev?`<b class="ev1-who">${faceChip(w)}${w}</b>`:'';prev=l[0]==='s'?w:null;
+    const lines=N.L.map((l,i)=>{const w=l[0]==='s'?(l[2]||''):'',name=w&&w!==prev?`<b class="ev1-who">${w}</b>`:'';prev=l[0]==='s'?w:null;
       return`<p class="ev1-l l-${l[0]}${anim&&i===0?' new':''}"${anim&&i>0?' hidden':''}>${name}${fill(l[1])}</p>`}).join('');
     const wait=0;
     const opts=N.C?N.C.map((c,i)=>({c,i})).filter(x=>!(x.c.min&&at.res!=null&&at.res<x.c.min)):null;
