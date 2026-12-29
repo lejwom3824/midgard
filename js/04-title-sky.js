@@ -86,7 +86,9 @@ function endTitleScene(){const o=SKY;SKY=null;
   if(o){cancelAnimationFrame(o.raf);o.off.abort();const x=o.gl&&o.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
   const e=$('#introFilm');if(e)e.remove();$('#wrap').classList.remove('sky','night')}
 /* 시각이 되면 서서히 넘어감 — 켜 둔 채로 8시가 지나도 바뀜 */
-function skyNight(){const h=new Date().getHours();return h>=20||h<6}
+/* SKY_DAY: 0장 꿈에서 이어지는 첫 시작 화면은 밤이어도 낮 하늘 (js/09-title.js showTitle) */
+let SKY_DAY=false;
+function skyNight(){if(SKY_DAY)return false;const h=new Date().getHours();return h>=20||h<6}
 setInterval(()=>skyMode(),20000);
 function skyMode(){if(!SKY)return;$('#wrap').classList.toggle('night',skyNight());if(REDUCED){SKY.D=skyNight()?1:0;skyDraw(SKY,8)}}
 function skyStep(o,sec){

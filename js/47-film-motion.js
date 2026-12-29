@@ -463,6 +463,10 @@ function city0(t){
 /* ---- 집 ---- */
 const bundle=(open=0)=>{const half=s=>place(s*open*330,open*open*230,P('#3c1118',s<0?'M-420 -28L-380 -52L6 -60L22 -20L-6 14L16 58L-392 50L-428 18Z':'M6 -60L300 -46L392 -22L404 20L300 48L16 58L-6 14L22 -20Z')+P('#8c2029',s<0?'M-420 -28L-380 -52L6 -60L14 -36L-300 -6L-428 18Z':'M6 -60L300 -46L392 -22L250 -4L14 -36Z')+P('#64171f',s<0?'M-300 -6L-100 -20L-160 52L-392 50Z':'M100 -26L250 -4L204 50L60 56Z'),1,s*open*34,1-.0*open);
  return half(-1)+half(1)+(open<.02?line('#2a0c11',7,'M-262 -52L-240 54M-60 -58L-40 56M196 -50L214 50'):'')};
+/* 이불 위의 검 · 찢는 중의 틈 · 찢긴 붉은 조각 (k: 0 → 1 흩어짐) */
+const bedSword=()=>place(120,-6,dagger(0),1.75,-97),
+ rips=t=>[[.35,-210,20],[.95,120,-14],[1.4,-40,8]].map(([s,x,r])=>{const q=ramp(t,s,s+.22);return q?place(x,0,P('#c9bfae','M-6 -62L10 -30L-4 -6L12 20L-2 60L-14 26L-4 2L-16 -28Z'),1,r,q):''}).join(''),
+ scraps=k=>{let b='';for(let i=0;i<24;i++){const a=i*2.399,d=(120+(i*67)%330)*(.25+.75*k),x=cos(a)*d*1.55+((i*53)%120-60),y=sin(a)*d*.82+40*k,w=34+i%5*13,h=18+i%4*8;b+=place(x,y,P(['#8c2029','#64171f','#3c1118'][i%3],`M${-w} ${-h*.4}L${-w*.3} ${-h}L${w*.2} ${-h*.6}L${w} ${-h*.8}L${w*.7} ${h*.1}L${w*1.05} ${h*.7}L${w*.1} ${h*.5}L${-w*.5} ${h}L${-w*.8} ${h*.3}Z`),1,i*47+(1-k)*160)}return b};
 function bedtop(t){let b=box('#2b2a33',-200,-200,2000,1300)+P('url(#sheet)','M-100 60L1700 -60V1000H-100Z')+P('#7d787a','M-60 -40L520 -90L610 170L30 236Z')+P('#96908f','M-40 -40L500 -86L570 90L0 150Z')+P('#5a5660','M30 236L610 170L590 206L60 270Z');
  for(const [x,y] of [[200,420],[760,300],[1120,560],[420,700],[1300,260]])b+=P('#2c2a33',`M${x} ${y}l210 -34l160 30l-190 -4Z`,.6)+P('#8b8586',`M${x} ${y+10}l200 -28l120 14l-150 2Z`,.35);
  return b+P('#e4a76e','M1126 -60H1424L823 960H346Z',.13)}
@@ -496,12 +500,27 @@ const BG={
   w+=box('#0d0b0f',372,46,48,1000)+box('#0d0b0f',1180,46,48,1000)+box('#0d0b0f',372,46,856,40)+box('#6a4030',416,86,5,900)+box('#6a4030',1179,86,5,900)+box('#6a4030',416,84,768,4)+
    P('#1d171c','M1228 60L1420 -10V1000H1228Z')+P('#2c2329','M1240 70L1408 8V1000H1240Z')+circle(brass,1268,520,13)+P('#e08a4a','M420 900L560 760H1040L1180 900Z',.08);
   return[b,w]},
- blade:t=>[bedtop(t)+place(800,470,place(120,-6,dagger(0),1.75,-97))+place(1330,850,bundle(0),.5,-24),''],
+ blade:t=>[bedtop(t)+place(800,470,place(120,-6,dagger(0),1.75,-97))+place(800,470,scraps(1)),''],
  out:t=>[city0(t)+box('url(#flat)',-300,600,2300,700)+circle('url(#lamp)',330,640,560,.95)+place(330,790,P('#0d0b10','M-430 0L-250 -250L0 -400L250 -250L430 0Z')+P('#2e2229','M-430 0L-250 -250L0 -400L-60 0Z')+P('#e08a4a','M-44 0L0 -190L44 0Z')+P('#fbd08c','M-20 0L0 -120L20 0Z')),''],
  /* 집 안에서 문이 닫히며 붉은 하늘이 가려짐 */
  shut:t=>{const q=Math.max(0,Math.min(1,(t-.25)/.8)),k=q*q*(3-2*q),x=1184-768*k;let[b,w]=BG.door(t);w=w.slice(0,w.indexOf(P('#1d171c','M1228 60L1420 -10V1000H1228Z')));if(k===1)b='';let d=box('#1d171c',x,88,1184-x,900);
   for(let i=0;i<8;i++){const a=x+(1184-x)*i/8;d+=box('#2c2329',a,88,(1184-x)/8-4*k,900)}
   return[b+d+(k<1?'':circle(brass,1130,520,13)+box('#7a2f22',416,88,3,900)),w+(k<1?'':fill(ink,.25))]},
+ /* 먼지 쌓인 집: 창빛에 떠다니는 먼지 · 거미줄 */
+ dust:t=>{let b=room(t,0,0);for(let i=0;i<26;i++)b+=P(i%3?'#6d6864':'#8b8580',`M${40+(i*271)%1500} ${i%2?596+(i*37)%180:820+(i*23)%70}l${40+i%5*22} -5l${30+i%4*18} 6l-${50+i%3*20} 6Z`,.4);
+  b+=line('#8b8580',1.6,'M0 170Q70 120 150 0M0 110Q50 80 96 0M0 60L160 200M0 0L120 130M0 0L60 190M0 0L190 70',.4)+line('#8b8580',1.4,'M1341 180Q1400 150 1420 120M1341 220Q1420 190 1460 120M1341 120L1440 210',.35);
+  for(let i=0;i<60;i++){const k=(t*(.018+i%5*.005)+i*.171)%1;b+=circle(i%3?'#b9aea0':'#f0b27c',(i*197)%1500+sin(t*.5+i)*26,840-k*800,1.4+i%3*.9,.55*sin(k*PI))}return[b,'']},
+ /* 붉은 천으로 검을 감쌈 */
+ wrap:t=>[bedtop(t)+place(800,470,bedSword()+bundle(1-ramp(t,.5,2.3)))+fill(ink,.12),''],
+ /* 그 천을 갈기갈기 찢음: 세 번 */
+ tear:t=>{const k=ramp(t,1.35,2.1),j=[.35,.95,1.4].reduce((a,s)=>a+(t>s&&t<s+.22?sin((t-s)*70)*7:0),0);return[bedtop(t)+place(800+j,470,bedSword()+(k<.04?bundle(0)+rips(t):'')+(k>0?scraps(k):'')),'']},
+ /* 닫힌 문 */
+ knock:()=>BG.shut(9),
+ eat:t=>[tent(t,{lx:420,flap:.75}),P('#0d0b0f','M-60 790L1660 770V980H-60Z')+P('#4a382f','M-60 790L1660 770V786L-60 808Z')+bowl(560,792,1.5)+steam(t,560,740,.9)+bowl(1060,786,1.5)+steam(t+2,1060,734,.9)],
+ /* 꿈: 시작 화면 낮 하늘(js/04-title-sky.js SKY_COL)과 같은 빛깔 · 같은 해 자리 */
+ dream:t=>{let b='<defs><radialGradient id="dsky" gradientUnits="userSpaceOnUse" cx="800" cy="180" r="1150"><stop stop-color="#cfe8f4"/><stop offset=".13" stop-color="#9ed2ee"/><stop offset=".55" stop-color="#569fd2"/><stop offset="1" stop-color="#3580ba"/></radialGradient><radialGradient id="dsun"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+box('url(#dsky)',-400,-300,2400,1500);
+  for(let i=0;i<13;i++){const a=i*.483+t*.012,w=.05+i%4*.022,R=1900;b+=P('#fff',`M800 180L${f(800+cos(a-w)*R)} ${f(180+sin(a-w)*R)}L${f(800+cos(a+w)*R)} ${f(180+sin(a+w)*R)}Z`,.05+.02*sin(t*.7+i))}
+  return[b+circle('url(#dsun)',800,180,150+3*sin(t*.9)),'']},
  bed:t=>[room(t,0,1,0),''],sleep:t=>[room(t,1,1)+fill(ink,.4),''],
  /* 메인 화면(js/56-lobby.js) — 같은 집. 가운데 창, 왼쪽 침대, 탁자(지도) · 궤짝(보관함) · 말뚝(훈련장) */
  lobby:t=>{let b=box('#17141b',-900,-500,3400,1900);for(let i=-7;i<25;i++)b+=box('#211c23',i*140-60,-500,132,1140)+box('#2d252b',i*140-60,-500,3,1140);
@@ -518,7 +537,7 @@ const BG={
   return[b,'']}};
 /* 1장 대화 장면의 배경: '장면@초' = 그 장면 그림의 멈춘 한 장 */
 const SHOT={win:t=>door(t,true),flash,council:t=>table(t),sortie};
-function still(key,t,men=[],W=1600){const q=key.split('@'),[a,b]=q[1]?[SHOT[q[0]](+q[1]),'']:BG[key](t);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'+defs+more+defs0+defs1+a+men.map(m=>'<g class="'+(m.hop?'hop':'')+'">'+man(m.x,m.y||900,m.k||1.06,m.name,m.lit)+'</g>').join('')+b+box('url(#falloff)',0,0,1600,900,.6)+'</svg>'}
+function still(key,t,men=[],W=1600){const q=key.split('@'),[a,b]=q[1]?[SHOT[q[0]](+q[1]),'']:BG[key](t);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'+defs+more+defs0+defs1+a+men.map(m=>'<g class="'+(m.hop?'hop':'')+'">'+man(m.x,m.y||900,m.k||1.06,m.name,m.lit)+'</g>').join('')+b+(key==='dream'?'':box('url(#falloff)',0,0,1600,900,.6))+'</svg>'}
 
 /* 움직이는 장면: 사히테 2페이즈 */
 function frame(key,t,N,cues,W=1600){

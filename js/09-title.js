@@ -24,7 +24,7 @@ function showTitle(o={}){
   if(o.menu&&!o.first)return showLobby();
   S.screen='title';S.run=null;S.C=null;hideCombatUI();renderTop();closeModal();
   $('#redout').className='';S.titleMenu=false;
-  viewFor('title');startTitleScene();
+  SKY_DAY=!!o.first;viewFor('title');startTitleScene();
   openScreen(`<div class="ttl${o.first?' first':''}" id="ttl" tabindex="0" role="button" aria-label="시작">
     <h1 class="tname">Embalmed End.<small>박제된 마침표</small></h1><div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div></div>`,{full:true});
   const el=$('#ttl');el.focus({preventScroll:true});
