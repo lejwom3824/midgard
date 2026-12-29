@@ -9,13 +9,13 @@ function actCost0(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost
 function actType(n){const a=ACT[n];if(!a)return'atk';if(a.k==='cmd')return a.rally?'sup':ACT[a.cmd]&&ACT[a.cmd].k==='def'?'def':'atk';if(a.neg)return'atk';if(a.k==='def')return'def';if(a.k==='atk'||FOE_NEG.has(n)||n==='정정')return'atk';return'sup'}
 function actNeg(n){const a=ACT[n];return!!(a&&(a.vuln||a.pend||a.strip||a.neg||FOE_NEG.has(n)))}
 function actReady(E,n){const a=ACT[n];if(!a)return true;if(a.ready&&!a.ready(E))return false;if(a.burstOnly&&!S.C.apBurst)return false;if(a.ult&&!E._burstArmed)return false;/* 궁극기는 예고(조건 충족 연출)가 먼저 나와야 씀 */
-  if(a.exec)return S.C.mk.lv>=3;/* 처형 집행: 표식 3 이상 */if(a.purge)return(E.purgeHits||0)>=3;return true}
+  if(a.exec)return S.C.mk.lv>=3;/* 처형 집행: 표식 3 이상 */if(a.purge)return(S.C.ps||0)>=3;/* 처단: 처단 이행 3 */return true}
 /* ===== 궁극기 조건과 예고 (V2.32.64.15) ===== */
 /* 궁극기 예고의 눈빛 — 오른쪽 눈 하나만, 캐릭터의 퍼스널 컬러 (이단심문관: 채도를 낮춘 황금빛 아이보리 · 노르드교: 채도를 낮춘 검붉은 색) */
 const ULT_EYES={cultist:[240,360,[[111,134],[129,134]],'#a8564e'],inquisitor:[240,380,[[110,52],[130,52]],'#d6c9a4']};
 function ultCond(E){const C=S.C;if(!C||!E||!alive(E)||!E.hand)return null;const hv=n=>E.hand.includes(n);
   if(hv('행동-처형 집행')&&C.mk&&C.mk.lv>=3)return'행동-처형 집행';
-  if(hv('명령 이행-처단')&&(E.purgeHits||0)>=3)return'명령 이행-처단';
+  if(hv('명령 이행-처단')&&(C.ps||0)>=3)return'명령 이행-처단';
   if(hv('번제-밀어넣기')&&(C.pBurn||0)>=60)return'번제-밀어넣기';
   for(const n of E.hand){const a=ACT[n];if(a&&a.ult&&a.ultIf&&a.ultIf(E))return n}
   return null}
@@ -86,7 +86,7 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;C.burstT=C.turn;if(!E.hand)f
     if(E.stun){E.stun=false;toast('…!',`${E.name}이(가) 말문이 막혀 「${name}」 취소`);clog(`말문이 막힘: 「${name}」 취소`,'e');continue}
     const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){await volleyEnd();E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
     if(name==='뼈와 살의 해체학'&&!REDUCED){const en=$('#enemy');en.classList.add('hmopen');setTimeout(()=>en.classList.remove('hmopen'),1900);await wait(650)}
-    if(isUlt)C.foeHit=0;try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt)C.volley=!REDUCED;if(isUlt&&!C.over)dmgTotal(C.foeHit||0,true);if(isUlt&&name==='명령 이행-처단'){E.purgeHits=0;if(C.foeHit>0&&typeof cutPurge==='function')cutPurge()}if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(C.spEnd&&typeof spUltEnd==='function'){spUltEnd();return}}
+    if(isUlt)C.foeHit=0;try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt)C.volley=!REDUCED;if(isUlt&&!C.over)dmgTotal(C.foeHit||0,true);if(isUlt&&name==='명령 이행-처단'){C.ps=0;/* 처단을 쓰면 처단 이행 0 */if(C.foeHit>0&&typeof cutPurge==='function')cutPurge()}if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(C.spEnd&&typeof spUltEnd==='function'){spUltEnd();return}}
   if(!n)clog(`${E.name}: 남은 불씨로 낼 수 있는 카드가 없다`,'e');
   renderCombat()}
 
@@ -256,7 +256,7 @@ async function enemyStrike(die,o={}){
   if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 피해 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block',1,null,{incoming:true});guardFx();renderCombat();await fw(260);return 0}
   if(o.noHp){clog(`${txt} · 적중 → 깎을 방어도가 없음 (체력 피해 없음)`,'e');fxAt('player','막음 0','block');await fw(200);return 0}
   if(RKF){const b0=Math.min(C.block,dmg);if(dmg>b0)await rakPieces('player',dmg-b0,b0)}
-  const hadBlk=C.block>0,b=Math.min(C.block,dmg-gapT);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}
+  const hadBlk=C.block>0,b=Math.min(C.block,dmg-gapT);C.block-=b;if(b>0)fbEv('guard');const loss=dmg-b;r.hp-=loss;if(o.spare&&r.hp<1){r.hp=1;C.spSpared=1}/* 대련 궁극기: 체력 1에서 멈춤 */if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')&&C.psT!==C.turn){C.psT=C.turn;C.ps=Math.min(3,(C.ps||0)+1);clog(`처단 이행 ${C.ps} / 3`,'e')}/* 처단 이행: 공격 적중 시 +1, 턴당 1회, 최대 3, 에인헤랴르가 함께 가짐 */
   if(loss>0&&r.hp>0){if(gs('hitEva'))C.evaNext=gs('hitEva');if(gs('hitHeal'))heal(r.maxHp*gs('hitHeal')/100)}
   clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''}${gapT?` · 빈틈 ${gapT}은 방어도를 지나감`:''} · 피해 ${loss}`,'e');
   if(loss>0){const big=loss>=Math.max(20,r.maxHp*.12);fxAt('player',`-${loss}`,'self'+(big?' t2':''));flashHurt(big,{crit:critE,blocked:b,loss})}else{fxAt('player',`막음 ${b}`,'block');if(b>0)sfx('block',1,null,{incoming:true});guardFx()}

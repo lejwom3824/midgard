@@ -133,6 +133,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
   if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);
   if(E.knight&&E.hurtT===C.turn)chips.push(`<span class="chip bad">원호 방어만</span>`);
+  if(!E.boss&&!E.knight&&(E.kinds||[]).includes('명령 이행-처단'))chips.push(`<span class="chip" data-full="처단 이행 ${C.ps||0}/3 · 공격이 적중하면 +1, 턴당 1회 · 3이면 처단 사용">처단 이행 ${C.ps||0}/3</span>`);
   if(E.boss){chips.push(`<span class="chip brass bph">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
     if(knAlive(E).length)chips.push(`<span class="chip good bph">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);if(E.phase===2)chips.push(`<span class="chip"><i class="wl">승리: </i>퇴각 ${C.knOut||0}/${KN_OUT} · 체력 ${BWIN*100}% 이하</span>`,`<span class="chip" data-full="처단 이행 ${C.ps||0}/3 · 에인헤랴르의 공격이 적중하면 +1, 턴당 1회 · 3이면 턴 종료 시 명령: 총공세">처단 이행 ${C.ps||0}/3</span>`);
     if(E.pendPhase)chips.push(`<span class="chip bad">페이즈 ${E.pendPhase} 준비</span>`);
