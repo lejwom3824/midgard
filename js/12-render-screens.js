@@ -20,13 +20,13 @@ function renderTop(){
   const need=lvNeed(r.lvl),pct=Math.min(100,Math.round((r.exp||0)/need*100));
   tb.innerHTML=`<div class="tb-l"><span class="tb-chip tb-ch"><b>1장 · 미드가르드</b><span class="tb-fl">${r.floor} / ${ROWS}막</span></span></div>
    <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip tb-hp${r.hp<=r.maxHp*.3?' low':''}" title="체력" aria-label="체력 ${Math.max(0,r.hp)} / ${r.maxHp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg><i class="tb-hpbar"><i style="width:${Math.max(0,Math.min(100,Math.round(r.hp/r.maxHp*100)))}%"></i></i><b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}${r.traits&&r.traits.length?`<button class="tb-chip" id="trBtn" style="cursor:pointer;border:0;font:inherit">특성 <b>${r.traits.length}</b></button>`:''}<span class="tb-chip"><b>${money(r.gold)}</b></span>
-   <button class="tb-chip" id="lvBtn" style="cursor:pointer;border:0;font:inherit" aria-label="레벨">Lv <b>${r.lvl}</b><i class="xp" title="갱신도 ${Math.floor(r.exp||0)} / ${need}"><i style="width:${pct}%"></i></i></button>
+   ${S.screen==='combat'&&!L.low?'':`<button class="tb-chip" id="lvBtn" style="cursor:pointer;border:0;font:inherit" aria-label="레벨">Lv <b>${r.lvl}</b><i class="xp" title="갱신도 ${Math.floor(r.exp||0)} / ${need}"><i style="width:${pct}%"></i></i></button>`}
    ${['over','victory'].includes(S.screen)?'':'<button class="plate-btn" id="menuBtn" aria-label="메뉴" title="메뉴">☰</button>'}</div>${S.screen==='combat'&&S.C?`<span class="tb-mid">${S.C.turn||1}턴</span>`:''}`;
   {const fight=S.screen==='combat',dl=dockEl('dockL'),dr=dockEl('dockR'),show=!['over','victory'].includes(S.screen);
     dl.className=dr.className=fight?'dock fight':'dock';dl.hidden=false;
-    dl.innerHTML=`<button class="plate-btn big" id="deckBtn">${fight?HIC.deck:''}덱 ${r.deck.length}</button>${S.screen==='map'||fight?`<button class="plate-btn big" id="prepBtn">${fight?HIC.store:''}보관함 ${(r.store||[]).length}</button>`:''}`;
+    dl.innerHTML=`${fight?'':`<button class="plate-btn big" id="deckBtn">덱 ${r.deck.length}</button>`}${S.screen==='map'||fight?`<button class="plate-btn big" id="prepBtn">${fight?HIC.store:''}보관함 ${(r.store||[]).length}</button>`:''}`;
     dr.hidden=!show;dr.innerHTML=`${show?`<button class="plate-btn auto${SET.auto?' on':''}" id="autoBtn" title="자동 전투 — 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓰고 턴을 끝낸다" aria-pressed="${!!SET.auto}">AUTO${SET.auto?' · 켬':''}</button>`:''}`}
-  $('#deckBtn').onclick=()=>openList('덱',[...r.deck].sort(deckSort));if($('#menuBtn'))$('#menuBtn').onclick=openGameMenu;if($('#autoBtn'))$('#autoBtn').onclick=autoToggle;if($('#prepBtn'))$('#prepBtn').onclick=openPrep;
+  if($('#deckBtn'))$('#deckBtn').onclick=()=>openList('덱',[...r.deck].sort(deckSort));if($('#menuBtn'))$('#menuBtn').onclick=openGameMenu;if($('#autoBtn'))$('#autoBtn').onclick=autoToggle;if($('#prepBtn'))$('#prepBtn').onclick=openPrep;
   if($('#lvBtn'))$('#lvBtn').onclick=openLvPanel;
   if($('#trBtn'))$('#trBtn').onclick=()=>{const m=$('#modal');m.hidden=false;
     m.innerHTML=`<div class="panel" style="width:min(720px,100%)"><div class="maphead"><div class="ptitle">주인공 특성</div><button class="btn-ghost" id="mClose">닫기</button></div>
@@ -231,12 +231,12 @@ function renderPlayer(){
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
   if(C.pViewT>=C.turn)chips.push(`<span class="chip bad" data-full="감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가">감상 강요</span>`);
   const pct=clamp(r.hp/r.maxHp*100,0,100);
-  $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">일반인<small>Lv ${r.lvl}</small></div>
+  $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name pp-lv" role="button" tabindex="0" aria-label="레벨 ${r.lvl} · 갱신도 ${Math.floor(r.exp||0)} / ${lvNeed(r.lvl)}"><span class="pl-n">Lv <b>${r.lvl}</b></span><i class="pl-g"><i style="width:${clamp((r.exp||0)/lvNeed(r.lvl)*100,0,100)}%"></i></i><span class="pl-p"></span></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>
     <div class="pp-row">${(C.maxE<=8?`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}<b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`:`<div class="orb eorbs" title="불씨 ${C.energy} / ${C.maxE}"><i class="${C.energy>0?'on':''}"></i><b class="ecnt">불씨 ${C.energy} / ${C.maxE}</b></div>`)}
       <div class="shield${C.block?'':' zero'}${C.block>=100?' d3':''}"><b>${C.block}</b>방어도</div></div>
     ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}`;
-  {const pp=$('#ppanel');pp.onclick=e=>{if(e.target.closest('.chip'))return;openMePanel()}}
+  {const pp=$('#ppanel');pp.onclick=e=>{if(e.target.closest('.chip'))return;if(e.target.closest('.pp-lv')&&!(S.C&&S.C.intro))return openLvPanel();openMePanel()}}
   pilesHTML(C,C.phase==='enemy'?'적의 차례':'턴 종료',C.phase!=='player'||C.over||!!C.select,endTurn);
   dockFit();
 }

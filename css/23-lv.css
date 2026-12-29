@@ -1,0 +1,12 @@
+/* 전투 중 Lv — 내 체력 바 자리 (js/64-lv-fx.js) */
+#ppanel .pp-lv{flex-wrap:nowrap;align-items:center;gap:0 14px;cursor:pointer;color:var(--t-gold,#e6c58c)!important}
+.pl-n{white-space:nowrap;line-height:1.2}
+.pl-n b{display:inline-block;position:relative;overflow:hidden;vertical-align:bottom;font-weight:400;font-size:1.12em;line-height:1.1;color:#fff3dc}
+.pl-n b i{display:block;font-style:normal}.pl-n b .nx{position:absolute;inset:0}
+.pl-g{display:block;flex:1 1 auto;height:6px;border-radius:3px;overflow:hidden;background:#0007;box-shadow:inset 0 0 0 1px #fff1}.pl-g>i{display:block;height:100%;background:#b8925a}
+.pl-p{flex:0 0 40px;text-align:right;font:700 16px/1 var(--f-ui);color:#e4c48e;opacity:0}
+#stage.land .pp-lv{font-size:25px;line-height:26px;height:26px}
+.pbar .pl-h{position:absolute;top:0;bottom:0;background:#f0cf98;opacity:0}
+.lvtrace{position:absolute;left:0;top:0;z-index:9;pointer-events:none;overflow:visible}.lvtrace path{fill:none;stroke:#dda066;stroke-width:2.6;stroke-linecap:round}.port .lvtrace path{stroke-width:3.8}
+#stage.port #ppanel .pp-lv{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-width:138px}
+.port .pl-p{display:none}.port .pl-g{flex:0 0 auto;height:9px;border-radius:4px}

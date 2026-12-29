@@ -45,11 +45,11 @@ function bossBar(){const C=S.C,ep=$('#eplate'),en=$('#enemy');if(!ep||!en)return
 {const _rf=renderFoeFigs;renderFoeFigs=function(){const o=_rf.apply(this,arguments);try{bossBar()}catch(e){console.error(e)}return o};
  const _hc=hideCombatUI;hideCombatUI=function(){const o=_hc.apply(this,arguments);stage.classList.remove('bossf');const ep=$('#eplate'),en=$('#enemy');if(ep&&en&&ep.parentNode!==en)en.appendChild(ep);return o}}
 
-/* ---------- 전투 위쪽 버튼: 도망치기 · 덱 · 보관함은 ☰ 메뉴 밖에 따로 ---------- */
+/* ---------- 전투 위쪽 버튼: 도망치기 · 보관함은 ☰ 메뉴 밖에 따로 ---------- */
 function fightBtns(){const old=$('#fbtns');if(!portFight()||!S.C||S.C.over||!S.run){if(old)old.remove();return}
   const m=$('#topbar #menuBtn');if(!m)return;let d=old;if(!d){d=document.createElement('div');d.id='fbtns'}if(d.nextSibling!==m)m.before(d);
-  const C=S.C,r=S.run,mine=C.phase==='player'&&!C.select,h=`<button class="plate-btn" id="cbFlee"${mine&&canFlee()?'':' disabled'}>도망<br>치기</button><button class="plate-btn" id="cbDeck">덱<b>${r.deck.length}</b></button><button class="plate-btn" id="cbPrep"${mine?'':' disabled'}>보관함<b>${(r.store||[]).length}</b></button>`;
-  if(d._h===h)return;d._h=h;d.innerHTML=h;$('#cbFlee').onclick=fleeTry;$('#cbDeck').onclick=()=>$('#deckBtn').click();$('#cbPrep').onclick=()=>openPrep()}
+  const C=S.C,r=S.run,mine=C.phase==='player'&&!C.select,h=`<button class="plate-btn" id="cbFlee"${mine&&canFlee()?'':' disabled'}>도망<br>치기</button><button class="plate-btn" id="cbPrep"${mine?'':' disabled'}>보관함<b>${(r.store||[]).length}</b></button>`;
+  if(d._h===h)return;d._h=h;d.innerHTML=h;$('#cbFlee').onclick=fleeTry;$('#cbPrep').onclick=()=>openPrep()}
 {const _rt=renderTop;renderTop=function(){const o=_rt.apply(this,arguments);fightBtns();return o};
  const _rc=renderCombat;renderCombat=function(){const o=_rc.apply(this,arguments);fightBtns();return o};
  const _hc=hideCombatUI;hideCombatUI=function(){const o=_hc.apply(this,arguments);const b=$('#fbtns');if(b)b.remove();return o}}

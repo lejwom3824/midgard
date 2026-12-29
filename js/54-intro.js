@@ -42,8 +42,8 @@ wrap('sfxOut',(o,a)=>{const g=o(a);if(I)g.gain.value*=.35;return g});
 /* 수르트의 체력 · 레벨은 ??? */
 wrap('renderEnemy',(o,...a)=>{o(...a);if(!I)return;const ep=$('#eplate'),s=ep.querySelector('.ebar span'),l=ep.querySelectorAll('.ename small');if(s)s.textContent='???';if(l.length)l[l.length-1].textContent='Lv ???';const b=ep.querySelector('.ebar>i');if(b)b.style.width='100%'});
 /* 나도 레벨 · 체력은 ??? */
-wrap('renderPlayer',(o,...a)=>{o(...a);if(!I)return;const p=$('#ppanel'),l=p.querySelector('.pp-name small'),h=p.querySelector('.pp-hp span'),b=p.querySelector('.pp-hp .pbar');
-  if(l)l.textContent='Lv ???';if(h)h.textContent='???';if(b){b.classList.remove('low');b.querySelector('i').style.width='100%'}});
+wrap('renderPlayer',(o,...a)=>{o(...a);if(!I)return;const p=$('#ppanel'),l=p.querySelector('.pp-lv b'),h=p.querySelector('.pp-hp span'),b=p.querySelector('.pp-hp .pbar');
+  if(l)l.textContent='???';if(h)h.textContent='???';if(b){b.classList.remove('low');b.querySelector('i').style.width='100%'}});
 wrap('drawBG',(o,...a)=>I&&I.still?undefined:o(...a));
 /* 카드를 쓰면 — 숫자가 도는 대신, 카드가 가운데로 튀어나와 갈라지며 그 안에서 효과가 터짐 */
 const TINT={in_throw:'#dfe6f2',in_bolt:'#7fb4ff',f_dae:'#ffd98f',in_spear:'#ffcf6a',in_mount:'#ff8a4a',in_space:'#7dffe6'};
@@ -139,7 +139,7 @@ async function show(){const o=L[S.orient],k=S.orient==='port'?26:21,h=facesHTML(
   d.animate([{opacity:0,transform:'translateY(-40px)'},{opacity:1,transform:'none',offset:.25},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'translateY(20px)'}],{duration:1000,fill:'forwards'});await wait(1000);d.remove()}
 const hold=(el,kf,o)=>{const a=el.animate(kf,{fill:'forwards',...o});a.id='intro';return a};
 /* 첫 타격 — UI가 실제로 부서짐: 금이 가고, 모서리가 떨어지고, 기울어지고, 일부는 떨어져 나감 */
-const BRK=[['#ppanel',-4,-10,14],['#endTurn',7,8,16],['.pilegrp',-6,14,4],['.pilex',0,0,0,'drop'],['#deckBtn',-9,-6,10],['#prepBtn',0,0,0,'hang'],['#autoBtn',0,0,0,'drop']];
+const BRK=[['#ppanel',-4,-10,14],['#endTurn',7,8,16],['.pilegrp',-6,14,4],['.pilex',0,0,0,'drop'],['#prepBtn',0,0,0,'hang'],['#autoBtn',0,0,0,'drop']];
 function breakUI(me,H){
   me.brk=[];const z=stage.getBoundingClientRect().height/H,u=H/720;
   for(const[sel,rot,dx,dy,kind]of BRK){const e=$(sel);if(!e)continue;const r=e.getBoundingClientRect(),w=r.width/z,h=r.height/z;if(!w)continue;
