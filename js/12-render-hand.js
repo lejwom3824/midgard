@@ -24,12 +24,15 @@ const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C
 /* 위력 — 힘과 내 버프·디버프, 기준 적의 조건을 모두 적용한 값. 카드를 적에게 댔을 때의 예상 피해와 같은 계산 (formula) */
 function cardPower(c,x,lv=true){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false};
   const cut=lv?0:pLvShow(),f=v=>formula(Math.round(pAdj(v-cut,oo,b)*sc),o.flat,o.atk,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)/* 드러남 +25% */*trMul()}).fin;return[f(a),f(b)]}
+/* 기본 위력 = 카드 값에 버프 · 약화 · 조건까지 — 레벨 보정과 힘은 뺌 (뒷면) */
+function cardPower0(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false},lv=pLvShow();
+  const f=v=>formula(Math.round(pAdj(v-lv,oo,b)*sc),o.flat,1,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)*trMul()}).fin;return[f(a),f(b)]}
 /* 낼 때 위력이 정해지는 카드는 지금 상황의 값 (방패 밀기: 방어도의 50% · 연속절단: 다른 카드 3장 이상이면 160) */
 function liveDice(id,inst){const C=S.C,d=CARDS[id].d||[];if(!liveCard(inst))return d;
   if(id==='shpush'){const v=Math.round((C.block||0)*.5);return[{...A(v,v)}]}
   if(id==='f_yeon'){const v=C.hand.filter(x=>x!==inst).length>=3?160:120;return[{...A(v,v)}]}
   return d}
-/* 카드 수치 — base: (카드 위력 + 레벨 보정) × 힘, 뒷면 글과 같은 값 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드의 첫 값에만 */
+/* 카드 수치 — raw: 카드에 적힌 값 · b0: 기본 위력 (뒷면) · base: (카드 위력 + 레벨 보정) × 힘 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드의 첫 값에만 */
 function cardNums(id,inst){const live=liveCard(inst),g=[];
   const B=(CARDS[id].d)||[],V=liveDice(id,inst);
   B.forEach((x,i)=>{const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1,v:V[i]||x})});
@@ -37,13 +40,15 @@ function cardNums(id,inst){const live=liveCard(inst),g=[];
   const r=S.run,h=!!(r&&r.mode==='human'),k=h?STR(r.lvl||1):1;
   return g.map((x,i)=>{const ad=i===first?pLvShow():0,p=x.t==='atk'||x.t==='def',f=v=>!p?v:(x.t==='def'?Math.floor:Math.round)((v+ad)*k),base=[f(x.a),f(x.b)];let v=base;
     if(live){if(x.t==='atk')v=atRef(()=>cardPower(inst,x.v,i===first));else if(x.t==='def'){const q=n=>Math.floor(Math.max(0,(n+ad)*pAtk()*(1+(pt('defDown')?-.25:0))));v=[q(x.v.a),q(x.v.b)]}}
-    return{t:x.t,n:x.n,base,lo:v[0],hi:v[1],cls:v[0]+v[1]>base[0]+base[1]?' up':v[0]+v[1]<base[0]+base[1]?' dn':''}})}
+    let b0=[x.a,x.b];if(live){if(x.t==='atk')b0=atRef(()=>cardPower0(inst,x.v));else if(x.t==='def'){const q0=n=>Math.floor(Math.max(0,n*(1+(pt('defDown')?-.25:0))));b0=[q0(x.v.a),q0(x.v.b)]}}
+    return{t:x.t,n:x.n,raw:[x.a,x.b],b0,base,lo:v[0],hi:v[1],cls:v[0]+v[1]>base[0]+base[1]?' up':v[0]+v[1]<base[0]+base[1]?' dn':''}})}
 const numTxt=(a,b)=>a===b?''+a:`${a}~${b}`;
 /* 카드 앞면 수치 */
 function frontVals(id,inst){return cardNums(id,inst).filter(x=>x.t==='eva'||(CARDS[id].d||[]).some(y=>y.t===x.t&&y.b>0)||liveCard(inst)).map(x=>`<span class="cv ${x.t}${x.cls}">${x.t==='atk'?'위력':x.t==='def'?'방어':'회피'} <em>${numTxt(x.lo,x.hi)}</em>${x.n>1?` × ${x.n}`:''}</span>`).join('')}
-/* 뒷면 글의 위력 · 방어 위력도 앞면과 같은 지금 값으로 */
-function liveText(d,inst){if(!liveCard(inst))return d.text;const L=cardNums(inst.id,inst).filter(x=>x.t==='atk'||x.t==='def');
-  return String(d.text).replace(/(방어 )?위력 (\d+(?:~\d+)?)(?![\d.]|배)/g,(m,p,v)=>{const i=L.findIndex(x=>x.t===(p?'def':'atk')&&(numTxt(...x.base)===v||x.base.join('~')===v));if(i<0)return m;const x=L.splice(i,1)[0];return(p||'')+'위력 '+numTxt(x.lo,x.hi)})}
+/* 뒷면 글의 위력 = 기본 위력: 카드에 적힌 값에 버프 · 약화 · 조건을 넣은 값 (레벨 보정 · 힘은 앞면에만) */
+function baseText(d,id,inst){const ds=Object.getOwnPropertyDescriptor(d,'text'),t=String(ds&&ds.get&&ds.get.raw?ds.get.raw.call(d):d.text);
+  const L=liveCard(inst)?cardNums(id,inst).filter(x=>x.t==='atk'||x.t==='def'):[];
+  return t.replace(/(방어 )?위력 (\d+(?:~\d+)?)(?![\d.%]|배)/g,(m,p,v)=>{const k=L.findIndex(x=>x.t===(p?'def':'atk')&&(numTxt(...x.raw)===v||x.raw.join('~')===v));if(k<0)return'기본 '+m;const x=L.splice(k,1)[0];return'기본 '+(p||'')+'위력 '+numTxt(...x.b0)})}
 /* 카드 조건 — 지금 켜진 조건은 뒷면에서 빛남 (결과로 정해지는 조건은 미리 켜지지 않음) */
 const otherSame=(c,C)=>C.hand.some(x=>x.id===c.id&&x.uid!==c.uid);
 const CARD_COND=[
@@ -70,19 +75,21 @@ function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!W
 /* 카드별 숙련도 (사용 횟수 / 최대) — 카드 뒷면 */
 function cardMsLine(id){const r=S.run;if(!r||r.mode!=='human'||r.train)return'';const cap=typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?2:5,n=Math.min(cap,(r.glUse||{})[id]||0);
   return`<div class="bms" style="font-size:12px;color:${n>=cap?'#8a8272':'#e4c48e'};text-align:center;margin-bottom:3px">카드 숙련도 ${n} / ${cap}${n>=cap?' · 완성':''}</div>`}
+/* 뒷면 맨 아래 한 줄 (js/63-flavor.js) */
+function flavLine(id){const f=typeof CARDS!=='undefined'&&CARDS[id]&&CARDS[id].flavor;return f?`<div class="bflav">${f}</div>`:''}
 function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id);
   return`<div class="bfoot">${cardMsLine(id)}<div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div></div>`}
-function cardLines(d,inst){
-  return wpnStrip(liveText(d,inst)).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
+function cardLines(d,inst,id){
+  return wpnStrip(baseText(d,id,inst)).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
     const t=p.replace(/공격 (\d+)~(\d+)/g,'위력 $1~$2').replace(/(\d+)~(\d+)/g,'<span class="rng">$1~$2</span>');
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
 function facesHTML(id,costBlock,inst,n=1){
   const d=CARDS[id],nm=cardName(id,inst)+(n>1?` ×${n}`:'');const long=false;
-  const txt=kwDeco(cardLines(d,inst),d.kw);const dense=false;
+  const txt=kwDeco(cardLines(d,inst,id),d.kw);const dense=false;
   const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
   return`<div class="lift"><div class="inner">
     <div class="face front${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}${(w=>w>1?`<div class="cwt" title="가중치 ${w}">${wtPoly(w)}<b>${w}</b></div>`:'')(typeof cardWeight==='function'?cardWeight({id}):0)}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${artImg(id)}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
-    <div class="face back${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}</div>
+    <div class="face back${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}${flavLine(id)}</div>
   </div></div>`;
 }
 /* 카드 앞면 주사위 — 전투 중이면 예상 피해 범위와 적중률을 함께 표시 */

@@ -186,3 +186,7 @@
 .port .senv .sbody{min-height:342px}.port .senv .sbody .sopt{min-height:112px}
 .port .slink{min-height:72px;padding:0 32px;font-size:22px}
 .low .senv .sbody{min-height:0}.low .senv .sbody .sopt{min-height:52px;padding:4px}
+
+/* 궁극기 뒷면 맨 아래 한 줄 */
+.bflav{flex:0 0 auto;margin:0 1em;padding:.5em 0 1.15em;border-top:1px solid #e4c48e33;text-align:center;font-size:1.02em;line-height:1.35;letter-spacing:.03em;color:#e4c48e;opacity:.7;word-break:keep-all;text-wrap:balance}
+.bfoot:has(+.bflav){padding-bottom:.55em}
