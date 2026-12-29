@@ -3,6 +3,7 @@
 /* 번호 규칙: V(장).(새 콘텐츠).(보강).(버그 수정). 새 기획서판은 V1.0.0.0부터 */
 const PATCH_CAT={n:'새 콘텐츠',b:'규칙 · 밸런스',u:'화면 · 튜토리얼',x:'삭제',f:'버그 수정'};
 const PATCH=[
+  ['V1.22.121.37','12/29','시작 화면 달',{u:['시작 화면: 오후 8시부터 오전 6시까지 보름달, 그 밖에는 태양 (기기 시각 기준)','밤이어도 게임 배경은 어두워지지 않음: 떨어지는 장면도 낮과 같은 밝기'],x:['설정: 다크 모드','설정: 시작 화면 달 — 시각에 맞춰 바뀜']}],
   ['V1.22.120.37','12/29','계산 로그 삭제',{x:['전투 계산 로그: PC 오른쪽 아래 단추 · 휴대폰 ☰ 항목 · 계산 로그 창']}],
   ['V1.22.119.37','12/29','전투 화면의 Lv 자리 · 덱 단추 삭제',{u:['전투 중 Lv: 오른쪽 위 → 내 체력 바 자리 (「일반인」 이름 자리), 옆에 갱신도 게이지, 누르면 레벨 창','Lv 오를 때: 알림 글 → 낸 카드에서 Lv로 선 하나, 숫자가 한 칸 넘어감, 체력 바에서 늘어난 만큼 밝아짐','휴대폰 가로 화면: 그대로 (Lv 오른쪽 위, 알림 글)'],x:['전투 중 덱 단추 (지도에서는 그대로)']}],
   ['V1.22.118.37','12/29','카드 뒷면',{n:['궁극기 뒷면 맨 아래 플레이버 한 줄: 처단 · 익투스 · 처형 집행 · 일창필살 (상대가 쓰는 같은 카드의 뒷면에도)'],u:['카드 뒷면의 위력 → 기본 위력: 카드 값에 버프 · 약화 · 충족한 조건을 넣은 값 (레벨 보정과 힘은 빠짐), 방어 카드는 기본 방어 위력','카드 앞면의 위력: 그대로 (레벨 보정과 힘까지 들어간 지금 값)']}],
@@ -163,9 +164,6 @@ function openPatch(back){
 /* 설정 (V2.39.83.23 시안) — 깎은 모서리 판, 목록 줄 · 아이콘 닫기 · 뒤로 */
 const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BACK='<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',I_GO='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 /* 설정 = 환경 설정만 (소유자 12월 11일: 설정에는 설정과 관련된 항목만). 패치 내역 · 저장 기록 · 개발자 모드는 「게임 외」와 게임 중 메뉴로 옮김 */
-/* 다크 모드(SET.dim) — 시작 화면 달(SET.dark)과는 별개 (css/21-dark.css) */
-function dimMode(){$('#wrap').classList.toggle('dk',!!SET.dim)}
-dimMode();
 function openSettings(){openEnvSettings()}
 /* 환경 설정 — 화면 · 전투 · 소리 · 안내 탭. 한 번에 한 묶음만 보이고, 창 크기는 탭을 바꿔도 그대로 */
 const SET_TAB={view:'화면',fight:'전투',sound:'소리',help:'안내'};
@@ -174,7 +172,7 @@ function openEnvSettings(){
   const row=(n,sub,x)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span>${x}</div>`,
     sw=(id,n,on,sub)=>row(n,sub,`<button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button>`),vol=SET.vol==null?100:SET.vol;
   const body={
-    view:row('UI 크기','',`<div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div>`)+sw('sDim','다크 모드',!!SET.dim)+sw('sDark','시작 화면 달',!!SET.dark,'태양 대신 달이 뜸'),
+    view:row('UI 크기','',`<div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div>`),
     fight:sw('sShake','화면 흔들림',!!SET.shake)+sw('sFlash','번쩍임 연출',!!SET.flash,'빛에 민감하면 끄기'),
     sound:sw('sSound','효과음',!!SET.sound)+row('효과음 음량','',`<div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${vol}</b></div>`) +sw('sMusic','배경음악',SET.music!==false)+row('음악 음량','',`<div class="svol"><input type="range" id="musicVol" min="0" max="100" step="5" value="${SET.musicVol??40}" aria-label="음악 음량"${SET.music===false?' disabled':''}><b id="musicN">${SET.musicVol??40}</b></div>`)+row('효과음 들어 보기','','<button type="button" class="slink" id="forgeOpen">열기</button>'),
     help:sw('sSit','처음 안내',SET.sitTut!==false,'처음 겪는 상황에 한 줄로 알림')+sw('sTips','전환 팁',!!SET.tips,'화면이 넘어갈 때 한 줄 도움말')};
@@ -192,6 +190,6 @@ function openEnvSettings(){
   const music=$('#musicVol');
   if(music){music.oninput=()=>{SET.musicVol=+music.value;$('#musicN').textContent=music.value;score.unlock();score.sync()};music.onchange=saveSet}
   flip('#sSound','sound',()=>{if(sfxOut.g)sfxOut.g.gain.value=SET.sound?sfxVol():0;if(SET.sound)sfx('test')});
-  flip('#sDim','dim',dimMode);flip('#sDark','dark',skyMode);flip('#sShake','shake');flip('#sFlash','flash');flip('#sTips','tips');
+  flip('#sShake','shake');flip('#sFlash','flash');flip('#sTips','tips');
   on('#sSit',()=>{SET.sitTut=SET.sitTut===false;saveSet();openEnvSettings()});
 }

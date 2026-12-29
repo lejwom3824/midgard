@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 시작 화면 하늘 =================
-   낮 = 정오의 태양, 다크 모드 = 보름달 (설정). 창 전체에 그림
+   낮 = 정오의 태양, 밤 = 보름달 (기기 시각 오후 8시 ~ 오전 6시). 창 전체에 그림
    마우스를 움직이면 그쪽 빛이 더 넓게 퍼짐. 재능 화면에서 '오른다'를 누르면 빛이 퍼진 뒤 등반이 시작됨 (lightRise) */
 const SKY_FS=`precision highp float;
 uniform vec2 R,M;uniform float T,F,E,D;uniform vec3 U,V,W;
@@ -64,7 +64,7 @@ function startTitleScene(){
   viewFor('title');if($('#introFilm'))return;
   const ov=document.createElement('div');ov.id='introFilm';ov.setAttribute('aria-hidden','true');ov.innerHTML='<canvas></canvas>';
   const wrap=$('#wrap');wrap.insertBefore(ov,wrap.firstChild);wrap.classList.add('sky');
-  const cv=ov.firstChild,gl=cv.getContext('webgl',{antialias:false}),o={cv,gl,u:{},D:SET.dark?1:0,want:0,E:0,F:8,last:0,px:null,py:0,mx:0,my:-1,tx:0,ty:-1,raf:0,off:new AbortController()};SKY=o;
+  const cv=ov.firstChild,gl=cv.getContext('webgl',{antialias:false}),o={cv,gl,u:{},D:skyNight()?1:0,want:0,E:0,F:8,last:0,px:null,py:0,mx:0,my:-1,tx:0,ty:-1,raf:0,off:new AbortController()};SKY=o;
   if(gl){const P=gl.createProgram();
     for(const[t,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,SKY_FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(P,h)}
     gl.linkProgram(P);
@@ -85,11 +85,13 @@ function startTitleScene(){
 function endTitleScene(){const o=SKY;SKY=null;
   if(o){cancelAnimationFrame(o.raf);o.off.abort();const x=o.gl&&o.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
   const e=$('#introFilm');if(e)e.remove();$('#wrap').classList.remove('sky','night')}
-/* 설정에서 다크 모드를 바꾸면 서서히 넘어감 */
-function skyMode(){if(!SKY)return;$('#wrap').classList.toggle('night',!!SET.dark);if(REDUCED){SKY.D=SET.dark?1:0;skyDraw(SKY,8)}}
+/* 시각이 되면 서서히 넘어감 — 켜 둔 채로 8시가 지나도 바뀜 */
+function skyNight(){const h=new Date().getHours();return h>=20||h<6}
+setInterval(()=>skyMode(),20000);
+function skyMode(){if(!SKY)return;$('#wrap').classList.toggle('night',skyNight());if(REDUCED){SKY.D=skyNight()?1:0;skyDraw(SKY,8)}}
 function skyStep(o,sec){
   const dt=Math.min(.05,Math.max(0,sec-o.last)),v=dt/1.2;o.last=sec;
-  o.D+=Math.max(-v,Math.min(v,(SET.dark?1:0)-o.D));
+  o.D+=Math.max(-v,Math.min(v,(skyNight()?1:0)-o.D));
   o.want*=Math.exp(-dt/1.8);o.E+=(o.want-o.E)*(1-Math.exp(-dt*3));o.F+=dt*(.65+o.E);
   const q=1-Math.exp(-dt*2.5);o.mx+=(o.tx-o.mx)*q;o.my+=(o.ty-o.my)*q;if(Math.hypot(o.mx,o.my)<.05)o.mx+=.1;
   skyDraw(o,sec+8)}
@@ -102,7 +104,7 @@ const LIGHT_T={rise:1500,full:100,clear:1600};
 let LIGHT=false;
 function lightRise(fn){
   if(LIGHT)return;if(REDUCED){transition(fn);return}
-  LIGHT=true;const b=$('#box'),dark=!!SET.dark,v=document.createElement('div');v.id='skyVeil';if(dark)v.className='night';
+  LIGHT=true;const b=$('#box'),dark=skyNight(),v=document.createElement('div');v.id='skyVeil';if(dark)v.className='night';
   v.setAttribute('aria-hidden','true');v.innerHTML='<i></i><b></b>';$('#wrap').appendChild(v);b.inert=true;
   const ms=LIGHT_T.rise;
   v.firstChild.animate([{transform:'scale(.02)',opacity:0},{transform:'scale(.12)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1}],{duration:ms,easing:'cubic-bezier(.45,0,.55,1)',fill:'both'});

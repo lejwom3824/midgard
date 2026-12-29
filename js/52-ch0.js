@@ -77,7 +77,7 @@ function after(){black(()=>{S.run=null;S.C=null;S.busy=false;hideCombatUI();rend
 /* 화면을 돌렸을 때: 지도만 다시 그림 (대화 화면은 그대로) */
 const render=()=>{if(!$('#vn')&&R.at>=0)tentMap()};
 /* 첫 판의 등반: 빛이 차오른 뒤 꼭대기에서 떨어짐 → then */
-function fall(then){let done=false;S.screen='ch0';screen('');const cv=document.createElement('canvas');cv.id='fallc';cv.setAttribute('aria-hidden','true');if(SET.dark)cv.style.filter='brightness(.42) saturate(.75)';$('#wrap').appendChild(cv);
+function fall(then){let done=false;S.screen='ch0';screen('');const cv=document.createElement('canvas');cv.id='fallc';cv.setAttribute('aria-hidden','true');$('#wrap').appendChild(cv);
   const go=()=>{if(done)return;done=true;black(()=>{cv.remove();then()},320)};cv.onclick=go;
   const g=cv.getContext('2d'),s0=performance.now(),F=CH0_FALL,fr=()=>{if(!cv.isConnected)return;const q=Math.min(devicePixelRatio||1,1.25),W=Math.round(innerWidth*q),H=Math.round(innerHeight*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
     const t=(performance.now()-s0)/1000;F.fall(g,W,H,REDUCED?1.2:Math.min(t,F.LEN));if(!done&&t>F.LEN-.32)go();if(!REDUCED)requestAnimationFrame(fr)};fr();if(REDUCED)setTimeout(go,2600)}
