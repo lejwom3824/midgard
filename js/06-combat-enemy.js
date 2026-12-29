@@ -132,6 +132,7 @@ async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
   /* 명령: 총공세 — 그때 있던 모든 에인헤랴르가 처단을 준비, 다음 공격 명령에 처단을 씀 (피해를 받은 턴이면 방패를 세우고 처단은 그다음 공격 명령까지 남음) */
   if(a.rally){B.armSmash=false;ks.forEach(k=>{k.hurtT=-1;k.purgeArm=true;k.purgeAt=0});toast('대형 변경! 돌격!','');clog(`${name}: 에인헤랴르 ${ks.length}명이 처단을 준비한다`,'e');renderCombat();return}
   if(!ks.length){clog(`${name}: 명령을 받을 에인헤랴르가 없다`,'e');return}
+  if(name==='명령-방패 세우기')B.shT=C.turn;/* 3턴에 1회 */
   const atk=!!(ACT[a.cmd]&&ACT[a.cmd].k==='atk'),smash=a.cmd==='명령 이행-방패 뭉개기';let hitN=0;if(smash&&ks.some(k=>k.purgeArm))B.armSmash=true;/* 방패 뭉개기에는 처단을 쓰지 않고 남겨 둠 */
   for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':k.purgeArm&&atk&&!smash?'명령 이행-처단':a.cmd;if(act==='명령 이행-처단')k.purgeArm=false;/* 맞아서 방패를 세워도 처단 준비는 남음 */
     k.hitN=0;await withFoe(k,()=>execAct(act));if(k.hitN>0)hitN++;if(C.over||r.hp<=0)return}
@@ -144,7 +145,7 @@ function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
   /* 패는 명령 6장 고정 */
-  if(ks.some(k=>k.kdT===C.turn&&k.kd>=k.maxHp*.3)&&(i=f('명령-방패 세우기'))>=0)return i;/* 이번 턴에 체력의 30% 이상 피해를 입은 에인헤랴르 */
+  if((E.shT==null||C.turn-E.shT>=3)&&ks.some(k=>k.kdT===C.turn&&k.kd>=k.maxHp*.3)&&(i=f('명령-방패 세우기'))>=0)return i;/* 이번 턴에 체력의 30% 이상 피해를 입은 에인헤랴르 · 3턴에 1회 */
   const armed=ks.some(k=>k.purgeArm);
   if((armed?C.block>=600&&!E.armSmash:C.block>=1200)&&(i=f('명령-방패 뭉개기'))>=0)return i;/* 처단을 준비했으면 600 이상에서 한 번 먼저, 그 밖에는 1200 이상 */
   if(!E.p2r||E.p2r.t!==C.turn)E.p2r={t:C.turn,v:Math.random()};/* 기본 공격은 턴마다 한 번 굴린 값으로 — 보이는 명령과 내는 명령이 같게 */
