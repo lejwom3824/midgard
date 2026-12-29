@@ -14,7 +14,7 @@ const SC_HEAR={
   7:[['지금 누군가 침입했다',62,40,.6,0]],
   9:[['이전에 사라진 에인헤랴르가 괴상한 몰골로 복귀했다',27,24,.4,0]]};
 /* 전투 중 지문 · 외침 */
-const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아!"'};
+const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아! 뒤로 빠져!"'};
 /* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
 function cutBeep(kind){try{sfx('cut:'+kind)}catch(e){}}
 /* 움직이는 장면은 사히테 2페이즈(phase) 하나 — js/47-film-cut.js. 대화 장면은 CH0.talk (js/52-ch0.js) */
