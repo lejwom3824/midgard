@@ -1,14 +1,15 @@
 "use strict";
 /* ================= 전투 보조 — 행동 위력, 예상 피해, 적 목록, 보상 뒤 진행 ================= */
-function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0;E.lvSkip=false;E.hitN=0;}
+function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0;E.lvN=(a.d||[]).length||1;E.hitN=0;}
 /* 공방렙 차이: 내 공격레벨 − 상대 방어레벨이 3 남을 때마다 공격 위력 +1 (낮아도 위력은 줄지 않음) — 적이 플레이어를 공격할 때도 같음 */
 /* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
 const gapP=()=>0;
 function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=v;return Math.max(0,base+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow()+pLvShow())}
 const pLvShow=()=>{const r=S.run;return r&&r.mode==='human'?lvAddOf(r.lvl):0};
-/* 적: 카드 한 장의 첫 주사위에만 */
-const eLvAdd=E=>E&&E.mid&&!E.lvSkip?lvAddOf(E.lv):0;
-function eAdj(v){const C=S.C,E=C.E;return Math.round((v+eLvAdd(E)+(E.strF||0)-(E.wkF||0)-10*(E.rage||0)+gapP(E.atk,pDef()))*(C.fleeX||1)*(E.actX||1))}
+/* 적: 레벨 보정은 카드 한 장에 한 번, 그 카드의 타수(E.lvN)에 고르게 나눔 */
+const eLvAdd=E=>E&&E.mid?lvAddOf(E.lv)/(E.lvN||1):0;
+function eAdj(v){const C=S.C,E=C.E,x=(C.fleeX||1)*(E.actX||1),b=v+(E.strF||0)-(E.wkF||0)-10*(E.rage||0)+gapP(E.atk,pDef()),l=eLvAdd(E);
+  return Number.isInteger(l)?Math.round((b+l)*x):Math.round((Math.round(b*x)+l*x)*100)/100}
 /* 적이 여럿일 때 — 위쪽에 적 목록, 누르거나 카드를 끌어 놓으면 대상이 바뀜 */
 /* 여러 적 — 대상은 가운데 큰 그림(#enemy)이 그 자리로 가고, 나머지는 옆자리에 따로 섬 (V26) */
 function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||'')}
@@ -35,7 +36,7 @@ function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;{const en=$(
 }
 function renderFoeBar(){renderFoeFigs();const C=S.C,el=$('#foebar');if(!el)return;el.hidden=true;el.innerHTML='';return;const all=foes();if(!C||C.over||all.length<2||S.screen!=='combat'){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML=all.map((f,i)=>{const a=ACT[f.intent],dead=!alive(f);const pct=clamp(f.hp/f.maxHp*100,0,100);
-    let iv='';if(!dead&&a){if(a.k==='atk'&&a.d&&a.d.length){const pv=C.E;C.E=f;const p=ePreview(a.d[0]);C.E=pv;iv=`${p.lo}~${p.hi}${a.d.length>1?`×${a.d.length}`:''} · ${p.ch}%`}else iv=a.k==='def'?'방어':a.k==='curse'?'저주':'기술'}
+    let iv='';if(!dead&&a){if(a.k==='atk'&&a.d&&a.d.length){const pv=C.E;C.E=f;const p=ePreview(a.d[0],a.d.length);C.E=pv;iv=`${p.lo}~${p.hi}${a.d.length>1?`×${a.d.length}`:''} · ${p.ch}%`}else iv=a.k==='def'?'방어':a.k==='curse'?'저주':'기술'}
     return`<button class="foe${f===C.E?' on':''}${dead?' dead':''}" data-foe="${i}" ${dead?'disabled':''}><b>${f.name}</b><span class="fhp"><i style="width:${pct}%"></i>${dead?'':costIn(f)}<em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`<small>${f.intent||''}${iv?` · ${iv}`:''} · 행동 ${f.early?'끝':f.ap}</small>`}${f===C.E&&!dead?'<i class="tg">대상</i>':''}</button>`}).join('');
   el.querySelectorAll('[data-foe]').forEach(b=>b.onclick=e=>{e.stopPropagation();setTarget(all[+b.dataset.foe])})}
 function foeAt(x,y){const all=figFoes();if(all.length>1&&S.C){const inR=el=>{const rc=el.getBoundingClientRect();return x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom};

@@ -18,7 +18,7 @@ const SAVE_KEY='midgard-n1-climb-v3';
 /* 코스트·드로우: 기본 3·5, 2턴마다 1씩 증가, 최대 10·12 (새 기획서) */
 /* 새 기획서 힘 = Lv^0.25 · 레벨업 필요 갱신도 = Lv × 20 + 30 */
 const STR=L=>Math.pow(Math.max(1,L||1),.25);
-/* 위력 = (카드 위력 + (Lv − 1)) × 힘 · 레벨당 +1은 카드당 한 번 */
+/* 위력 = (카드 위력 + (Lv − 1)) × 힘 · 레벨당 +1은 카드당 한 번, 타수에 고르게 나눔 */
 const lvAddOf=L=>Math.max(0,(L||1)-1);
 const lvNeed=L=>Math.max(1,L||1)*20+30;
 function growth(t){const g=Math.floor((Math.max(1,t)-1)/2);return{e:Math.min(10,3+g),d:Math.min(12,5+g)}}

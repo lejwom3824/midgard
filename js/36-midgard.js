@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 새 기획서 1장 =================
-   - 힘 = Lv^0.25, 위력 = (카드 위력 + (Lv − 1)) × 힘 (레벨당 +1은 카드당 한 번, 방어 위력 포함)
+   - 힘 = Lv^0.25, 위력 = (카드 위력 + (Lv − 1)) × 힘 (레벨당 +1은 카드당 한 번, 타수에 고르게 나눔, 방어 위력 포함)
    - 체력 = 기본 체력 × (1 + 누적 LvHP% ÷ 100) + 50 × (Lv − 1), 적과 주인공 같은 식 · 추가 체력은 식 밖에서 더함
    - 카드 값은 카드마다 따로 (아래 MID_CARD)
    - 갱신도(GL): 카드 사용마다 쌓이고 Lv×20+30 마다 레벨업
@@ -203,11 +203,12 @@ function evoUse(id){const r=evoRun();if(!r||!EVO[id])return;const s0=evoStep(id)
 function cardShowStr(){
   const k=()=>{try{return S&&S.run&&S.run.mode==='human'?STR(S.run.lvl||1):1}catch(e){return 1}};
   const lv=()=>{try{return S&&S.run&&S.run.mode==='human'?lvAddOf(S.run.lvl):0}catch(e){return 0}};
-  /* 레벨당 +1은 카드당 한 번이라 첫 위력에만 더해 보여 줌 */
-  const mul=t=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.%]|배)/g,(m,p,a,b)=>{const add=first?L:0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
+  /* 레벨당 +1은 카드당 한 번, 타수(n)에 고르게 나눔 — 글의 첫 위력에 나눈 몫을 더해 보여 줌 */
+  const mul=(t,n)=>{const s=k(),L=lv();if(s===1&&!L)return t;let first=true;return t.replace(/(방어 )?위력 (\d+)(?:~(\d+))?(?![\d.%]|배)/g,(m,p,a,b)=>{const add=first?L/(n||1):0,rd=p?Math.floor:Math.round;/* 방어도는 내림 */first=false;return(p||'')+'위력 '+rd((+a+add)*s)+(b!=null?'~'+rd((+b+add)*s):'')})};
   for(const d of Object.values(CARDS)){if(!d||!Array.isArray(d.d)||!d.d.some(x=>x&&(x.t==='atk'||x.t==='def')))continue;
     /* 힘이 붙기 전 글은 get.raw로 남김 (카드 뒷면의 기본 위력) */
-    const wrap=raw=>{const g=function(){return mul(raw.call(this))};g.raw=raw;return g};
+    const lead=d.d.find(x=>x&&(x.t==='atk'||x.t==='def')),lvN=d.d.filter(x=>x&&x.t===lead.t).length||1;
+    const wrap=raw=>{const g=function(){return mul(raw.call(this),lvN)};g.raw=raw;return g};
     const ds=Object.getOwnPropertyDescriptor(d,'text');if(ds&&ds.get){Object.defineProperty(d,'text',{configurable:true,enumerable:true,get:wrap(ds.get)})}
     else{const base=String(d.text||'');Object.defineProperty(d,'text',{configurable:true,enumerable:true,get:wrap(()=>base),set(v){Object.defineProperty(d,'text',{configurable:true,enumerable:true,writable:true,value:v})}})}}
 }

@@ -197,7 +197,7 @@ async function execAct(name){
   a2PreAct(E,name);if(a.pre)a.pre(E);let hit=false;
   if(a.k==='atk'){
     if(a.mercy){if(await enemyStrike(null,{mercy:true}))hit=true;if(r.hp>0&&!C.over){say(BOSS_LINES.survived)}}
-    else for(const x of a.d){const h1=await enemyStrike(x,{gim:a.gim,purge:a.purge,expo:a.expo,shatter:a.shatter,noHp:a.noHp,gap:a.gap,exec:a.exec,fracX:a.fracX,accAdd:a.acc||0,sure:a.sure,spare:a.spare});E.lvSkip=true;if(h1!==false){hit=true;E.hitN=(E.hitN||0)+1}if(r.hp<=0||C.over){E.actX=1;E.lvSkip=false;return}}
+    else for(const x of a.d){const h1=await enemyStrike(x,{gim:a.gim,purge:a.purge,expo:a.expo,shatter:a.shatter,noHp:a.noHp,gap:a.gap,exec:a.exec,fracX:a.fracX,accAdd:a.acc||0,sure:a.sure,spare:a.spare});if(h1!==false){hit=true;E.hitN=(E.hitN||0)+1}if(r.hp<=0||C.over){E.actX=1;E.lvN=1;return}}
     if(a.exec){C.mk.lv=0;C.mk.lock=-9;clog('처형 집행: 표식을 전부 소모','e')}
     if(a.frac&&hit){C.fracS=C.turn;C.fracEnd=C.turn+2;fxAt('player','골절','info');clog('골절: 2턴 동안 턴 시작 불씨 -1','e')}
     if(a.forceMark&&hit)forceMark();
@@ -207,9 +207,9 @@ async function execAct(name){
     if(a.vuln){if(hit){C.pVuln=Math.min(10,C.pVuln+a.vuln);fxAt('player',`취약 ${a.vuln}`,'info');badFx();clog(`적중 · 취약 ${a.vuln}`,'e')}else clog('빗나가 취약이 붙지 않음','e')}
   }
   if(name==='은빛 소환'&&E.boss){if(!knAlive(E).length)summonKnights();else{knAlive(E).forEach(k=>k.hp=k.max);fxAt('enemy','은빛 기사 회복','info')}}
-  else if(a.k==='def'){for(const x of a.d){const v=Math.floor((rollDie(x)+eLvAdd(E))*(E.atk||1));E.lvSkip=true;E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`방어 위력 × 힘 ${(+(E.atk||1)).toFixed(2)} → 방어도 +${v} (현재 ${E.block})`,'e')}}
+  else if(a.k==='def'){for(const x of a.d){const v=Math.floor((rollDie(x)+eLvAdd(E))*(E.atk||1));E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`방어 위력 × 힘 ${(+(E.atk||1)).toFixed(2)} → 방어도 +${v} (현재 ${E.block})`,'e')}}
   if(a.fx&&!C.over&&r.hp>0)await a.fx(hit);
-  E.actX=1;E.actFlat=0;E.lvSkip=false;if(E.rage){E.rage=0;clog(`${E.name}: 노여움 — 카드 사용 후 사라짐`,'e')}
+  E.actX=1;E.actFlat=0;E.lvN=1;if(E.rage){E.rage=0;clog(`${E.name}: 노여움 — 카드 사용 후 사라짐`,'e')}
   if(a.pend)C.pend.push(a.pend);
   if(ENEMY[E.key].order||E.boss)E.idx++;
   E.last.push(name);if(E.last.length>2)E.last.shift();

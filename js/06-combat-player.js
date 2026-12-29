@@ -152,7 +152,7 @@ async function playCardRaw(uid,o={}){
   const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 위력 2배')}
   const ultFx=U&&d.rar==='ult'&&!nul;C.ultCut=ultFx;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
-  C.lvUsed=false;C.cardHits=0;C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
+  {const lk=dice.find(x=>x.t==='atk'||x.t==='def');C.lvKind=lk?lk.t:'';C.lvN=lk?dice.filter(x=>x.t===lk.t).length:1}/* 레벨 보정: 카드 한 장에 한 번, 타수에 고르게 나눔 */C.cardHits=0;C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
   for(const x of dice){
     if(C.over)break;
     if(x.t==='atk'){hadAtk=true;const W=weightTargets(c),wArea=!!cardWeight(c),aR=W.area?rollDie(x,true):null;let aN=0;for(const f of W.tg){if(C.over)break;if(!alive(f))continue;const prev=C.E;C.E=f;const aQ=W.area&&aN++>0;
@@ -305,11 +305,12 @@ async function apTick(n=1){
 /* 공격 주사위 하나: 굴림 → 명중 판정 → 최종 데미지 공식 → 방어도 */
 /* 카드에서 숫자가 뜸 (V1.18.104.35) — 카드를 내면 위력 숫자가 카드가 올라온 자리에서 돌고, 터지는 순간 맞은 자리에 멈춤 · 박자와 강약은 13-fx.js (numSpin · numLock · rakPieces) */
 /* 레벨당 +1: 카드 한 장에 한 번 (광역은 같은 주사위라 대상마다 같음) */
-function pLvOnce(o){const C=S.C,r=S.run;if(!o||!o.card||!r||r.mode!=='human')return 0;if(C.lvUsed&&!o.quick)return 0;C.lvUsed=true;return lvAddOf(r.lvl)}
-function pLvDef(){const C=S.C,r=S.run;if(!r||r.mode!=='human'||C.lvUsed)return 0;C.lvUsed=true;return lvAddOf(r.lvl)}
+/* 레벨 보정은 카드 한 장에 한 번 — 그 카드의 첫 값과 같은 종류(공격 또는 방어)의 타수에 고르게 나눔 */
+function pLvOnce(o){const C=S.C,r=S.run;if(!o||!o.card||!r||r.mode!=='human'||C.lvKind!=='atk')return 0;return lvAddOf(r.lvl)/(C.lvN||1)}
+function pLvDef(){const C=S.C,r=S.run;if(!r||r.mode!=='human'||C.lvKind!=='def')return 0;return lvAddOf(r.lvl)/(C.lvN||1)}
 async function pStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;if(C.over)return false;
-  const r0=o.r0!=null?o.r0:rollDie(die,true),gp=gapP(o.atk!=null?o.atk:pAtk(),E.def),sw=(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow()+pLvOnce(o),v0=o.nul?0:Math.max(0,r0+gp+sw),v=Math.round(v0*atkScale()*(o.scale||1));
+  const r0=o.r0!=null?o.r0:rollDie(die,true),gp=gapP(o.atk!=null?o.atk:pAtk(),E.def),lvS=pLvOnce(o),sw0=(C.pStr||0)-(C.pWkF||0)-10*(C.rage||0)+trPow(),sw=sw0+lvS,v0=o.nul?0:Math.max(0,r0+gp+sw),scA=atkScale()*(o.scale||1),vB=Math.max(0,r0+gp+sw0),v=o.nul?0:Number.isInteger(lvS)?Math.round(v0*scA):Math.round((Math.round(vB*scA)+(v0-vB)*scA)*100)/100;/* 나눈 몫이 정수가 아니면 그 몫만 소수로 둠 */
   const vs=(o.nul?`${r0}→0 [무효]`:`${r0}${C.pStr?` + 위력 ${C.pStr}`:''}${C.pWkF?` − 약화 ${C.pWkF}`:''}${C.rage?` − 노여움 ${C.rage*10}`:''}${trPow()?` + 특성 ${trPow()}`:''}`)+(v!==v0&&!o.nul?` → ${v}`:'');
   const ch=o.sure?100:pHit(E,o.accAdd),roll=fbSure('me')?1:ri(1,100),lb=o.label||'공격';
   const lz=leechOn(),hit=roll<=ch,crit=hit&&!o.nul&&(!!o.critForce||rnd()*100<Math.max(0,ch)/(o.critCard?3:10)+(o.critP||0)),f=hit?formula(v,o.flat||0,o.atk!=null?o.atk:pAtk(),pTraits(o),E.def,{ignoreDef:pt('pierceDef'),x:(o.x||1)*(pExpo(E)?1.25:1)/* 드러남 +25% */*trMul()*(crit?1.5+(o.critAdd||0):1)}):null,shz=hit&&o.shatter&&E.block>0,bl=hit?(shz?Math.min(E.block,f.fin*2):o.pierce?0:Math.min(E.block,f.fin)):0,loss=hit&&!shz?f.fin-bl:shz&&o.shPass&&f.fin*2>E.block?Math.round((f.fin-E.block/2)*.5):0;if(shz)C.shBroke=(C.shBroke||0)+bl;

@@ -22,8 +22,15 @@ function refFoe(){const C=S.C;if(!C)return null;const r=C.refFoe;if(r&&alive(r)&
 function atRef(fn){const C=S.C,prev=C.E,f=refFoe();if(f)C.E=f;try{return fn()}finally{C.E=prev}}
 const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst));
 /* 위력 — 힘과 내 버프·디버프, 기준 적의 조건을 모두 적용한 값. 카드를 적에게 댔을 때의 예상 피해와 같은 계산 (formula) */
+/* lv: 이 값에 붙는 레벨 보정의 몫 — true 전부 · false 없음 · 0~1 타수로 나눈 몫 */
 function cardPower(c,x,lv=true){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false};
-  const cut=lv?0:pLvShow(),f=v=>formula(Math.round(pAdj(v-cut,oo,b)*sc),o.flat,o.atk,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)/* 드러남 +25% */*trMul()}).fin;return[f(a),f(b)]}
+  const sh=lv===true?1:lv===false?0:+lv||0,L=pLvShow(),whole=sh===1||sh===0||!L;
+  const pw=v=>{if(whole)return Math.round(pAdj(v-(sh?0:L),oo,b)*sc);const b0=pAdj(v-L,oo,b),b1=pAdj(v-L+L*sh,oo,b);return Math.round((Math.round(b0*sc)+(b1-b0)*sc)*100)/100};
+  const f=v=>formula(pw(v),o.flat,o.atk,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)/* 드러남 +25% */*trMul()}).fin;return[f(a),f(b)]}
+/* 레벨 보정을 나눌 타수 — 첫 값과 같은 종류의 값 개수. 전투 중 패에 있으면 연속절단(버릴 패) · 삼격(추가 타)도 셈 */
+function lvCount(id,inst,kind){const d=CARDS[id],B=d.d||[];let n=B.filter(x=>x.t===kind).length||1;
+  if(kind==='atk'&&liveCard(inst)){const C=S.C;try{if(id==='f_yeon')n=1+C.hand.filter(x=>x!==inst).length;else if(d.moreHits)n+=atRef(()=>d.moreHits(C))||0}catch(e){}}
+  return n}
 /* 기본 위력 = 카드 값에 버프 · 약화 · 조건까지 — 레벨 보정과 힘은 뺌 (뒷면) */
 function cardPower0(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),oo={...o,nul:false},lv=pLvShow();
   const f=v=>formula(Math.round(pAdj(v-lv,oo,b)*sc),o.flat,1,pTraits(o),0,{x:(o.x||1)*(pExpo(S.C.E)?1.25:1)*trMul()}).fin;return[f(a),f(b)]}
@@ -32,14 +39,15 @@ function liveDice(id,inst){const C=S.C,d=CARDS[id].d||[];if(!liveCard(inst))retu
   if(id==='shpush'){const v=Math.round((C.block||0)*.5);return[{...A(v,v)}]}
   if(id==='f_yeon'){const v=C.hand.filter(x=>x!==inst).length>=3?160:120;return[{...A(v,v)}]}
   return d}
-/* 카드 수치 — raw: 카드에 적힌 값 · b0: 기본 위력 (뒷면) · base: (카드 위력 + 레벨 보정) × 힘 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드의 첫 값에만 */
+/* 카드 수치 — raw: 카드에 적힌 값 · b0: 기본 위력 (뒷면) · base: (카드 위력 + 레벨 보정) × 힘 · lo~hi: 전투 중 패에 있으면 지금 적용된 값. 레벨 보정은 카드 한 장에 한 번, 첫 값과 같은 종류의 타수에 고르게 나눔 */
 function cardNums(id,inst){const live=liveCard(inst),g=[];
   const B=(CARDS[id].d)||[],V=liveDice(id,inst);
   B.forEach((x,i)=>{const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1,v:V[i]||x})});
   const first=g.findIndex(x=>x.t==='atk'||x.t==='def');
   const r=S.run,h=!!(r&&r.mode==='human'),k=h?STR(r.lvl||1):1;
-  return g.map((x,i)=>{const ad=i===first?pLvShow():0,p=x.t==='atk'||x.t==='def',f=v=>!p?v:(x.t==='def'?Math.floor:Math.round)((v+ad)*k),base=[f(x.a),f(x.b)];let v=base;
-    if(live){if(x.t==='atk')v=atRef(()=>cardPower(inst,x.v,i===first));else if(x.t==='def'){const q=n=>Math.floor(Math.max(0,(n+ad)*pAtk()*(1+(pt('defDown')?-.25:0))));v=[q(x.v.a),q(x.v.b)]}}
+  const lk=first<0?'':g[first].t,lvN=lk?lvCount(id,inst,lk):1;
+  return g.map((x,i)=>{const sh=lk&&x.t===lk?1/lvN:0,ad=pLvShow()*sh,p=x.t==='atk'||x.t==='def',f=v=>!p?v:(x.t==='def'?Math.floor:Math.round)((v+ad)*k),base=[f(x.a),f(x.b)];let v=base;
+    if(live){if(x.t==='atk')v=atRef(()=>cardPower(inst,x.v,sh));else if(x.t==='def'){const q=n=>Math.floor(Math.max(0,(n+ad)*pAtk()*(1+(pt('defDown')?-.25:0))));v=[q(x.v.a),q(x.v.b)]}}
     let b0=[x.a,x.b];if(live){if(x.t==='atk')b0=atRef(()=>cardPower0(inst,x.v));else if(x.t==='def'){const q0=n=>Math.floor(Math.max(0,n*(1+(pt('defDown')?-.25:0))));b0=[q0(x.v.a),q0(x.v.b)]}}
     return{t:x.t,n:x.n,raw:[x.a,x.b],b0,base,lo:v[0],hi:v[1],cls:v[0]+v[1]>base[0]+base[1]?' up':v[0]+v[1]<base[0]+base[1]?' dn':''}})}
 const numTxt=(a,b)=>a===b?''+a:`${a}~${b}`;
@@ -97,9 +105,10 @@ function diceRowHTML(id,inst){
   const d=CARDS[id];if(!d.d||!d.d.length)return'';
   const C=S.C,live=inst&&C&&!C.over&&C.hand&&C.hand.includes(inst)&&S.screen==='combat';
   const g=[];for(const x of d.d){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
+  const lead=d.d.find(x=>x.t==='atk'||x.t==='def'),lvSh=lead&&lead.t==='atk'?1/lvCount(id,inst,'atk'):0;
   return g.map(x=>{let p='';
     if(live&&S.screen==='combat'){
-      if(x.t==='atk'){const v=pPreview(inst,x);p=`<span><em>${v.lo}~${v.hi}</em> · 적중 ${v.ch}%</span>`}
+      if(x.t==='atk'){const v=pPreview(inst,x,lvSh);p=`<span><em>${v.lo}~${v.hi}</em> · 적중 ${v.ch}%</span>`}
       else if(x.t==='def'){const f=v=>Math.round(v*(pt('defUp')?1.25:1)*(pt('defDown')?.75:1));p=`<span><em>+${f(x.a)}~${f(x.b)}</em></span>`}
       else{const room=Math.max(0,EVA_DICE_CAP-C.evaB);p=`<span>적중 ${eHit(C.E)}→<em>${eHit(C.E,0,Math.min(x.b,room))}%</em></span>`}}
     if(!p)return'';
@@ -248,7 +257,8 @@ function hpPreview(c,n,f){
   const C=S.C;if(!c||!C||!f||!alive(f)||S.screen!=='combat')return;
   const d=CARDS[c.id],all=liveDice(c.id,c),lead=all.find(x=>x.t==='atk'||x.t==='def'),dice=all.filter(x=>x.t==='atk');if(!dice.length)return;
   const prev=C.E;C.E=f;let lo=0,hi=0,ch=100;
-  try{dice.forEach((x,i)=>{const v=pPreview(c,x,i===0&&x===lead);lo+=v.lo;hi+=v.hi;ch=v.ch})}catch(e){C.E=prev;return}
+  const lvSh=lead&&lead.t==='atk'?1/Math.max(dice.length,lvCount(c.id,c,'atk')):0;/* 레벨 보정: 타수에 고르게 — 카드 숫자와 같은 타수로 */
+  try{dice.forEach(x=>{const v=pPreview(c,x,lvSh);lo+=v.lo;hi+=v.hi;ch=v.ch})}catch(e){C.E=prev;return}
   const o=(()=>{try{return cardStrikeOpts(c)}catch(e){return{}}})();C.E=prev;
   lo*=n;hi*=n;const bl=o.pierce?0:(f.block||0);
   const aLo=Math.max(0,f.hp-Math.max(0,hi-bl)),aHi=Math.max(0,f.hp-Math.max(0,lo-bl));
