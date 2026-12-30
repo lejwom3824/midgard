@@ -93,8 +93,9 @@ function cardLines(d,inst,id){
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
 /* 테두리 종류 — 위력과 방어 위력이 둘 다 있으면 반반(mix) */
 const edgeOf=(D,t)=>{const h=x=>(D||[]).some(y=>y.t===x&&y.b>0);return h('atk')&&h('def')?'mix':t==='atk'||t==='def'||t==='curse'?t:'sup'};
-const edgeKind=id=>edgeOf(CARDS[id].d,CARDS[id].type);
-const edgeLabel=(k,t)=>k==='mix'?'공격 · 방어':TYPE_LABEL[t];
+/* 드로우나 불씨를 늘 주는 공격 · 방어 카드는 아래쪽이 지원 색 (조건이 맞아야 주는 카드는 제외 · 망치 돌리기는 둘 중 하나를 반드시 줌) */
+const edgeKind=id=>{const d=CARDS[id],k=edgeOf(d.d,d.type);return(k==='atk'||k==='def')&&(d.draw>0||d.gainE>0||id==='e_spin')?k==='atk'?'as':'ds':k};
+const edgeLabel=(k,t)=>({mix:'공격 · 방어',as:'공격 · 지원',ds:'방어 · 지원'})[k]||TYPE_LABEL[t];
 function facesHTML(id,costBlock,inst,n=1){
   const d=CARDS[id],nm=cardName(id,inst)+(n>1?` ×${n}`:'');const long=false;
   const txt=kwDeco(cardLines(d,inst,id),d.kw);const dense=false;

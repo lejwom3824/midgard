@@ -1,5 +1,6 @@
 /* ================= 카드 모양 (12/30) — 안쪽 바탕 = 등급 · 테두리 = 종류 · 바깥 빛 = 연계 =================
-   종류: k-atk 빨강 · k-def 파랑 · k-sup 초록 · k-curse 보라 · k-mix 위 빨강 아래 파랑 (위력과 방어 위력이 둘 다 있는 카드)
+   종류: k-atk 빨강 · k-def 파랑 · k-sup 연두 · k-curse 보라 · k-mix 위 빨강 아래 파랑 (위력과 방어 위력이 둘 다 있는 카드)
+   k-as 위 빨강 아래 연두 · k-ds 위 파랑 아래 연두 (드로우나 불씨를 늘 주는 카드)
    적 카드: 안쪽은 일반 색 그대로, 테두리만 종류 색. 궁극기의 금빛은 그대로 */
 .face{--ga:#41454c;--gb:#25282d;--gd:#15171a;--p:#e5483b;--q:#3f8ef2}
 .face.gr-adv{--ga:#2d5a3c;--gb:#1f3a29;--gd:#141d17}
@@ -7,9 +8,10 @@
 .face.gr-hero{--ga:#573479;--gb:#38244e;--gd:#1c1626}
 .face.gr-legend{--ga:#b3932f;--gb:#6b581f;--gd:#2a2313}
 .face.gr-unique,.face.r-mastery,.face.fuse{--ga:#8a481d;--gb:#542f18;--gd:#241812}
-.face.k-atk{--k:#e5483b}.face.k-def{--k:#3f8ef2}.face.k-sup{--k:#45cc62}.face.k-curse{--k:#a65ae6}
+.face.k-atk{--k:#e5483b}.face.k-def{--k:#3f8ef2}.face.k-sup{--k:#b4dc3c}.face.k-curse{--k:#a65ae6}
 .face[class*=" k-"]{border-color:var(--k)!important;background:linear-gradient(180deg,var(--ga) 0%,var(--gb) 52%,var(--gd) 100%)!important}
-.face.k-mix{border-color:transparent!important;background:linear-gradient(180deg,var(--ga) 0%,var(--gb) 52%,var(--gd) 100%) padding-box,linear-gradient(180deg,var(--p) 43%,var(--q) 57%) border-box!important}
+.face:is(.k-mix,.k-as,.k-ds){border-color:transparent!important;background:linear-gradient(180deg,var(--ga) 0%,var(--gb) 52%,var(--gd) 100%) padding-box,linear-gradient(180deg,var(--p) 43%,var(--q) 57%) border-box!important}
+.face.k-as{--q:#b4dc3c}.face.k-ds{--p:#3f8ef2;--q:#b4dc3c}
 /* 안쪽 등급 선과 바깥 종류 빛은 없앰 — 바깥은 연계의 자리 */
 .card .face[class*=" k-"],.scard:not(.fcz) .face[class*=" k-"]{--fr2:transparent!important;box-shadow:0 .8em 1.8em #0000008c,inset 0 0 0 .3em #0c0c0e}
 .card[data-gl] .face.front[class*=" k-"]{box-shadow:0 .8em 1.8em #0000008c,inset 0 0 0 .3em #0c0c0e}
@@ -20,7 +22,7 @@
 /* 연계: 켜지는 순간 크게 번지고, 그 뒤에는 약하게 숨 쉼 */
 #hand .card.lk-on,#hand .card.lk-deep{box-shadow:none}
 .card .lift{position:relative}
-.card[data-k]{--p:var(--lk);--q:var(--lk)}.card[data-k=atk]{--lk:#e5483b}.card[data-k=def]{--lk:#3f8ef2}.card[data-k=sup]{--lk:#45cc62}.card[data-k=curse]{--lk:#a65ae6}.card[data-k=mix]{--p:#e5483b;--q:#3f8ef2}
+.card[data-k]{--p:var(--lk);--q:var(--lk)}.card[data-k=atk]{--lk:#e5483b}.card[data-k=def]{--lk:#3f8ef2}.card[data-k=sup]{--lk:#b4dc3c}.card[data-k=curse]{--lk:#a65ae6}.card[data-k=mix]{--p:#e5483b;--q:#3f8ef2}.card[data-k=as]{--p:#e5483b;--q:#b4dc3c}.card[data-k=ds]{--p:#3f8ef2;--q:#b4dc3c}
 #hand .card:is(.lk-on,.lk-deep):not(.hover):not(.dragging):not(.zoom) .lift{transform:translateY(-2.4em)}
 #hand .card:is(.lk-on,.lk-deep):not(.zoom) .lift{box-shadow:0 -.35em 1.1em .1em var(--p),0 .35em 1.1em .1em var(--q)}
 #hand .card:is(.lk-on,.lk-deep):not(.zoom) .lift::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 -.5em 2.6em .5em color-mix(in srgb,var(--p) 55%,transparent),0 .5em 2.6em .5em color-mix(in srgb,var(--q) 55%,transparent);animation:lkbreath 1.9s ease-in-out infinite alternate}
