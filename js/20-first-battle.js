@@ -88,12 +88,13 @@ function fbEv(ev,id){const F=S.C&&S.C.fb;if(!F||!F.spar)return;const D=F.done,C=
 const ONCE={store:['보관함에서 덱에 넣어야 쓸 수 있습니다',()=>$('#prepBtn')],multi:['카드를 놓은 적이 맞습니다',()=>$('#foefigs .ufoe')||$('#eplate')],ult:['눈이 빛나면 궁극기가 옵니다',()=>$('#eplate')],hammer:['둔기는 가까울 때만 공격할 수 있습니다',()=>fbBar()],
   rage:['노여움이 걸렸습니다. 누르면 효과를 볼 수 있습니다',()=>chipEl('#ppanel',/^노여움/)],
   brand:['낙인이 찍혔습니다. 누르면 효과를 볼 수 있습니다',()=>chipEl('#ppanel',/^낙인/)],
+  link:['지금 내면 이어집니다',()=>document.querySelector('#hand .card.lk-on,#hand .card.lk-deep')],
   buff:['버프가 생겼습니다. 누르면 효과를 볼 수 있습니다',()=>buffEl()]};
 const chipEl=(box,re)=>[...document.querySelectorAll(box+' .chip')].find(x=>re.test(chipText(x)))||null;
 /* 버프: 회피 · 위력 · 명중이 오르거나, 다음 턴 불씨 · 드로우가 늘거나, 거리 유지 — 나와 적 모두 */
 const BUFF_RE=/회피 \+|위력 \+|명중률 \+|방어도 \+|^다음 턴 (불씨|드로우) \+|^거리 유지|^버팀/,buffEl=()=>chipEl('#ppanel',BUFF_RE)||chipEl('#echips',BUFF_RE);
 /* 상태가 걸린 것을 보고 알림 (내 차례일 때) */
-function onceState(C){if(C.rage)onceTip('rage');if(C.brand&&C.brand.length)onceTip('brand');if(!onceSeen().buff&&buffEl())onceTip('buff')}
+function onceState(C){if(C.rage)onceTip('rage');if(C.brand&&C.brand.length)onceTip('brand');if(!onceSeen().link&&ONCE.link[1]())onceTip('link');if(!onceSeen().buff&&buffEl())onceTip('buff')}
 let ONCE_Q=[],ONCE_AT=0;
 function onceTip(k){const r=S.run;if(!r||r.train||r.demo||(S.C&&S.C.fb&&S.C.fb.spar)||SET.sitTut===false||onceSeen()[k]||ONCE_Q.some(x=>x.k===k))return;ONCE_Q.push({k,scr:S.screen,C:S.C})}
 function onceCombat(C){if(C.fb||S.run.train)return;if(liveFoes().length>1)onceTip('multi');if(WCLS[S.run.weapon]==='둔기')onceTip('hammer')}

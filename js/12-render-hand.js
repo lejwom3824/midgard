@@ -236,7 +236,7 @@ function bindCard(el,key){
     const C=S.C,c=first(),fz=el._fuse&&!drag.single,dual=hamDual(fz?el._fuse:c&&c.id);let self=!fz&&selfCard(c);
     let tf=null,hot=null;drag.hs=false;if(dual&&myBarAt(e.clientX,e.clientY)){hot=myBar();self=true;drag.hs=true}else if(self&&myBarAt(e.clientX,e.clientY))hot=myBar();else{const h=foeBarAt(e.clientX,e.clientY);if(h){if(!self)tf=h.f;hot=h.el}}
     const can=c&&C.phase==='player'&&(fz?fuseCanPlay(el._fuse):!canPlay(c))&&!S.busy,ok=!!hot&&can;
-    drag.tf=tf;drag.ok=ok;
+    drag.tf=tf;drag.ok=ok;drag.hit=!!hot;
     el.classList.toggle('armed',ok);{$('#enemy').classList.toggle('target',ok&&!self);dropGlow(can?(self?'self':'foe'):null,ok?hot:null);
       const ff=!self&&!fz&&can?tf:null;
       const pk=ff?c.uid+'|'+(drag.single?1:(el._uids||[]).length)+'|'+foes().indexOf(ff):'';if(drag.pk!==pk){drag.pk=pk;hpPreview(ff?c:null,drag.single?1:(el._uids||[]).length,ff)}}
@@ -247,10 +247,20 @@ function bindCard(el,key){
     if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}if(d.sel){const c=first();if(c&&e.type==='pointerup')doSelect(c);return}if(L.low)raiseCard(el);flipCard(el);return}
     const C=S.C;
     if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);C.hamSelf=!!d.hs;if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
-    else layoutHand();
+    else{layoutHand();/* 내려고 놓은 것(대상 위 · 카드 반 장 넘게 위로)만 — 제자리에 도로 놓은 것은 조용히 */
+      if(e.type==='pointerup'&&C&&C.phase==='player'&&!S.busy&&!C.over&&(d.hit||(d.sy-e.clientY)/(S.scale||1)>11.8*L[S.orient].cfs)){const c=first(),fz=el._fuse&&!d.single;if(c)denyTip(el,fz?(fuseCanPlay(el._fuse)?null:'불씨가 부족합니다'):canPlay(c))}}
   };
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
+/* 못 내는 카드를 놓았을 때 이유 한 줄 — 불씨 부족은 불씨 칸이 흔들리며 체력창 위에, 나머지는 돌아온 카드 위에 */
+let denyT=0;
+function denyTip(el,why){if(!why)return;document.querySelectorAll('.denytip').forEach(x=>x.remove());clearTimeout(denyT);
+  const o=L[S.orient],b=document.createElement('div');b.className='denytip';b.setAttribute('role','status');b.textContent=why;b.style.fontSize=Math.max(20,15/(S.scale||1))+'px';stage.appendChild(b);
+  const w=b.offsetWidth,h=b.offsetHeight,orb=why==='불씨가 부족합니다'&&$('#ppanel .orb');let x,y;
+  if(orb){/* 체력창 바로 위 오른쪽 — 체력 · 거리를 가리지 않게, 보관함 단추와 겹치면 그 위로 */const r=fbRect($('#ppanel')),q=$('#prepBtn'),k=q&&q.offsetWidth?fbRect(q):null;x=r.x+r.w-w;y=r.y-h-8;if(k&&x<k.x+k.w+6&&k.x<x+w&&y<k.y+k.h&&k.y<y+h)y=k.y-h-8;orb.classList.remove('nope');void orb.offsetWidth;orb.classList.add('nope')}
+  else{const st=handStacks(),i=st.findIndex(s=>handEls.get(s.key)===el),p=handPos(Math.max(0,i),st.length);x=p.x+8.4*o.cfs-w/2;y=p.y-h-14}
+  b.style.left=clamp(x,12,o.W-w-12)+'px';b.style.top=clamp(y,12,o.H-h-12)+'px';denyT=setTimeout(()=>b.remove(),1700)}
+document.addEventListener('pointerdown',()=>document.querySelectorAll('.denytip').forEach(x=>x.remove()),true);
 /* V30 드래그 중 예상 체력 — 상대 위에 올리면 공격 후 남을 체력 범위를 체력 막대에 보여 줌 */
 function hpPreview(c,n,f){
   document.querySelectorAll('.hppv,.hppvt').forEach(x=>x.remove());

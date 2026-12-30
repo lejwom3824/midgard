@@ -189,3 +189,9 @@
 /* 궁극기 뒷면 맨 아래 한 줄 */
 .bflav{flex:0 0 auto;margin:0 1em;padding:.5em 0 1.15em;border-top:1px solid #e4c48e33;text-align:center;font-size:1.02em;line-height:1.35;letter-spacing:.03em;color:#e4c48e;opacity:.7;word-break:keep-all;text-wrap:balance}
 .bfoot:has(+.bflav){padding-bottom:.55em}
+
+/* 못 내는 카드의 이유 */
+.denytip{position:absolute;z-index:70;padding:.35em .8em;border:1px solid #c4776a;border-radius:8px;background:#15110ff2;color:#f3dcc8;white-space:nowrap;pointer-events:none;animation:denyin .16s ease-out}
+@keyframes denyin{from{opacity:0;transform:translateY(6px)}}
+.orb.nope{animation:orbnope .36s ease}@keyframes orbnope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.denytip,.orb.nope{animation:none}}
