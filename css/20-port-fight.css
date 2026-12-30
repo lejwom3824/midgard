@@ -64,6 +64,8 @@
 .foep .fplist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .foep .fpl{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 10px;border:1px solid #3b434d;border-left:4px solid var(--fk);border-radius:8px;background:#11151a;color:#e9dfc8;text-align:left;font:inherit;cursor:pointer}
 .foep .fpl.dim{opacity:.5}.foep .fpl.ul{border-color:#ffd36a}
+/* 아직 본 적 없는 카드 */
+.foep .fpl.unk{border-style:dashed;border-left-width:1px;color:#8e8370;cursor:default}.foep .fpl.unk.dim{opacity:1}.foep .fpl.unk.dim>*{opacity:.5}.foep .fpl.unk.ul{border:1.5px solid #ffd36a}.foep .fpl.unk>i{background:#3b434d;color:#b9ae98}
 .foep .fpl>i{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px;background:#b8925a;color:#1a120a}
 .foep .fpl>span{min-width:0;display:flex;flex-direction:column}.foep .fpl span>b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foep .fpl small{font-size:15px;color:#b9ae98}
 #stage.phone.port #modal.side.fleft>.foep{max-height:72%}

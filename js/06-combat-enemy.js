@@ -38,8 +38,10 @@ function ultCheck(){const C=S.C;if(!C||C.over)return;let any=false;
   el.querySelectorAll('.ult-eye').forEach((x,i)=>{if(!ey||!(E.ultSoon||E.ulting)||i>0){x.hidden=true;return}x.style.setProperty('--ec',ey[3]);const a=$('#eart'),W=a.offsetWidth,H=a.offsetHeight,sc=Math.min(W/ey[0],H/ey[1]),ox=(W-ey[0]*sc)/2,oy=H-ey[1]*sc,pt=ey[2][i];x.hidden=false;x.style.left=(ox+pt[0]*sc)+'px';x.style.top=(oy+pt[1]*sc)+'px'})}
 function actText(n){const a=ACT[n];if(!a)return'';const p=[];if(a.d&&a.d.length)p.push(a.d.map(x=>`${DIE_NAME[x.t]} ${x.a===x.b?x.a:`${x.a}~${x.b}`}`).join(', '));
   if(a.vuln)p.push(`적중 시 취약 ${a.vuln}`);if(a.strip)p.push('방어도와 지속 효과 제거');if(a.gim&&GIM[a.gim])p.push(`${GIM[a.gim].n}: ${GIM[a.gim].t}`);if(a.tag)p.push(a.tag);if(a.desc)p.push(a.desc);if(a.mercy)p.push('남은 체력만큼');return p.join(' · ')}
-const FOE_SEEN_K='midgard_foeSeen';let FOE_SEEN={};try{FOE_SEEN=JSON.parse(localStorage.getItem(FOE_SEEN_K)||'{}')||{}}catch(e){FOE_SEEN={}}
-function foeSee(n){if(FOE_SEEN[n])return;FOE_SEEN[n]=1;try{localStorage.setItem(FOE_SEEN_K,JSON.stringify(FOE_SEEN))}catch(e){}}
+/* 적 카드 가리기 — 적이 한 번 쓴 카드만 상태창에 공개. 적 종류별로 기록하고 판이 끝나도 남음 (12/30) */
+const FOE_USED_K='midgard-n1-foeUsed-v1';let FOE_USED={};try{FOE_USED=JSON.parse(localStorage.getItem(FOE_USED_K)||'{}')||{};localStorage.removeItem('midgard_foeSeen')}catch(e){FOE_USED={}}
+function foeSee(E,n){if(!E||!E.key||!ACT[n])return;const o=FOE_USED[E.key]||(FOE_USED[E.key]={});if(o[n])return;o[n]=1;try{localStorage.setItem(FOE_USED_K,JSON.stringify(FOE_USED))}catch(e){}}
+const foeKnown=(E,n)=>!E||!!E.trDeck||E.key==='trbot'||!!(FOE_USED[E.key]&&FOE_USED[E.key][n]);/* 훈련장 허수아비는 내가 짠 덱이라 가리지 않음 */
 const deckList=o=>{const out=[];for(const k in o)for(let i=0;i<o[k];i++)out.push(k);return out};
 function foeActs(E){const d=ENEMY[E.key],r=S.run;if(E.trDeck)return E.trDeck.slice();
   if(E.fixDeck)return E.fixDeck.slice();
@@ -51,7 +53,7 @@ function foeActs(E){const d=ENEMY[E.key],r=S.run;if(E.trDeck)return E.trDeck.sli
   const tot=Object.values(pool).reduce((a,b)=>a+b,0)||1,out=[];for(const k in pool){const n=Math.max(1,Math.round(pool[k]/tot*8));for(let i=0;i<n;i++)out.push(k)}return out}
 function foeBuildDeck(E){const src=foeActs(E);let deck=[];if(ENEMY[E.key].deck||E.key==='bishop')deck=src.slice();else if(ENEMY[E.key].order){while(deck.length<8)deck.push(...src,...src)}else deck=src.slice();
   E.fdeck=E.fixDeck?deck.slice().reverse():shuffle(deck);E.fdisc=[];E.hand=[];E.deckPh=E.phase||1;E.kinds=[...new Set(deck)]}
-function foeDraw(E,n){for(let i=0;i<n;i++){if(!E.fdeck.length){if(!E.fdisc.length)break;E.fdeck=shuffle(E.fdisc);E.fdisc=[]}{const x=E.fdeck.pop();E.hand.push(x);if(S.C)foeSee(x)}}}
+function foeDraw(E,n){for(let i=0;i<n;i++){if(!E.fdeck.length){if(!E.fdisc.length)break;E.fdeck=shuffle(E.fdisc);E.fdisc=[]}E.hand.push(E.fdeck.pop())}}
 function foeRedeal(E){const n=Math.max(1,(E.hand||[]).length);foeBuildDeck(E);foeDraw(E,n)}
 function foeRefill(E){const C=S.C;if(E.noAct){E.c=0;E.cMax=0;E.ap=0;E.apMax=0;E.used=E.used||[];return}if(!E.fdeck||(E.deckPh||1)!==(E.phase||1))foeBuildDeck(E);
   {const isG=n=>!!(ACT[n]&&ACT[n].gen);E._gen=(E.hand||[]).filter(isG);E.fdisc.push(...(E.hand||[]).filter(n=>!isG(n)));E.hand=[]}/* 생긴 카드는 쓸 때까지 패에 남음 */
@@ -79,10 +81,10 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;C.burstT=C.turn;if(!E.hand)f
   if((E.deckPh||1)!==(E.phase||1))foeRedeal(E);
   E._burstArmed=!!E.ultArmed&&!!ultCond(E);
   let n=0;C.volley=!REDUCED;
-  if(E.pendAct){const pn=E.pendAct;E.pendAct=null;E.intent=pn;renderCombat();await ch1Fire(E,pn);if(C.over||r.hp<=0||!alive(E))return}
+  if(E.pendAct){const pn=E.pendAct;E.pendAct=null;E.intent=pn;foeSee(E,pn);renderCombat();await ch1Fire(E,pn);if(C.over||r.hp<=0||!alive(E))return}
   for(;;){if(C.over||r.hp<=0||!alive(E))return;if(n>=40){clog(`${E.name}: 한 번에 낼 수 있는 카드 수를 넘음`,'e');break}
     let k=foePick(E);if(k<0)break;const name=E.hand.splice(k,1)[0];if(ch1Declare(E,name))break;
-    {const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}if(!(ACT[name]&&ACT[name].gen))E.fdisc.push(name);/* 생긴 카드는 덱으로 돌아가지 않음 */E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);
+    {const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}if(!(ACT[name]&&ACT[name].gen))E.fdisc.push(name);/* 생긴 카드는 덱으로 돌아가지 않음 */E.intent=name;n++;foeSee(E,name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);
     if(E.stun){E.stun=false;toast('…!',`${E.name}이(가) 말문이 막혀 「${name}」 취소`);clog(`말문이 막힘: 「${name}」 취소`,'e');continue}
     const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){await volleyEnd();E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
     if(name==='뼈와 살의 해체학'&&!REDUCED){const en=$('#enemy');en.classList.add('hmopen');setTimeout(()=>en.classList.remove('hmopen'),1900);await wait(650)}
@@ -121,7 +123,7 @@ function eWkAdd(E,n){if(!E||!alive(E))return;if(has(E,'광신')){fxAt('enemy','�
   E.wkF=(E.wkF||0)+n;fxAt('enemy',`약화 ${n}`,'info');clog(`${E.name}에게 약화 ${n} (최종 위력 -${E.wkF})`)}
 function eExcom(E){if(!E||!alive(E)||!E.hand||!E.hand.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}E.brandN=E.brandN||[];if(E.brandN.length){clog('파문 선고: 이미 낙인이 있다 (중첩 불가)');return}const cnt={};for(const n of E.hand)cnt[n]=(cnt[n]||0)+1;
   const ns=shuffle(Object.keys(cnt)).sort((a,b)=>actCost0(a)-actCost0(b)).filter(n=>!E.brandN.includes(n));if(!ns.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}
-  E.brandN.push(ns[0]);toast('파문 선고',`${E.name}의 「${ns[0]}」 ${cnt[ns[0]]}장에 낙인`);clog(`파문 선고: ${E.name}의 「${ns[0]}」에 낙인 (이단세: 이번 전투 코스트 +1)`)}
+  E.brandN.push(ns[0]);toast('파문 선고',`${E.name}의 「${foeKnown(E,ns[0])?ns[0]:'?'}」 ${cnt[ns[0]]}장에 낙인`);clog(`파문 선고: ${E.name}의 「${ns[0]}」에 낙인 (이단세: 이번 전투 코스트 +1)`)}
 function pWkAdd(n){const C=S.C;C.pWkF=(C.pWkF||0)+n;fxAt('player',`약화 ${n}`,'info');badFx();clog(`약화 ${n} (최종 위력 -${C.pWkF})`,'e')}
 function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.length?C.draw:C.disc;for(const c of src){if(!CARDS[c.id])continue;(cnt[c.id]=cnt[c.id]||[]).push(c)}
   const ids=shuffle(Object.keys(cnt)).sort((a,b)=>cnt[b].length-cnt[a].length).filter(id=>cnt[id].some(c=>!C.brand.includes(c.uid)));
@@ -170,7 +172,7 @@ async function enemyTurn(){
   buffBreak('enemy');E.weak=0;E.vuln=0;E.strF=0;
   if(E.boss&&E.phase>=2&&!C.over)knightUpkeep();
   /* 명령: 총공세 — 처단 이행이 3이면 턴 종료 시 사용, 처단 이행은 0으로 */
-  if(E.boss&&E.phase>=2&&!C.over&&(C.ps||0)>=3){const nm='명령: 총공세';C.ps=0;if(E.hand&&E.hand.includes(nm)){E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm)}E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
+  if(E.boss&&E.phase>=2&&!C.over&&(C.ps||0)>=3){const nm='명령: 총공세';C.ps=0;if(E.hand&&E.hand.includes(nm)){E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm)}E.intent=nm;foeSee(E,nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
   a2EnemyTurnEnd(E);
   if(E.hand){const isG=n=>!!(ACT[n]&&ACT[n].gen);E.fdisc.push(...E.hand.filter(n=>!isG(n)));E.hand=E.hand.filter(isG)}/* 생긴 카드는 쓸 때까지 패에 남음 */
   renderCombat();

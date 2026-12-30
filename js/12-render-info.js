@@ -39,7 +39,10 @@ const actName=n=>n.includes('-')?n.split('-').slice(1).join('-'):n,actPow=(n,f)=
 function foeNext(n,f){if(!n)return'<div class="fpnext none">지금 낼 수 있는 카드가 없습니다</div>';const a=ACT[n]||{},g=a.gim&&GIM[a.gim],t=[];
   if(g)t.push(`${g.n}: ${g.t}`);if(a.vuln)t.push(`적중 시 취약 ${a.vuln}`);if(a.strip)t.push('방어도와 지속 효과 제거');if(a.tag)t.push(a.tag);if(a.desc&&a.desc!=='궁극기')t.push(a.desc);if(a.mercy)t.push('남은 체력만큼 공격');
   return`<button class="fpnext${a.ult?' ul':''}" data-n="${n}">${foeFace(n,f)}<span class="fpn-t"><em>다음에 낼 카드${a.ult?' · 궁극기':''}</em><strong>${actName(n)}</strong>${actPow(n,f)?`<span class="fpn-p">${actPow(n,f)}</span>`:''}${t.length?`<small>${t.join('<br>')}</small>`:''}</span></button>`}
-function foeRow(n,f,k,mark,dim){const a=ACT[n]||{},t=actType(n);return`<button class="fpl${dim?' dim':''}${mark?' '+mark:''}" data-n="${n}" style="--fk:${FK_COL[t]}"><i>${actCost(n,f)}</i><span><b>${actName(n)}${k>1?` ×${k}`:''}</b><small>${actPow(n,f)||TYPE_LABEL[t==='sup'?'skill':t]}${mark==='ul'?' · 궁극기 준비':''}</small></span></button>`}
+/* 적이 아직 쓴 적 없는 카드는 ? — 종류 · 불씨 · 위력도 가림, 궁극기는 금빛 테두리만 */
+function foeRow(n,f,k,mark,dim){const a=ACT[n]||{},t=actType(n);
+  if(!foeKnown(f,n))return`<div class="fpl unk${dim?' dim':''}${a.ult?' ul':''}"><i>?</i><span>${k>1?`<b>×${k}</b>`:''}${mark==='ul'?'<small>궁극기 준비</small>':''}</span></div>`;
+  return`<button class="fpl${dim?' dim':''}${mark?' '+mark:''}" data-n="${n}" style="--fk:${FK_COL[t]}"><i>${actCost(n,f)}</i><span><b>${actName(n)}${k>1?` ×${k}`:''}</b><small>${actPow(n,f)||TYPE_LABEL[t==='sup'?'skill':t]}${mark==='ul'?' · 궁극기 준비':''}</small></span></button>`}
 function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key]||{};if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
@@ -57,7 +60,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   let body='';
   if(hid)body='<div class="hint">???</div>';
   else if(tab==='sum'){const cnt={},src=[...(f.hand||[]),...(f.fdeck||[]),...(f.fdisc||[])];for(const n of src)cnt[n]=(cnt[n]||0)+1;if(!src.length&&d.deck)Object.assign(cnt,d.deck);
-    const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
+    const L=Object.keys(cnt).filter(n=>ACT[n]).sort((a,b)=>(foeKnown(f,b)?1:0)-(foeKnown(f,a)?1:0)||(ACT[b].ult?1:0)-(ACT[a].ult?1:0)||actCost(a,f)-actCost(b,f));
     body=`${foeNext(nx,f)}<div class="fplist">${L.map(n=>foeRow(n,f,cnt[n],f.ultArmed===n?'ul':'',!(f.hand||[]).includes(n))).join('')||'<div class="hint">카드가 없다</div>'}</div><div class="fpnote">밝은 카드는 지금 패에 있는 카드</div>`}
   else if(tab==='hand')body=`${foeNext(nx,f)}<div class="fplist" data-st="hand">${(f.hand||[]).map(n=>foeRow(n,f,1,f.ultArmed===n?'ul':'')).join('')||'<div class="hint">패가 없다</div>'}</div><div class="fpnote">적은 패의 뒤쪽 카드부터 냅니다</div>`;
   else body=`<div class="fppas">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>${stBox&&stBox.querySelector('.chip')?`<div class="fpst"><div class="fpsth">걸린 상태</div>${stRows(stBox,first)}</div>`:''}`;
@@ -74,7 +77,7 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
       <div data-st="hit"><span>내 적중률</span><b class="${hid?'':hit<50?'bad':'good'}">${Q(hit+'%')}</b></div>${f.noAct?'':`<div data-st="dist"><span>거리 보정</span><b>${Q('+'+db)}</b></div><div data-st="ap"><span>남은 거리</span><b>${Q(`${f.ap??0} / ${f.apMax??0}`)}</b></div>`}<div data-st="atk"><span>레벨 차이</span><b class="${hid||!gap?'':gap<0?'bad':'good'}">${Q((gap>0?'+':gap<0?'−':'')+Math.abs(gap))}</b></div></div></div>`;
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
   /* 카드를 누르면 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
-  m.querySelectorAll('.fpl,.fpnext[data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n,f)});
+  m.querySelectorAll('.fpl[data-n],.fpnext[data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n,f)});
   m.querySelectorAll('.fpp em').forEach(el=>el.onclick=e=>{e.stopPropagation();const pn=m.querySelector('.foep');pn.querySelectorAll('.kwtip').forEach(x=>x.remove());
     const tip=statusRule(el.textContent);if(!tip)return;const r=el.getBoundingClientRect(),pr=pn.getBoundingClientRect(),sc=pr.width/pn.offsetWidth||1,d=document.createElement('div');d.className='kwtip';
     d.innerHTML=`<b>${el.textContent}</b>${tip}`;pn.appendChild(d);d.style.left=Math.max(8,Math.min(pn.offsetWidth-d.offsetWidth-8,(r.left-pr.left)/sc))+'px';d.style.top=((r.bottom-pr.top)/sc+6)+'px'});
@@ -124,7 +127,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.vuln)chips.push(kwChip('vuln',E.vuln,`취약 ${E.vuln}`));
   if(E.wkF)chips.push(kwChip('weak',E.wkF,`약화 ${E.wkF} · 위력 -${E.wkF}`));
   if(eFracOn(E))chips.push(kwChip('fracture',E.fracEnd-C.turn+1,`골절 · 턴 시작 불씨 -1`));
-  if(E.brandN&&E.brandN.length)chips.push(`<span class="chip bad" data-full="낙인 · ${E.brandN.join(', ')}">낙인</span>`);
+  if(E.brandN&&E.brandN.length)chips.push(`<span class="chip bad" data-full="낙인 · ${E.brandN.map(n=>foeKnown(E,n)?n:'?').join(', ')}">낙인</span>`);
   if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 피해 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','드러남'));
   if(E.delay||(E.delayQ||[]).some(x=>x>0)){const q=(E.delayQ||[]).reduce((a,b)=>a+b,0);chips.push(`<span class="chip" title="유예 ${E.delay||0} · 예약 ${q} · 시한 기폭으로 터뜨림">유예 ${E.delay||0}${q?'+'+q:''}</span>`)}
   if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
