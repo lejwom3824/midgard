@@ -21,11 +21,11 @@ function foeCardZoom(n,E){E=E||S.C&&S.C.E;const a=ACT[n];if(!a)return;const t=ac
   const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng${a.lim?' lim':''}">${eShown(n,E,x)}</span></div>`).join('');
   const sh=[];if(g)sh.push(g.n);if(a.vuln)sh.push(`적중 시 취약 ${a.vuln}`);if(a.strip)sh.push('방어도 제거');if(a.mercy)sh.push('남은 체력만큼');
   const det=[];if(g)det.push(`<b>${g.n}</b><br>${g.t}`);if(a.vuln)det.push(`적중 시 취약 ${a.vuln}`);if(a.strip)det.push('방어도와 지속 효과 제거');if(a.tag)det.push(a.tag);if(a.desc&&a.desc!=='궁극기')det.push(a.desc);if(a.mercy)det.push('남은 체력만큼 공격');
-  const tl=(ult?'궁극기 · ':'')+TYPE_LABEL[ty],fs=(typeof ZOOM_FS!=='undefined'?ZOOM_FS[S.orient]:0)||(S.orient==='land'?26:28);/* 내 카드 확대와 같은 크기 */
+  const tl=(ult?'궁극기 · ':'')+edgeLabel(edgeOf(a.d,t),ty),fs=(typeof ZOOM_FS!=='undefined'?ZOOM_FS[S.orient]:0)||(S.orient==='land'?26:28);/* 내 카드 확대와 같은 크기 */
   let z=$('#fczoom');if(!z){z=document.createElement('div');z.id='fczoom';stage.appendChild(z)}
   z.innerHTML=`<div class="scard fcz${ult?' fult':''}" style="font-size:${fs}px;--fk:${FK_COL[t]}"><div class="lift"><div class="inner">
-    <div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n)}</b></div><div class="cname"><span>${n}</span></div><div class="art">${actArt(n)}</div><div class="ctext hasv"><div>${sh.length?`<div class="cfx">${sh.join(' · ')}</div>`:''}<div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${tl}</div></div>
-    <div class="face back r-${ult?'ult':'none'} t-${ty}"><div class="bname">${n}</div><div class="btext"><div>${det.length?det.join('<br><br>'):'추가 효과 없음'}</div></div>${typeof FOE_FLAV!=='undefined'&&FOE_FLAV[n]?flavLine(FOE_FLAV[n]):''}</div>
+    <div class="face front r-${ult?'ult':'none'} t-${ty} k-${edgeOf(a.d,t)}"><div class="cost"><b>${actCost(n)}</b></div><div class="cname"><span>${n}</span></div><div class="art">${actArt(n)}</div><div class="ctext hasv"><div>${sh.length?`<div class="cfx">${sh.join(' · ')}</div>`:''}<div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${tl}</div></div>
+    <div class="face back r-${ult?'ult':'none'} t-${ty} k-${edgeOf(a.d,t)}"><div class="bname">${n}</div><div class="btext"><div>${det.length?det.join('<br><br>'):'추가 효과 없음'}</div></div>${typeof FOE_FLAV!=='undefined'&&FOE_FLAV[n]?flavLine(FOE_FLAV[n]):''}</div>
   </div></div></div>`;z.hidden=false;
   const cd=z.firstChild;cd.onclick=e=>{e.stopPropagation();cd.classList.toggle('flipped')};z.onclick=e=>{e.stopPropagation();z.hidden=true;z.innerHTML=''};
   cd.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1)'})}

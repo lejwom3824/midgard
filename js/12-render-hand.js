@@ -91,13 +91,19 @@ function cardLines(d,inst,id){
   return wpnStrip(baseText(d,id,inst)).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
     const t=p.replace(/공격 (\d+)~(\d+)/g,'위력 $1~$2').replace(/(\d+)~(\d+)/g,'<span class="rng">$1~$2</span>');
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
+/* 테두리 종류 — 위력과 방어 위력이 둘 다 있으면 반반(mix) */
+const edgeOf=(D,t)=>{const h=x=>(D||[]).some(y=>y.t===x&&y.b>0);return h('atk')&&h('def')?'mix':t==='atk'||t==='def'||t==='curse'?t:'sup'};
+const edgeKind=id=>edgeOf(CARDS[id].d,CARDS[id].type);
+const edgeLabel=(k,t)=>k==='mix'?'공격 · 방어':TYPE_LABEL[t];
 function facesHTML(id,costBlock,inst,n=1){
   const d=CARDS[id],nm=cardName(id,inst)+(n>1?` ×${n}`:'');const long=false;
   const txt=kwDeco(cardLines(d,inst,id),d.kw);const dense=false;
-  const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
+  const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${edgeLabel(edgeKind(id),d.type)}`:edgeLabel(edgeKind(id),d.type));
+  /* 연계로 사라지는 대가는 앞면 글에 줄을 그음 */
+  const cut=id==='gasp'&&liveCard(inst)&&(link2Of(id)||[])[3]&&link2Of(id)[3].nodisc,fx=kwDeco(frontOf(d),d.kw);
   return`<div class="lift"><div class="inner">
-    <div class="face front${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}${(w=>w>1?`<div class="cwt" title="가중치 ${w}">${wtPoly(w)}<b>${w}</b></div>`:'')(typeof cardWeight==='function'?cardWeight({id}):0)}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${artImg(id)}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
-    <div class="face back${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}${flavLine(id)}</div>
+    <div class="face front${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type} k-${edgeKind(id)}">${costBlock}${(w=>w>1?`<div class="cwt" title="가중치 ${w}">${wtPoly(w)}<b>${w}</b></div>`:'')(typeof cardWeight==='function'?cardWeight({id}):0)}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${artImg(id)}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${cut?fx.replace('한 장 버리고','<s>한 장 버리고</s>'):fx}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
+    <div class="face back${typeof FUSE_ALL!=='undefined'&&FUSE_ALL.has(id)?' fuse':''} r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type} k-${edgeKind(id)}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}${flavLine(id)}</div>
   </div></div>`;
 }
 /* 카드 앞면 주사위 — 전투 중이면 예상 피해 범위와 적중률을 함께 표시 */
@@ -165,7 +171,7 @@ function renderHand(){
     if(C.seal[c.uid])marks.push(`<span class="mark seal">봉인 ${C.seal[c.uid]}</span>`);
     if(C.brand.includes(c.uid))marks.push(`<span class="mark brand">낙인</span>`);
     if(c.temp)marks.push(`<span class="mark temp">복제</span>`);
-    {const lg=fuse?'':linkGlow(c);el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
+    {const lg=fuse?'':linkGlow(c),kd=edgeKind(fuse||c.id);if(el.dataset.k!==kd)el.dataset.k=kd;if(lg&&!el.classList.contains(lg)){el.classList.add('lk-pop');setTimeout(()=>el.classList.remove('lk-pop'),1000)}el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
     {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0);const src=!!C.select&&C.select.src!=null&&cards.some(x=>x.uid===C.select.src);if(src)marks.push('<span class="mark temp">사용 중</span>');el.classList.toggle('tosrc',src&&n===1);if(C.select)el.classList.remove('cant')}
     el.querySelector('.marks').innerHTML=marks.join('');
     el.classList.toggle('sealed',!!C.seal[c.uid]);
